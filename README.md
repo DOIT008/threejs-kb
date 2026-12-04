@@ -46,7 +46,7 @@ https://DOIT008.github.io/threejs-kb/
 |---|---|---|
 | `docs/` | Markdown 源文件（VitePress 用） | 97（含 README 与首页） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/案例抽取/浏览器校验） | 7 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/案例抽取/浏览器校验） | 8 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 22 |
 
@@ -89,10 +89,15 @@ https://DOIT008.github.io/threejs-kb/
 node scripts/gen-config.mjs          # 重新生成 VitePress 侧边栏配置（新增分组/章节后）
 node scripts/gen-index.mjs           # 重新生成 docs/README.md 目录索引
 node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂等，升级版本时可改映射表重跑）
+node scripts/when-why-how.mjs        # 补齐「什么时候用/为什么用/怎么用」（幂等，内容在 notes.mjs）
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错（本机需装 Chrome/Edge）
 ```
+
+## 每篇文档的三维度
+
+95 篇内容文档都在合适位置补了「什么时候用 / 为什么用 / 怎么用」：教程和案例放在标题后，API 手册放在已有的「什么时候用：快速决策」之后（补「为什么这么设计」和「怎么用这篇」）。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。
 
 所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。

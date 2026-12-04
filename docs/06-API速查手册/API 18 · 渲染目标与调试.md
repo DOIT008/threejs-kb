@@ -31,6 +31,15 @@
 离屏渲染的经典坑：`renderer.setRenderTarget(rt)` 之后**一定**要 `renderer.setRenderTarget(null)` 切回屏幕，否则后续渲染（UI、下一帧）全画进那张纹理里，屏幕一片黑。另外 rt 尺寸要跟着窗口 resize 调 `rt.setSize(w,h)`，不用时 `rt.dispose()`，否则显存泄漏。注意 `renderer.info` 在每次 `render()` 后会被重置。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+渲染目标让你把画面渲染到纹理而不是屏幕，是后期处理、小地图、离屏计算的基础。renderer.info 则是排查性能问题时最直接的观测窗口。
+
+### 怎么用这篇
+
+做离屏效果时用 WebGLRenderTarget 配合 setRenderTarget 切换，用完记得切回 null。调性能时打开 renderer.info 看 draw call 和三角形数。
 ## 一、WebGLRenderTarget（渲染目标）
 
 不渲染到屏幕，而是渲染到纹理——后期处理、离屏渲染、反射都靠它。

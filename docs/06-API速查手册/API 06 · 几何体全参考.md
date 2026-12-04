@@ -36,6 +36,15 @@
 两个常见坑：一是改了 `BufferAttribute.array` 里的数据却忘了设 `attribute.needsUpdate = true`，GPU 不会重新上传，画面毫无变化，让人以为 API 失效；二是切换场景时只 `scene.remove(mesh)` 而不调 `geometry.dispose()`，GPU 显存不会自动回收，反复切换会持续泄漏直到页面崩溃。另外内置几何体的分段数别无脑拉满——`SphereGeometry` 默认 32×16 通常够用，设成 128×64 会让三角形数暴涨。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+几何体决定了物体的形状。内置几何体覆盖大多数常见形状，BufferGeometry 则是自定义形状的入口。搞清楚参数表和顶点数据结构，才知道该用现成的还是自己造。
+
+### 怎么用这篇
+
+先从内置几何体表里找有没有现成形状，有的话直接传参用。没有再往下看 BufferGeometry 和 BufferAttribute，自己写顶点时务必注意索引和 needsUpdate。
 ## 一、BufferGeometry（基类）
 
 所有几何体的基类，也是自定义几何体的方式。

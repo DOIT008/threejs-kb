@@ -37,6 +37,15 @@
 改完 `InstancedMesh` 的 `setMatrixAt()` / `setColorAt()` 后，必须设 `instanced.instanceMatrix.needsUpdate = true`（颜色则 `instanceColor.needsUpdate = true`），否则 GPU 不知道数据变了，实例纹丝不动。另一个坑：实例矩阵要用 `dummy.updateMatrix()` 生成再 `setMatrixAt(i, dummy.matrix)`——直接改 `mesh.position` 不会自动同步到实例矩阵上。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+除了最常见的 Mesh，Three.js 还有 Points、Line、Sprite、InstancedMesh 等不同物体类型，各自对应不同渲染方式。知道有哪些、各自适合什么，才能选对工具。
+
+### 怎么用这篇
+
+按需求查表：普通模型用 Mesh，大量相同物体用 InstancedMesh，粒子用 Points，始终面向相机的标签用 Sprite。骨骼和 LOD 是进阶功能，按需深入。
 ## 一、Mesh（网格）
 
 ```js

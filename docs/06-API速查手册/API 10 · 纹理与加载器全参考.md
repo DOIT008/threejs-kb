@@ -36,6 +36,15 @@
 颜色贴图（`material.map`、`emissiveMap`）必须设 `texture.colorSpace = THREE.SRGBColorSpace`；而法线贴图、粗糙度贴图这类**数据贴图**必须保持默认的 `NoColorSpace`。把 sRGB 错设到法线贴图上会让光照算错、出现塑料般的明暗错误；反过来颜色贴图漏设 sRGB，整体会偏暗发灰。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+纹理的细节（重复、过滤、色彩空间）和加载器的用法，决定了贴图能不能正确显示。这类问题报错不明显，往往是「贴上去颜色不对」或「加载了但看不见」。
+
+### 怎么用这篇
+
+先用 TextureLoader 加载一张图跑通，再按属性表调 wrapS/wrapT、colorSpace 等。加载多个资源时用 LoadingManager 统一管进度。
 ## 一、Texture（纹理基类）
 
 ### 构造

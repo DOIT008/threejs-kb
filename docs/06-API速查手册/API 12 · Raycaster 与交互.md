@@ -30,6 +30,15 @@
 `pointermove` 给的 `clientX/clientY` 是**像素坐标**，直接传给 `setFromCamera` 会拾取错位。必须先转成 -1~1 的 NDC 并翻转 Y：`mouse.x = (e.clientX/innerWidth)*2-1; mouse.y = -(e.clientY/innerHeight)*2+1`。另外 `intersectObjects` 结果按距离由近到远排序，`hits[0]` 才是最近命中——别拿最后一个当点击目标。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+射线拾取是 3D 交互的地基，但坐标换算和递归设置是两大高频坑——用错 clientX 直接点不准，Group 不传 recursive 就捡不到子物体。
+
+### 怎么用这篇
+
+照「鼠标坐标转 NDC」那节把像素换算写对，再调 setFromCamera 和 intersectObjects。物体多到卡时再看 BVH 那节做加速。
 ## 一、Raycaster（射线投射器）
 
 ```js

@@ -31,6 +31,15 @@
 改完 `fov` / `aspect` / `near` / `far` / `zoom` 后忘记调 `updateProjectionMatrix()`，是最高频的坑——参数明明改了，画面却没变化，让人以为 API 坏了。`near/far` 比值也别超约 10000:1：设成 `near=0.1, far=100000` 会让深度缓冲精度骤降，远处的面互相穿插闪烁。正确做法是尽量收紧范围，场景只需看到 100 单位，`far` 就设 100~200，别偷懒填 2000。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+相机决定了观众从哪看、看到多少。透视相机的四个参数和正交相机的区别，直接影响画面观感；选错相机类型会让所有后续调整都事倍功半。
+
+### 怎么用这篇
+
+先用 PerspectiveCamera 做常规 3D 视图，做工程图或等距视角时才换 OrthographicCamera。改完 fov/aspect/near/far 记得调 updateProjectionMatrix，否则不生效。
 ## 一、Camera（基类）
 
 不直接使用，是所有相机的父类。

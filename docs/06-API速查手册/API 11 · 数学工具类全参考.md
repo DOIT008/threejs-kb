@@ -41,6 +41,15 @@
 `Vector3` 的绝大多数方法（`normalize()`、`add()`、`multiplyScalar()` 等）都是**原地修改并返回自身**，不会新建向量。所以 `a = b.normalize()` 之后 `b` 也变成了单位向量；想保留原值要写 `a = b.clone().normalize()`。链式调用里尤其容易踩——后面以为还是"原向量"的变量其实早被改掉了。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+向量、矩阵、四元数、欧拉角是所有 3D 计算的底层语言。搞不清 Quaternion 和 Euler 的区别、什么时候该用 lerp，很多高级效果和动画都写不出来。
+
+### 怎么用这篇
+
+Vector3 和 Matrix4 是最高频的两个，先把它们的方法表过一遍。做平滑动画回到 lerp，做无万向节死锁的旋转用 Quaternion。
 ## 一、Vector2
 
 ```js

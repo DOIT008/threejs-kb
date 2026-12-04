@@ -34,6 +34,15 @@
 一个坑是把 `getPoint(t)` 当匀速用：t 是曲线参数，和弧长不成正比，物体在控制点稀疏处会明显加速/减速——要匀速必须用 `getPointAt(u)`。另一个坑是用 `addEventListener('click', e => {...})` 注册匿名函数，之后 `removeEventListener` 再传一个新的匿名函数根本删不掉，导致回调重复执行、内存泄漏——要保留具名函数的引用。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+曲线用来生成路径——相机运动轨迹、管道形状、动画插值都靠它。EventDispatcher 则是 Three.js 对象间通信的通用机制，理解它才能看懂各类 addEventListener。
+
+### 怎么用这篇
+
+需要平滑路径时用 CatmullRomCurve3 取点，做贝塞尔动画用 CubicBezierCurve3。事件系统知道 on/off/dispatchEvent 三件套即可，具体事件查对应类。
 ## 一、Curve（曲线基类）
 
 用于生成路径、管道、运动轨迹。

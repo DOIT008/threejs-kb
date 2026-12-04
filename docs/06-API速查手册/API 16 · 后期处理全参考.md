@@ -38,6 +38,15 @@
 用了 `EffectComposer` 后，必须把动画循环里的 `renderer.render(scene, camera)` 换成 `composer.render()`，否则后期效果完全不生效（等于没接流水线）。另外 Pass 数量控制在 2~3 个，堆太多手机会卡；`RenderPass` 必须第一个、`OutputPass` 必须最后一个。窗口 resize 时别忘了 `composer.setSize(w, h)`，否则画面会被拉伸模糊。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+后期处理通过串联多个 Pass 实现泛光、色调、抗锯齿等整体效果。理解 EffectComposer 的合成流程和 Pass 的先后顺序，才能叠加效果而不出怪画面。
+
+### 怎么用这篇
+
+先用 RenderPass + OutputPass 搭最小链路，再按需插入 UnrealBloomPass 等效果。StereoEffect、AnaglyphEffect 是做立体视觉时才用的，走的是另一条渲染路径。
 ## 一、EffectComposer（合成器）
 
 ```js

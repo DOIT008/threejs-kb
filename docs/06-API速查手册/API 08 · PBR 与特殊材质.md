@@ -36,6 +36,15 @@
 `transmission` 和 `opacity` 不是一回事：`opacity` 只是把物体整体变淡（alpha 混合），背后不会折射；`transmission` 是真实透射，会采样并折射背后的场景，计算昂贵，还必须配合 `transparent: true`、`thickness`（厚度）和 `ior`（折射率）才有玻璃感。另一个坑是 `metalness` 乱设中间值——非金属永远是 0，金属永远是 1，只有带锈过渡才用 0~1 之间；把塑料设成 0.5 会不伦不类。Physical 比 Standard 贵，别全场景无脑用它。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画面的主力。搞懂 metalness 和 roughness 两个参数，就能调出绝大多数写实材质。
+
+### 怎么用这篇
+
+先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。特殊效果（卡通、边缘光）用对应的专门材质。
 ## 一、MeshStandardMaterial（物理标准材质）
 
 日常开发的默认选择，物理正确渲染（PBR）。

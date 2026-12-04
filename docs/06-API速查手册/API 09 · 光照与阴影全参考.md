@@ -37,6 +37,15 @@
 阴影要同时满足四个开关才出现（总闸 + 灯投影 + 物体投影 + 接收）：`renderer.shadowMap.enabled = true`、灯 `castShadow = true`、投影物体 `castShadow = true` 且接收者 `receiveShadow = true`。很多人只开一个就纳闷「怎么没影子」。更大的坑是点光源阴影：PointLight 要渲染 6 个面（立方体），代价是普通灯的 6 倍，移动端很容易掉帧——能用 DirectionalLight 或 SpotLight 模拟就别用 PointLight 投影。此外平行光阴影相机默认范围只有 ±5，场景大了远处物体没影子，要扩大 `shadow.camera.left/right/top/bottom`；表面条纹（shadow acne）优先调 `normalBias = 0.02`，比 `bias` 更不容易让影子脱节。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+灯光的种类和参数决定了场景氛围，阴影配置则是最容易漏开关的地方。这篇把各类灯和阴影子对象集中列出，避免你为了「为什么没影子」翻遍整个文档。
+
+### 怎么用这篇
+
+按「一、常用灯光」挑灯，按阴影那节检查四个开关是否齐全——灯 castShadow、物体 castShadow、地面 receiveShadow、渲染器 shadowMap.enabled。
 ## 一、Light（基类）
 
 | 属性 | 类型 | 默认值 | 说明 |

@@ -35,6 +35,15 @@
 加了 `TransformControls` 后拖手柄，轨道相机常会跟着一起转。要监听 `dragging-changed` 在拖拽时关掉 orbit：`transform.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; })`。另外 r169+ 必须 `scene.add(transform.getHelper())`，直接 `scene.add(transform)` 会报错；开了 `enableDamping` 却忘了每帧 `controls.update()`，相机也会卡住不动。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+控制器把鼠标/触摸输入翻译成相机运动。OrbitControls 覆盖 80% 的场景，但做地图、飞行、拖拽物体时各有专用控制器，选错交互会很别扭。
+
+### 怎么用这篇
+
+默认用 OrbitControls，需要平移地图换成 MapControls，做漫游用 PointerLockControls。同时启用多个控制器时注意用 enabled 互斥，别让它们抢事件。
 ## 一、OrbitControls（轨道控制器）
 
 ```js

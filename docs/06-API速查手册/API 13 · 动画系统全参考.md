@@ -35,6 +35,15 @@
 `clipAction().play()` 只是把动作"排上队"，真正推进时间靠每帧的 `mixer.update(dt)`——循环里漏了这行，画面会一动不动。另一个高频坑是模板里的 `actions[clip.name]`：`actions` 必须先初始化成 `{}`，若写成 `let actions;` 直接赋值，会抛 `TypeError: Cannot set properties of undefined`。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+r183 之后 Timer 成为推荐的计时器，AnimationMixer 负责播放模型自带动画。搞清楚两者分工，才不会把「每帧转一点」和「播放 glTF 动画」混为一谈。
+
+### 怎么用这篇
+
+简单逐帧动画用 Timer + setAnimationLoop，加载的模型自带动画才用 AnimationMixer + AnimationAction。属性绑定那节等你要做复杂关键帧动画时再深究。
 ## 一、Timer（计时器，r183+ 推荐）
 
 ```js

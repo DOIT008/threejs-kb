@@ -30,6 +30,15 @@
 最高频的是「阴影只开一个开关就以为完事」——`renderer.shadowMap.enabled = true` 只是总闸，还必须灯 `castShadow = true`、投影物体 `castShadow = true`、接收者 `receiveShadow = true`，三缺一都看不到影子。其次是 `setPixelRatio`：直接填 `window.devicePixelRatio` 在高分屏（3x/4x）上会让像素量翻几倍到十几倍，帧率暴跌，应使用 `Math.min(devicePixelRatio, 2)` 封顶。另外 `preserveDrawingBuffer: true` 会常驻显存、拖慢渲染，只在需要截图时打开。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+渲染器是把 3D 场景算成 2D 画面的最后一环，也是性能开关最集中的地方。antialias、pixelRatio、shadowMap、toneMapping 各自影响画质或帧率，不了解就会在「糊」和「卡」之间反复横跳。
+
+### 怎么用这篇
+
+从构造参数表挑需要的开，重点掌握 setSize、setPixelRatio、shadowMap 三项。想截图才开 preserveDrawingBuffer，平时别开——它会常驻显存拖慢渲染。
 ## 一、构造
 
 ```js

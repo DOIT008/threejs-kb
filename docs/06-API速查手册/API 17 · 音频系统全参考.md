@@ -33,6 +33,15 @@ Three.js 用 Web Audio API 封装了一套 3D 音频系统。
 浏览器自动播放策略：不经用户交互，`AudioContext` 处于 `suspended`，声音根本不响。必须在首次点击/按键后调用 `listener.context.resume()` 再 `play()`。另一个坑：加载是异步的，一定要在 `AudioLoader.load` 的 `onLoad` 回调里 `setBuffer()` 之后再 `play()`，否则 buffer 还是空的，会报错或没声。
 :::
 
+<!-- when-why-how -->
+
+### 为什么这么设计
+
+Three.js 基于 Web Audio 封装了 3D 音频，PositionalAudio 能随距离和方位变化音量。做沉浸式场景、游戏、虚拟展厅时这一步能把氛围感拉满。
+
+### 怎么用这篇
+
+先创建 AudioListener 挂到相机上，再用 Audio 播放背景音、PositionalAudio 给具体物体定位声源。注意浏览器要求用户交互后才能启动音频。
 ## 一、AudioListener（音频监听器）
 
 相当于「玩家的耳朵」，一个场景只需一个。
