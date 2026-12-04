@@ -46,7 +46,7 @@ https://DOIT008.github.io/threejs-kb/
 |---|---|---|
 | `docs/` | Markdown 源文件（VitePress 用） | 99（含 README 与首页） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/案例抽取/浏览器校验） | 8 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/API 真实性校验/案例抽取/浏览器校验） | 10 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 22 |
 
@@ -92,6 +92,7 @@ node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂
 node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手路径」（幂等，内容在 notes.mjs）
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
+node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错（本机需装 Chrome/Edge）
 ```

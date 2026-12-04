@@ -77,16 +77,18 @@ new THREE.Vector2(x, y)
 | `cross(v)` | 叉积（返回标量） |
 | `length()` / `lengthSq()` | 长度 |
 | `normalize()` | 归一化长度为 1 |
-| `distanceTo(v)` / `distanceToSq(v)` | 距离 |
+| `distanceTo(v)` / `distanceToSquared(v)` | 距离 / 距离平方 |
 | `angleTo(v)` | 夹角（弧度） |
 | `lerp(v, alpha)` / `lerpVectors(v1,v2,alpha)` | 线性插值 |
 | `clamp(min, max)` | 限制范围 |
 | `min(v)` / `max(v)` | 逐分量取小/大 |
-| `abs()` | 绝对值 |
 | `round()` / `floor()` / `ceil()` | 取整 |
 | `equals(v)` | 比较 |
 | `fromArray(arr, offset)` / `toArray(arr, offset)` | 数组转换 |
-| `setFromPoints(points)` | 从点集找极值 |
+
+::: tip Vector2 没有的方法
+`setFromPoints`、`project`、`unproject`、`transformDirection`、`setFromMatrixPosition` 这些是 **Vector3 专属**——Vector2 是 2D 向量，没有 z 分量和这些 3D 运算。
+:::
 
 ## 二、Vector3（最常用）
 
@@ -234,7 +236,7 @@ new THREE.Quaternion(x, y, z, w)
 | `multiplyQuaternions(a,b)` | 两四元数相乘 |
 | `slerp(qb, t)` / `slerpQuaternions(qa,qb,t)` | **球面插值**（平滑旋转） |
 | `normalize()` | 归一化 |
-| `inverse()` / `conjugate()` | 逆 / 共轭 |
+| `conjugate()` | 共轭（求逆就用它——r187 已移除 `inverse()`，别再写 `quaternion.inverse()`） |
 | `rotateTowards(q, step)` | 朝目标旋转有限步长 |
 
 ```js
@@ -271,8 +273,7 @@ mesh.quaternion.slerp(targetQuaternion, 0.1);
 | `determinant()` | 行列式 |
 | `decompose(position, quaternion, scale)` | 分解变换 |
 | `compose(position, quaternion, scale)` | 组合变换 |
-| `extractPosition(m)` / `extractRotation(m)` / `extractScale(m)` | 提取变换 |
-| `applyToBufferAttribute(attr)` | 应用到顶点数据 |
+| `extractBasis(target)` / `extractRotation(m)` | 提取基 / 提取旋转（r187 没有 extractPosition/extractScale，别混 Matrix3 的那套） |
 
 ## 八、Matrix3
 

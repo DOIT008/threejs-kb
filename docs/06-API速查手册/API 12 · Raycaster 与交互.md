@@ -93,9 +93,7 @@ raycaster.params = {
 | `setFromCamera(coords, camera)` | `Vector2, Camera` | 从屏幕坐标设置（coords 是 -1~1 的 NDC） |
 | `intersectObject(object, recursive, optionalTarget)` | `Object3D, boolean, Array` | 检测单个物体 |
 | `intersectObjects(objects, recursive, optionalTarget)` | `Array, boolean, Array` | 检测多个物体 |
-| `intersectObjectAsync(...)` | 同上 | 异步版本（BVH 用，返回 Promise） |
-| `intersectObjectsAsync(...)` | 同上 | 异步版本 |
-| `clone()` | — | 克隆 |
+| `setFromXRController(controller)` | `Object3D` | 从 XR 控制器设置（r187+） |
 
 ### 检测结果（intersection 对象）
 

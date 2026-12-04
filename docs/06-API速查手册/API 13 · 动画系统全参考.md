@@ -176,8 +176,8 @@ new THREE.AnimationClip(name, duration, tracks)
 | 方法 | 说明 |
 |---|---|
 | `play()` | 播放 |
-| `stop()` | 停止并重置 |
-| `pause()` / `unpause()` | 暂停/继续 |
+| `stop()` | 停止并重置时间到起点 |
+| `halt()` | 停止但不重置时间（想"暂停在原地"用它） |
 | `reset()` | 重置到开始 |
 | `setLoop(mode, repetitions)` | 设置循环 |
 | `setEffectiveWeight(weight)` | 设置有效权重 |
@@ -217,8 +217,9 @@ new THREE.VectorKeyframeTrack('.position', [0, 1, 2], [0,0,0, 1,1,1, 0,0,0]);
 
 | 方法 | 说明 |
 |---|---|
-| `optimize()` / `clone()` | 优化/克隆 |
-| `getMaxTime()` / `getValues()` / `getTimes()` | 读取 |
+| `optimize()` / `trim(startTime, endTime)` | 去掉冗余帧 / 裁剪时间范围 |
+| `shift(timeOffset)` / `scale(timeScale, timeScaleTangent)` | 平移 / 缩放时间轴 |
+| `clone()` / `toJSON()` / `validate()` | 克隆 / 序列化 / 校验 |
 
 ## 六、PropertyBinding（属性绑定）
 
@@ -230,9 +231,13 @@ new THREE.VectorKeyframeTrack('.position', [0, 1, 2], [0,0,0, 1,1,1, 0,0,0]);
 
 | 静态方法 | 说明 |
 |---|---|
-| `AnimationUtils.lerp(a, b, t)` | 插值（支持数字、向量、四元数等） |
-| `AnimationUtils.arraySlice(array, begin, end)` | 数组切片 |
-| `AnimationUtils.convertArray(array, toType)` | 类型转换 |
+| `AnimationUtils.convertArray(array, toType)` | 数组类型转换（`Float32Array` 等） |
+| `AnimationUtils.isTypedArray(array)` | 是否TypedArray |
+| `AnimationUtils.getKeyframeOrder(times)` | 按时间排序的索引 |
+| `AnimationUtils.sortedArray(values, stride, order)` | 按 order 重排数组 |
+| `AnimationUtils.flattenJSON(json)` | 把轨道 JSON 拍平成 times/values |
+| `AnimationUtils.subclip(clip, name, startFrame, endFrame, fps)` | 从剪辑截子剪辑 |
+| `AnimationUtils.makeClipAdditive(clip, referenceFrame)` | 转成叠加（additive）动画 |
 
 ## 八、常见动画流程模板
 

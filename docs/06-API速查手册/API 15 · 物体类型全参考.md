@@ -224,7 +224,7 @@ mesh.bind(skeleton);
 | `bindMode` | `'attached'` / `'detached'` |
 | `bind(skeleton, bindMatrix)` | 绑定 |
 | `normalizeSkinWeights()` | 归一化蒙皮权重 |
-| `boneTransform(index, target)` | 骨骼变换 |
+| `applyBoneTransform(index, target)` | 骨骼变换（r187 的名字，注意不是 boneTransform） |
 
 一般不需要手写——GLTFLoader 会自动创建。
 

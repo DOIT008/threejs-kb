@@ -86,7 +86,7 @@ new THREE.AudioLoader().load('sound.mp3', buffer => {
 |---|---|
 | `setBuffer(buffer)` | 设置音频缓冲 |
 | `play(delay)` | 播放（延迟秒数） |
-| `pause()` / `resume()` / `stop()` | 暂停/继续/停止 |
+| `pause()` / `stop()` | 暂停/停止（暂停后继续播放直接再调 `play()`，没有 resume 方法） |
 | `setVolume(value)` / `getVolume()` | 音量 |
 | `setLoop(value)` / `getLoop()` | 循环 |
 | `setPlaybackRate(value)` / `getPlaybackRate()` | 播放速率 |
@@ -114,7 +114,7 @@ sound.play();
 | `setDistanceModel(value)` | `'inverse'` | 衰减模型：`'linear'` / `'inverse'` / `'exponential'` |
 | `setMaxDistance(value)` | `10000` | 最大距离（linear 模型有效） |
 | `setDirectionalCone(inner, outer, outerGain)` | `360,360,0` | 定向声音锥（角度） |
-| `getPanner()` | — | PannerNode |
+| `getRefDistance()` / `getRolloffFactor()` / `getDistanceModel()` / `getMaxDistance()` | — | 读取各参数 |
 
 衰减模型：
 

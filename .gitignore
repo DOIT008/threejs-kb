@@ -8,3 +8,6 @@ Thumbs.db
 *.log
 .idea/
 .vscode/
+
+# API 校验缓存与报告（verify-api.mjs 生成）
+api-methods-cache.json

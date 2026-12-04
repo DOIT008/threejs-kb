@@ -82,7 +82,6 @@ loader.setCrossOrigin('anonymous')
 | 类/方法 | 说明 |
 |---|---|
 | `Loader.load(url, onLoad, onProgress, onError)` | 基类签名，子类基本都遵循 |
-| `LoaderUtils.decodeText(arrayBuffer)` | 解码文本 |
 | `LoaderUtils.extractUrlBase(url)` | 取 URL 的目录部分 |
 | `LoaderUtils.resolveURL(url, path)` | 拼接路径（处理绝对路径、父目录） |
 | `LoadingManager` | 统一跟踪多个加载器的进度（`onStart/onLoad/onProgress/onError`），见 API 10 |
@@ -171,7 +170,7 @@ time.value = clock.getElapsedTime()
 
 | 类 | 说明 |
 |---|---|
-| `Uniform(value)` | 单个统一变量，`clone()` / `copy()` |
+| `Uniform(value)` | 单个统一变量，`clone()` |
 | `UniformsGroup` | uniform 集合：`add(uniform)` / `remove(uniform)` / `name` / `uniforms` 数组 |
 
 ## 四、PMREMGenerator（环境反射预处理）

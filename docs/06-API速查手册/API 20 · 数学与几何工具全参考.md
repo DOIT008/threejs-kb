@@ -74,14 +74,12 @@ new THREE.Line3(start = new Vector3(), end = new Vector3())
 |---|---|
 | `set(start, end)` | 重设两端点 |
 | `getCenter(target)` | 中点 |
-| `getDirection(target)` | 单位方向向量（end - start 归一化） |
+| `delta(target)` | 方向向量（end - start，**未归一化**） |
 | `distance()` / `distanceSq()` | 线段长度 / 长度平方 |
 | `closestPointToPoint(point, clampToLine, target)` | 线段上离该点最近的点；`clampToLine=true` 时限制在线段内 |
 | `closestPointToPointParameter(point, clampToLine)` | 最近点的参数 t（0=起点，1=终点） |
 | `at(t, target)` | 参数位置上的点（t 超范围就是线段延长线上） |
-| `applyMatrix4(matrix)` | 两端点一起做矩阵变换 |
 | `equals(line)` / `clone()` / `copy(line)` | 比较/克隆/复制 |
-| `fromArray(arr, offset)` / `toArray(arr, offset)` | 数组互转 |
 
 ```js
 const segment = new THREE.Line3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(10, 0, 0))
@@ -103,7 +101,7 @@ new THREE.Triangle(a = new Vector3(), b = new Vector3(), c = new Vector3())
 |---|---|
 | `set(a, b, c)` / `clone()` / `copy(t)` | 设置/克隆/复制 |
 | `getArea()` | 面积 |
-| `getMidpoint(target)` | 三条边的中点（注意：是三边中点，不是重心） |
+| `getMidpoint(target)` | 重心（三顶点之和除以 3） |
 | `getNormal(target)` | 单位法线，方向按 a→b→c 的绕序 |
 | `getPlane(target)` | 所在平面 `Plane` |
 | `getBarycoord(point, target)` | 点的重心坐标 `(u,v,w)`，三者和为 1 |
@@ -118,8 +116,8 @@ new THREE.Triangle(a = new Vector3(), b = new Vector3(), c = new Vector3())
 | `Triangle.getBarycoord(point,a,b,c,target)` | 不建实例直接求重心坐标 |
 | `Triangle.containsPoint(point,a,b,c)` | 点是否在三角形内 |
 | `Triangle.getInterpolation(point,a,b,c,p1,p2,p3,target)` | 用重心坐标插值三个属性（可以做顶点色插值） |
+| `Triangle.getInterpolatedAttribute(point,a,b,c,attributeName,target)` | 按属性名插值（position/normal/uv 等） |
 | `Triangle.isFrontFacing(a,b,c,backfaceCulling)` | 判断是否正面朝向 |
-| `Triangle.getUV(point,a,b,c,uv1,uv2,uv3,target)` | 插值出该点的 UV 坐标 |
 
 ```js
 const tri = new THREE.Triangle(
@@ -145,10 +143,9 @@ tri.containsPoint(new THREE.Vector3(0.2, 0.2, 0))  // true
 | 方法 | 说明 |
 |---|---|
 | `set(radius, phi, theta)` | 设置 |
-| `setFromVector3(vec)` | 从直角坐标换算 |
+| `setFromCartesianCoords(x, y, z)` | 直接从 x/y/z 换算（`setFromVector3` 只是它的别名） |
 | `makeSafe()` | 把 `phi` 夹到 `(EPS, π-EPS)`，避免极点翻转 |
-| `clamp(minRadius,maxRadius,minPhi,maxPhi,minTheta,maxTheta)` | 各维度限幅，常用来限制相机俯仰 |
-| `setFromCartesianCoords(x,y,z)` | 直接从 x/y/z 换算 |
+| `copy(s)` / `clone()` | 复制 / 克隆 |
 
 ### Cylindrical
 
@@ -177,19 +174,26 @@ camera.lookAt(target)
 
 用于 2D 坐标变换、UV 矩阵动画（比如纹理旋转/缩放）。
 
+::: warning 一个容易踩的坑
+r187 的 `Matrix2` 是个"轻量"类——**只有 4 个方法**（`set`/`identity`/`fromArray` + 构造函数），没有 `multiply`、`invert`、`transpose` 这些 Matrix3/Matrix4 有的运算。想要矩阵运算请用 `Matrix4` 或直接操作 `elements` 数组。
+:::
+
 ```js
-new THREE.Matrix2(n11, n12, n21, n22)  // 默认单位矩阵
+new THREE.Matrix2(n11, n12, n21, n22)  // 传参按行优先；不传则是单位矩阵
 ```
 
-| 方法 | 说明 |
+| 成员 | 说明 |
 |---|---|
-| `set(n11,n12,n21,n22)` | 按行设置 |
+| `elements` | 列优先的 4 元素数组 `[e11, e21, e12, e22]` |
+| `set(n11,n12,n21,n22)` | 按行设置（注意内部按列存储） |
 | `identity()` | 设为单位矩阵 |
-| `multiply(m)` / `premultiply(m)` / `multiplyMatrices(a,b)` | 矩阵乘法 |
-| `det()` | 行列式 |
-| `transpose()` / `invert()` | 转置 / 求逆 |
-| `fromArray(arr, offset)` / `toArray(arr, offset)` | 数组互转（行优先） |
-| `clone()` / `copy(m)` / `equals(m)` | 克隆/复制/比较 |
+| `fromArray(arr, offset)` | 从数组填充（列优先） |
+
+```js
+const m = new THREE.Matrix2()
+m.set(1, 2, 3, 4)   // 行优先传参
+m.elements           // [1, 3, 2, 4] 列优先存储
+```
 
 ## 五、SphericalHarmonics3（球谐函数）
 
