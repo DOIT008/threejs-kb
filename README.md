@@ -90,6 +90,7 @@ node scripts/gen-config.mjs          # 重新生成 VitePress 侧边栏配置（
 node scripts/gen-index.mjs           # 重新生成 docs/README.md 目录索引
 node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂等，升级版本时可改映射表重跑）
 node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手路径」（幂等，内容在 notes.mjs）
+node scripts/add-case-api-links.mjs   # 给案例集加「常用 API」链接（幂等，只标重点 API）
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
@@ -99,6 +100,6 @@ node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批�
 
 ## 每篇文档的三维度
 
-97 篇内容文档都在合适位置补了三个维度：教程和案例标题下是「适用场景 · 设计初衷 · 上手路径」，API 手册的决策表标题为「选型速查」，其后补「为什么这么设计」和「怎么用这篇」。正文里的 **什么时候用 / 为什么用 / 怎么用** 标签保留原样，方便全文搜索命中。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。脚本也负责把旧标题迁移到新标题，重跑不会回退。
+56 篇核心文档（学习路径、教程、核心概念、进阶、生产级、数字孪生）标题下补「适用场景 · 设计初衷 · 上手路径」，API 手册的决策表标题为「选型速查」，其后补「为什么这么设计」和「怎么用这篇」。案例集和交互实验室不重复加——它们已有「大白话时间」提供场景说明。正文里的 **什么时候用 / 为什么用 / 怎么用** 标签保留原样，方便全文搜索命中。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。
 
 所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。

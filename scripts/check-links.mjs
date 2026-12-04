@@ -31,7 +31,9 @@ for (const f of fileList) {
   while ((m = re.exec(src))) {
     const raw = (m[1] || m[2]).split('#')[0].replace(/\.md$/, '');
     if (!raw) continue;
-    if (!validRoutes.has(raw)) {
+    // URL 编码的链接需要解码后比对（如 %20 → 空格、%C2%B7 → ·）
+    const decoded = decodeURIComponent(raw);
+    if (!validRoutes.has(raw) && !validRoutes.has(decoded)) {
       console.log(`✗ ${f}\n    -> ${raw}`);
       bad++;
     }
