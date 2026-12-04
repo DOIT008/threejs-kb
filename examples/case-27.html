@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>音频可视化</title>
+<style>
+  body { margin: 0; overflow: hidden; }
+  #overlay {
+    position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: #fff; cursor: pointer;
+    font: 20px/1.7 sans-serif; background: rgba(8,10,18,.85);
+    flex-direction: column; gap: 8px;
+  }
+  #overlay small { font-size: 13px; opacity: .7; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="overlay">点击开启声音<small>浏览器要求用户交互后才能播放音频 · 建议先调低音量</small></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080a12);
+scene.fog = new THREE.Fog(0x080a12, 16, 34);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 9, 15);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 2));
+const light = new THREE.DirectionalLight(0xffffff, 1.6);
+light.position.set(5, 10, 4);
+scene.add(light);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(9, 64),
+  new THREE.MeshStandardMaterial({ color: 0x111522, roughness: 1 })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+// 64 根柱子围成一圈，用 InstancedMesh 一次画完
+const NUM = 64, R = 5.2;
+const bars = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.32, 1, 0.32),
+  new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }),
+  NUM
+);
+const dummy = new THREE.Object3D();
+const color = new THREE.Color();
+const angles = [];
+for (let i = 0; i < NUM; i++) {
+  const a = i / NUM * Math.PI * 2;
+  angles.push(a);
+  dummy.position.set(Math.cos(a) * R, 0.5, Math.sin(a) * R);
+  dummy.scale.set(1, 1, 1);
+  dummy.updateMatrix();
+  bars.setMatrixAt(i, dummy.matrix);
+  bars.setColorAt(i, color.setHSL(i / NUM, 0.85, 0.55));
+}
+bars.instanceMatrix.needsUpdate = true;
+bars.instanceColor.needsUpdate = true;
+scene.add(bars);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 1.5, 0);
+
+// ---------- Web Audio：点击后才创建，符合浏览器自动播放策略 ----------
+let ctx, analyser, freqData, osc, filter;
+const notes = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+let note = 0;
+
+document.getElementById('overlay').addEventListener('click', async () => {
+  if (ctx) { await ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 256;                       // → 128 个频段
+  analyser.smoothingTimeConstant = 0.78;        // 数值平滑，柱子不抽搐
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+
+  osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.value = notes[0];
+  filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1200;
+
+  const gain = ctx.createGain();
+  gain.gain.value = 0.05;                       // 音量调小，别吓到自己
+  osc.connect(filter);
+  filter.connect(analyser);
+  analyser.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+
+  setInterval(() => {
+    note = (note + 1) % notes.length;
+    osc.frequency.setTargetAtTime(notes[note], ctx.currentTime, 0.03);
+    filter.frequency.setTargetAtTime(600 + Math.random() * 2600, ctx.currentTime, 0.05);
+  }, 220);
+  document.getElementById('overlay').style.display = 'none';
+});
+
+renderer.setAnimationLoop(() => {
+  if (analyser) {
+    analyser.getByteFrequencyData(freqData);
+    for (let i = 0; i < NUM; i++) {
+      // 幂函数映射：低频段占更多柱子，视觉上更均衡
+      const bin = Math.min(freqData.length - 1,
+        Math.floor(Math.pow(i / NUM, 1.6) * 110) + 1);
+      const h = 0.2 + freqData[bin] / 255 * 5;
+      const a = angles[i];
+      dummy.position.set(Math.cos(a) * R, h / 2, Math.sin(a) * R);
+      dummy.scale.set(1, h, 1);
+      dummy.updateMatrix();
+      bars.setMatrixAt(i, dummy.matrix);
+      bars.setColorAt(i, color.setHSL(i / NUM, 0.85, 0.35 + h / 18));
+    }
+    bars.instanceMatrix.needsUpdate = true;
+    bars.instanceColor.needsUpdate = true;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

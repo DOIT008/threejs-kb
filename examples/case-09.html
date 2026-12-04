@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>点击爆炸</title>
+<style>body { margin: 0; overflow: hidden; cursor: crosshair; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111122);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 8;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(5, 5, 5);
+scene.add(light);
+
+// 目标球
+const ball = new THREE.Mesh(
+  new THREE.SphereGeometry(1.5, 48, 32),
+  new THREE.MeshStandardMaterial({ color: 0x42b883, roughness: 0.4 })
+);
+scene.add(ball);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ color: 0x222233 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -3;
+scene.add(ground);
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const fragments = [];   // 当前活着的碎片
+
+// 点击 → 发射射线 → 看有没有打中球
+addEventListener('pointerdown', e => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;    // 屏幕坐标 → -1~1
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;  // y 轴要反过来
+  raycaster.setFromCamera(mouse, camera);
+  if (raycaster.intersectObject(ball).length > 0) explode();
+});
+
+function explode(){
+  ball.visible = false;
+  const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);  // 碎片共用同一几何体
+  for (let i = 0; i < 160; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color().setHSL(Math.random(), 0.8, 0.6)
+    });
+    const f = new THREE.Mesh(geo, mat);
+    // 从球附近随机位置起步
+    f.position.set(
+      ball.position.x + (Math.random() - 0.5) * 2,
+      ball.position.y + (Math.random() - 0.5) * 2,
+      ball.position.z + (Math.random() - 0.5) * 2
+    );
+    scene.add(f);
+    fragments.push({
+      mesh: f,
+      vel: new THREE.Vector3(
+        (Math.random() - 0.5) * 2,
+        (Math.random() - 0.5) * 2 + 1.5,  // 略微偏上，炸得更漂亮
+        (Math.random() - 0.5) * 2
+      ).multiplyScalar(5),
+      life: 2.2
+    });
+  }
+  setTimeout(reset, 2600);
+}
+
+function reset(){
+  fragments.forEach(f => {
+    scene.remove(f.mesh);
+    f.mesh.material.dispose();   // 材质是每块独立的，必须释放
+  });
+  fragments.length = 0;
+  ball.visible = true;
+}
+
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  ball.rotation.y += dt * 0.6;
+
+  for (let i = fragments.length - 1; i >= 0; i--) {
+    const f = fragments[i];
+    f.vel.y -= 9.8 * dt;                          // 重力
+    f.mesh.position.addScaledVector(f.vel, dt);   // 按速度移动
+    f.mesh.rotation.x += dt * 5;                  // 边飞边翻滚
+    f.mesh.rotation.y += dt * 3;
+    f.life -= dt;
+    if (f.life <= 0) {
+      scene.remove(f.mesh);
+      f.mesh.material.dispose();
+      fragments.splice(i, 1);
+    }
+  }
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

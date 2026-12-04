@@ -1,5 +1,20 @@
 # API 19 · 曲线与事件系统
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Curve](https://threejs.org/docs/pages/Curve.html)
+- [CatmullRomCurve3](https://threejs.org/docs/pages/CatmullRomCurve3.html)
+- [CubicBezierCurve3](https://threejs.org/docs/pages/CubicBezierCurve3.html)
+- [QuadraticBezierCurve3](https://threejs.org/docs/pages/QuadraticBezierCurve3.html)
+- [EllipseCurve](https://threejs.org/docs/pages/EllipseCurve.html)
+- [LineCurve3](https://threejs.org/docs/pages/LineCurve3.html)
+- [ArcCurve](https://threejs.org/docs/pages/ArcCurve.html)
+- [EventDispatcher](https://threejs.org/docs/pages/EventDispatcher.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

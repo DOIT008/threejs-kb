@@ -222,7 +222,6 @@ export default defineConfig({
     text: "Daily",
     collapsed: false,
     items: [
-      { text: "2026-11-20", link: "/Daily/2026-11-20" },
     ]
   },
 ],

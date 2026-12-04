@@ -1,5 +1,16 @@
 # API 05 · WebGLRenderer 全参数
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)
+- [WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html)
+- [Scene](https://threejs.org/docs/pages/Scene.html)
+- [Camera](https://threejs.org/docs/pages/Camera.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

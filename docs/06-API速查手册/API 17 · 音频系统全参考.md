@@ -1,5 +1,17 @@
 # API 17 · 音频系统全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Audio](https://threejs.org/docs/pages/Audio.html)
+- [AudioListener](https://threejs.org/docs/pages/AudioListener.html)
+- [AudioLoader](https://threejs.org/docs/pages/AudioLoader.html)
+- [PositionalAudio](https://threejs.org/docs/pages/PositionalAudio.html)
+- [AudioAnalyser](https://threejs.org/docs/pages/AudioAnalyser.html)
+
+:::
+
 Three.js 用 Web Audio API 封装了一套 3D 音频系统。
 
 ## 什么时候用：快速决策

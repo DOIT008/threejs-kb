@@ -1,5 +1,16 @@
 # API 01 · 全局约定与常量
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [MathUtils](https://threejs.org/docs/pages/MathUtils.html)
+- [Color](https://threejs.org/docs/pages/Color.html)
+- [Object3D](https://threejs.org/docs/pages/Object3D.html)
+- [常量源码 constants.js（r187）](https://github.com/mrdoob/three.js/blob/r187/src/constants.js)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

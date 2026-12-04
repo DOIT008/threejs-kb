@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>数据流驱动 3D 场景</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0d1117; font-family: sans-serif; }
+    #hud { position: fixed; left: 16px; top: 16px; color: #e6edf3;
+           background: rgba(0,0,0,.55); padding: 12px 16px; border-radius: 8px;
+           font-size: 13px; line-height: 1.9; }
+    .badge { display:inline-block; padding: 0 6px; border-radius: 4px; margin-left: 4px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div>实时数据流驱动 3D（每 150ms 一条）</div>
+    <div id="counts">统计：加载中…</div>
+  </div>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ===== 1. 基础三件套 =====
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(9, 8, 12);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0.5, 0);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xaaccff, 0x222233, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(6, 10, 5); sun.castShadow = true; scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.GridHelper(30, 30, 0x3b4a63, 0x27334a));
+
+  // ===== 2. 状态定义 =====
+  const STATUS = {
+    running: { name: '运行', color: 0x42b883 },
+    standby: { name: '待机', color: 0xffc107 },
+    alarm:   { name: '报警', color: 0xff4d4f },
+    offline: { name: '离线', color: 0x555555 }
+  };
+  const KEYS = Object.keys(STATUS);
+
+  // ===== 3. 造 6 台设备，每台带一盏状态灯 =====
+  const devices = new Map(); // id -> 设备对象
+  const metal = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 });
+  for (let i = 0; i < 6; i++) {
+    const id = 'CNC-0' + (i + 1);
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.2), metal);
+    body.position.y = 0.6; body.castShadow = true; g.add(body);
+
+    // 每盏灯用独立材质，才能单独改颜色
+    const lampMat = new THREE.MeshStandardMaterial({
+      color: 0x555555, emissive: 0x555555, emissiveIntensity: 0.4
+    });
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), lampMat);
+    lamp.position.y = 1.5; g.add(lamp);
+
+    g.position.set((i - 2.5) * 2.4, 0, 0);
+    g.userData.id = id;
+    scene.add(g);
+
+    devices.set(id, {
+      id, group: g,
+      lampMat,
+      status: 'offline',
+      targetColor: new THREE.Color(STATUS.offline.color),
+      temp: 25, targetTemp: 25,   // 插值用的当前值 / 目标值
+      lastSeen: performance.now() // 心跳时间
+    });
+  }
+
+  // ===== 4. 数据入口：所有数据都从这里进 =====
+  const pending = new Map();       // 节流时暂存最新数据
+  let lastApply = 0;
+  function applyDeviceData(msg) {
+    pending.set(msg.id, msg);      // 不管怎样先记下最新值
+    const now = performance.now();
+    if (now - lastApply < 100) return; // 100ms 内的其它数据不重复处理
+    lastApply = now;
+    pending.forEach((m, id) => updateDevice(m));
+    pending.clear();
+  }
+
+  function updateDevice(msg) {
+    const dev = devices.get(msg.id);
+    if (!dev) return;
+    dev.status = msg.status;
+    dev.targetColor.setHex(STATUS[msg.status].color);
+    dev.targetTemp = msg.temp ?? dev.targetTemp;
+    dev.lastSeen = performance.now(); // 收到数据 = 心跳一次
+  }
+
+  // ===== 5. 模拟数据源（真实项目换成 WebSocket / MQTT） =====
+  function feedData() {
+    const ids = [...devices.keys()];
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    const status = KEYS[Math.floor(Math.random() * KEYS.length)];
+    applyDeviceData({
+      id,
+      status,
+      temp: status === 'offline' ? 25 : 55 + Math.random() * 35
+    });
+  }
+  setInterval(feedData, 150);
+
+  // ===== 6. 心跳超时兜底：8 秒没数据就当离线 =====
+  setInterval(() => {
+    const now = performance.now();
+    devices.forEach(dev => {
+      if (now - dev.lastSeen > 8000 && dev.status !== 'offline') {
+        updateDevice({ id: dev.id, status: 'offline' });
+      }
+    });
+  }, 2000);
+
+  // ===== 7. 动画循环：插值 + 发光 + HUD =====
+  const elCounts = document.getElementById('counts');
+  const timer = new THREE.Timer();
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    const t = timer.getElapsed();
+    const counts = { running: 0, standby: 0, alarm: 0, offline: 0 };
+
+    devices.forEach(dev => {
+      const m = dev.lampMat;
+      // 颜色平滑过渡
+      m.color.lerp(dev.targetColor, 0.08);
+      m.emissive.lerp(dev.targetColor, 0.08);
+      // 温度数值插值（演示用，真实项目可绑定到仪表盘）
+      dev.temp += (dev.targetTemp - dev.temp) * 0.05;
+
+      // 发光强度按状态变化
+      if (dev.status === 'running') m.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.3;
+      else if (dev.status === 'alarm') m.emissiveIntensity = 0.5 + Math.abs(Math.sin(t * 9)) * 1.5;
+      else if (dev.status === 'standby') m.emissiveIntensity = 0.35;
+      else m.emissiveIntensity = 0.0;
+
+      counts[dev.status]++;
+    });
+
+    elCounts.innerHTML = '统计：' +
+      KEYS.map(k => `${STATUS[k].name} <b style="color:#${STATUS[k].color.toString(16).padStart(6,'0')}">${counts[k]}</b>`).join('　');
+
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  </script>
+</body>
+</html>

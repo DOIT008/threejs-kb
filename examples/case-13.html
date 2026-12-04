@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>水晶球折射</title>
+<style>body { margin: 0; overflow: hidden; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101018);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 7);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;  // 电影级色调映射，玻璃更通透
+document.body.appendChild(renderer.domElement);
+
+// 用内置的「房间环境」生成环境贴图 —— 不用下载任何 HDR 文件！
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// 主角：水晶球
+const ball = new THREE.Mesh(
+  new THREE.SphereGeometry(1.7, 64, 64),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    metalness: 0,
+    roughness: 0.05,
+    transmission: 1,       // 透光度：1 = 像玻璃一样完全透光
+    thickness: 1.6,        // 厚度：越大折射弯曲越明显
+    ior: 1.5,              // 折射率：水 1.33、玻璃 1.5、钻石 2.4
+    clearcoat: 1,          // 表面清漆层，增加高光
+    clearcoatRoughness: 0.1
+  })
+);
+scene.add(ball);
+
+// 球后面绕圈的小球：透过水晶球看它们会被折射扭曲
+const orbiters = [];
+const COLORS = [0xff4488, 0x44aaff, 0xffcc44, 0x44ffaa];
+COLORS.forEach((c, i) => {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 32, 32),
+    new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.4 })
+  );
+  m.position.set(Math.cos(i / 4 * Math.PI * 2) * 2.6, Math.sin(i / 4 * Math.PI * 2) * 1.8, -1.5);
+  scene.add(m);
+  orbiters.push({ mesh: m, offset: i / 4 * Math.PI * 2 });
+});
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+renderer.setAnimationLoop(() => {
+  const t = performance.now() / 1000;
+  orbiters.forEach(o => {
+    const a = o.offset + t * 0.6;
+    o.mesh.position.set(Math.cos(a) * 2.6, Math.sin(a) * 1.8, -1.5);
+  });
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

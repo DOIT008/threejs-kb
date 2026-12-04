@@ -1,5 +1,18 @@
 # API 07 · Material 基类与基础材质
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Material](https://threejs.org/docs/pages/Material.html)
+- [MeshBasicMaterial](https://threejs.org/docs/pages/MeshBasicMaterial.html)
+- [MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html)
+- [MeshPhongMaterial](https://threejs.org/docs/pages/MeshPhongMaterial.html)
+- [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html)
+- [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

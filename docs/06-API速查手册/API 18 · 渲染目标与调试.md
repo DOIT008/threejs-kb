@@ -1,5 +1,17 @@
 # API 18 · 渲染目标与调试
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html)
+- [WebGLCubeRenderTarget](https://threejs.org/docs/pages/WebGLCubeRenderTarget.html)
+- [DataTexture](https://threejs.org/docs/pages/DataTexture.html)
+- [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html)
+- [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

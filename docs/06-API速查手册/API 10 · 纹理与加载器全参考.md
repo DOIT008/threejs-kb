@@ -1,5 +1,22 @@
 # API 10 · 纹理与加载器全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Texture](https://threejs.org/docs/pages/Texture.html)
+- [CanvasTexture](https://threejs.org/docs/pages/CanvasTexture.html)
+- [DataTexture](https://threejs.org/docs/pages/DataTexture.html)
+- [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html)
+- [VideoTexture](https://threejs.org/docs/pages/VideoTexture.html)
+- [CompressedTexture](https://threejs.org/docs/pages/CompressedTexture.html)
+- [TextureLoader](https://threejs.org/docs/pages/TextureLoader.html)
+- [ImageLoader](https://threejs.org/docs/pages/ImageLoader.html)
+- [FileLoader](https://threejs.org/docs/pages/FileLoader.html)
+- [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

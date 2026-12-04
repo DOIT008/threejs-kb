@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>报警与动画效果</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0d1117; font-family: sans-serif; }
+    #flash { position: fixed; inset: 0; pointer-events: none;
+             box-shadow: inset 0 0 120px 30px rgba(255,40,40,0); }
+    #hud { position: fixed; left: 16px; top: 16px; color: #ffb4b4;
+           background: rgba(40,0,0,.55); padding: 10px 16px; border-radius: 8px;
+           font-size: 14px; line-height: 1.8; }
+    #hud button { margin-top: 6px; background: #ff4d4f; color: #fff;
+                  border: 0; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="flash"></div>
+  <div id="hud">
+    <div>⚠ 3# 设备：严重报警（温度超限）</div>
+    <div id="stateText">特效运行中…</div>
+    <button id="reset">模拟复位</button>
+  </div>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ===== 基础场景 =====
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(10, 8, 13);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0.5, 0);
+  scene.add(new THREE.HemisphereLight(0xaaccff, 0x222233, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(6, 10, 5); sun.castShadow = true; scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.GridHelper(30, 30, 0x3b4a63, 0x27334a));
+
+  // ===== 6 台设备 =====
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 });
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), bodyMat);
+    g.position.set((i - 2.5) * 2.6, 0.6, 0);
+    g.castShadow = true; scene.add(g);
+  }
+  const alarmX = 0; // 中间那台（索引2附近）作为报警设备
+
+  // ===== 特效 1：报警冒泡球 =====
+  const bubbleMat = new THREE.MeshStandardMaterial({
+    color: 0xff4d4f, emissive: 0xff4d4f, emissiveIntensity: 1, transparent: true, opacity: 0.9
+  });
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 24), bubbleMat);
+  bubble.position.set(alarmX, 2.4, 0);
+  scene.add(bubble);
+
+  // ===== 特效 2：危险红区地面 =====
+  const danger = new THREE.Mesh(
+    new THREE.CircleGeometry(2.8, 48),
+    new THREE.MeshBasicMaterial({ color: 0xff2d2d, transparent: true, opacity: 0.25,
+      depthWrite: false, side: THREE.DoubleSide })
+  );
+  danger.rotation.x = -Math.PI / 2;
+  danger.position.set(alarmX, 0.02, 0);
+  scene.add(danger);
+
+  // ===== 特效 3：跑马灯（一圈依次亮灭的小球） =====
+  const bulbs = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const m = new THREE.MeshBasicMaterial({ color: 0x551111 });
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), m);
+    b.position.set(alarmX + Math.cos(a) * 2.8, 0.15, Math.sin(a) * 2.8);
+    scene.add(b); bulbs.push(m);
+  }
+
+  // ===== 特效 4：告警粒子（向上冒的火星） =====
+  const N = 150;
+  const pos = new Float32Array(N * 3);
+  const speeds = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    pos[i*3]     = alarmX + (Math.random() - 0.5) * 1.8;
+    pos[i*3 + 1] = Math.random() * 3;
+    pos[i*3 + 2] = (Math.random() - 0.5) * 1.8;
+    speeds[i] = 0.015 + Math.random() * 0.03;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    color: 0xff6a3d, size: 0.13, transparent: true, opacity: 0.9, depthWrite: false
+  }));
+  scene.add(particles);
+
+  // ===== 复位逻辑 =====
+  let alarming = true;
+  const flash = document.getElementById('flash');
+  const stateText = document.getElementById('stateText');
+  document.getElementById('reset').onclick = () => {
+    alarming = false;
+    stateText.textContent = '已复位，特效关闭';
+    bubble.visible = danger.visible = particles.visible = false;
+    bulbs.forEach(m => m.color.setHex(0x223344));
+    flash.style.boxShadow = 'inset 0 0 120px 30px rgba(255,40,40,0)';
+  };
+
+  // ===== 动画循环 =====
+  const timer = new THREE.Timer();
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    const t = timer.getElapsed();
+
+    if (alarming) {
+      // 冒泡：浮动 + 缩放 + 脉冲
+      bubble.position.y = 2.4 + Math.sin(t * 2) * 0.18;
+      bubble.scale.setScalar(1 + Math.sin(t * 4) * 0.15);
+      bubbleMat.emissiveIntensity = 0.6 + Math.abs(Math.sin(t * 7)) * 1.6;
+
+      // 危险地面脉冲
+      danger.material.opacity = 0.15 + Math.abs(Math.sin(t * 3)) * 0.25;
+
+      // 跑马灯追逐
+      bulbs.forEach((m, i) => {
+        const v = Math.max(0, Math.sin(t * 5 - i * 0.5));
+        m.color.setRGB(0.25 + v * 0.75, 0.05 + v * 0.2, 0.05);
+      });
+
+      // 粒子上升
+      const attr = pGeo.attributes.position;
+      for (let i = 0; i < N; i++) {
+        let y = attr.getY(i) + speeds[i];
+        if (y > 3.2) y = 0;
+        attr.setY(i, y);
+      }
+      attr.needsUpdate = true;
+
+      // 屏幕急闪
+      flash.style.boxShadow = (t % 0.6 < 0.3)
+        ? 'inset 0 0 120px 30px rgba(255,40,40,.5)'
+        : 'inset 0 0 120px 30px rgba(255,40,40,0)';
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  </script>
+</body>
+</html>

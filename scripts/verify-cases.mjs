@@ -1,0 +1,96 @@
+// 用 Playwright + 系统 Chrome 批量打开 examples/ 里的自包含案例，收集控制台错误。
+// 前置：npm install（playwright-core 已在 devDependencies）；需本机有 Chrome 或 Edge。
+// 用法：node scripts/verify-cases.mjs [端口]
+import fs from 'node:fs'
+import path from 'node:path'
+import http from 'node:http'
+import { chromium } from 'playwright-core'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
+const EX_DIR = path.join(ROOT, 'examples')
+const PORT = Number(process.argv[2] || 5399)
+
+const manifest = JSON.parse(fs.readFileSync(path.join(EX_DIR, 'manifest.json'), 'utf8'))
+const cases = manifest.filter((m) => m.selfContained)
+
+const CHROME_CANDIDATES = [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+]
+const exe = CHROME_CANDIDATES.find((p) => fs.existsSync(p))
+if (!exe) {
+  console.error('找不到 Chrome/Edge 浏览器，无法校验。')
+  process.exit(2)
+}
+
+const server = http.createServer((req, res) => {
+  const name = decodeURIComponent(req.url.split('?')[0]).replace(/^\//, '')
+  if (name === 'favicon.ico') { res.writeHead(204); res.end(); return } // 避免浏览器自动请求造成噪声
+  const fp = path.join(EX_DIR, name)
+  if (!fp.startsWith(EX_DIR) || !fs.existsSync(fp)) {
+    res.writeHead(404); res.end('not found'); return
+  }
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+  res.end(fs.readFileSync(fp))
+})
+await new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve))
+
+const browser = await chromium.launch({
+  executablePath: exe,
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'],
+})
+const results = []
+try {
+  for (const item of cases) {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } })
+    const page = await ctx.newPage()
+    const errors = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`console: ${msg.text()}`)
+    })
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`))
+    page.on('requestfailed', (req) => {
+      const url = req.url()
+      if (/three@0\.187\.0/.test(url)) errors.push(`requestfailed: ${url} ${req.failure()?.errorText || ''}`)
+    })
+    let canvas = false
+    let webgl = false
+    try {
+      await page.goto(`http://127.0.0.1:${PORT}/${item.file}`, { waitUntil: 'load', timeout: 45000 })
+      await page.waitForTimeout(2200)
+      canvas = await page.locator('canvas').count() > 0
+      webgl = await page.evaluate(() => {
+        const c = document.querySelector('canvas')
+        if (!c) return false
+        try { return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
+      })
+    } catch (e) {
+      errors.push(`加载失败: ${String(e.message).slice(0, 160)}`)
+    }
+    results.push({ ...item, canvas, webgl, errors })
+    // 判定只看是否有真实错误；canvas/webgl 作为信息记录（case-01 是纯加载验证，本就没有 canvas）
+    const status = errors.length === 0 ? 'PASS' : 'FAIL'
+    console.log(`${status}  ${item.id}  ${item.title}${errors.length ? '  → ' + errors[0].slice(0, 120) : ''}`)
+    await ctx.close()
+  }
+} finally {
+  await browser.close()
+  server.close()
+}
+
+const summary = {
+  total: results.length,
+  pass: results.filter((r) => r.errors.length === 0).length,
+  warn: 0,
+  fail: results.filter((r) => r.errors.length > 0).length,
+  skipped: manifest.filter((m) => !m.selfContained).map((m) => ({ id: m.id, source: m.source })),
+  results,
+}
+fs.writeFileSync(path.join(EX_DIR, 'verify-report.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8')
+console.log(`\n汇总：PASS ${summary.pass} / WARN ${summary.warn} / FAIL ${summary.fail} / 跳过 ${summary.skipped.length}`)
+console.log('报告：examples/verify-report.json')
+if (summary.fail > 0) process.exitCode = 1

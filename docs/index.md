@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Three.js 知识库"
   text: "从零到实战，讲人话的 3D 教程"
-  tagline: 通俗易懂 · 大白话解释 · 80+ 篇内容 · 基于最新版 r187
+  tagline: 通俗易懂 · 大白话解释 · 95 篇内容 · 基于最新版 r187
   image:
     src: /logo.svg
     alt: Three.js
@@ -30,8 +30,8 @@ features:
     title: API 速查手册
     details: 19 章逐类列出每个类、每个参数的类型与默认值，写代码时随手查。
   - icon: 🎯
-    title: 12 个实战案例
-    details: 每个都是完整可运行的 HTML：星空、弹跳球、烟花、霓虹城市、水晶球……
+    title: 22 个实战案例
+    details: 每个都是完整可运行的 HTML：星空、弹跳球、烟花、霓虹城市、水晶球、第一人称漫游……可复制即用。
   - icon: 💚
     title: Vue3 集成
     details: 11 章讲透 Vue3 + Three.js：响应式避坑、composable、Pinia、产品配置器实战。

@@ -1,5 +1,19 @@
 # API 14 · 控制器全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [OrbitControls](https://threejs.org/docs/pages/OrbitControls.html)
+- [MapControls](https://threejs.org/docs/pages/MapControls.html)
+- [TrackballControls](https://threejs.org/docs/pages/TrackballControls.html)
+- [FlyControls](https://threejs.org/docs/pages/FlyControls.html)
+- [PointerLockControls](https://threejs.org/docs/pages/PointerLockControls.html)
+- [TransformControls](https://threejs.org/docs/pages/TransformControls.html)
+- [DragControls](https://threejs.org/docs/pages/DragControls.html)
+
+:::
+
 所有控制器都在 `three/addons/controls/` 下。
 
 ## 什么时候用：快速决策

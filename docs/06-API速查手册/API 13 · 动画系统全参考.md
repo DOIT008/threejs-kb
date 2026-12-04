@@ -1,5 +1,21 @@
 # API 13 · 动画系统全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html)
+- [AnimationClip](https://threejs.org/docs/pages/AnimationClip.html)
+- [AnimationAction](https://threejs.org/docs/pages/AnimationAction.html)
+- [KeyframeTrack](https://threejs.org/docs/pages/KeyframeTrack.html)
+- [NumberKeyframeTrack](https://threejs.org/docs/pages/NumberKeyframeTrack.html)
+- [QuaternionKeyframeTrack](https://threejs.org/docs/pages/QuaternionKeyframeTrack.html)
+- [BooleanKeyframeTrack](https://threejs.org/docs/pages/BooleanKeyframeTrack.html)
+- [StringKeyframeTrack](https://threejs.org/docs/pages/StringKeyframeTrack.html)
+- [PropertyBinding](https://threejs.org/docs/pages/PropertyBinding.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

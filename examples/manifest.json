@@ -1,0 +1,312 @@
+[
+  {
+    "id": "case-01",
+    "file": "case-01.html",
+    "title": "02 · 把环境搭起来",
+    "source": "01-基础入门/02 · 把环境搭起来.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-02",
+    "file": "case-02.html",
+    "title": "案例 01 · 会呼吸的变色星球",
+    "source": "07-实战案例集/案例 01 · 会呼吸的变色星球.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-03",
+    "file": "case-03.html",
+    "title": "案例 02 · 鼠标拖拽的甜甜圈",
+    "source": "07-实战案例集/案例 02 · 鼠标拖拽的甜甜圈.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-04",
+    "file": "case-04.html",
+    "title": "案例 03 · 星空穿越",
+    "source": "07-实战案例集/案例 03 · 星空穿越.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-05",
+    "file": "case-05.html",
+    "title": "案例 04 · 弹跳球与真实阴影",
+    "source": "07-实战案例集/案例 04 · 弹跳球与真实阴影.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-06",
+    "file": "case-06.html",
+    "title": "案例 05 · 会起伏的波浪海面",
+    "source": "07-实战案例集/案例 05 · 会起伏的波浪海面.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-07",
+    "file": "case-07.html",
+    "title": "案例 06 · 迷你太阳系",
+    "source": "07-实战案例集/案例 06 · 迷你太阳系.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-08",
+    "file": "case-08.html",
+    "title": "案例 07 · 键盘控制的小车",
+    "source": "07-实战案例集/案例 07 · 键盘控制的小车.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-09",
+    "file": "case-09.html",
+    "title": "案例 08 · 点击让物体爆炸",
+    "source": "07-实战案例集/案例 08 · 点击让物体爆炸.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-10",
+    "file": "case-10.html",
+    "title": "案例 09 · 霓虹发光城市",
+    "source": "07-实战案例集/案例 09 · 霓虹发光城市.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-11",
+    "file": "case-11.html",
+    "title": "案例 10 · 脉冲万花筒",
+    "source": "07-实战案例集/案例 10 · 脉冲万花筒.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-12",
+    "file": "case-12.html",
+    "title": "案例 11 · 烟花秀",
+    "source": "07-实战案例集/案例 11 · 烟花秀.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-13",
+    "file": "case-13.html",
+    "title": "案例 12 · 水晶球折射",
+    "source": "07-实战案例集/案例 12 · 水晶球折射.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-14",
+    "file": "case-14.html",
+    "title": "04 · WebGPU 迁移实战",
+    "source": "09-生产级专题/04 · WebGPU 迁移实战.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-15",
+    "file": "case-15.html",
+    "title": "01 · 数字孪生是什么",
+    "source": "10-数字孪生与数字工厂/01 · 数字孪生是什么.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-16",
+    "file": "case-16.html",
+    "title": "02 · 三维场景搭建与产线布局",
+    "source": "10-数字孪生与数字工厂/02 · 三维场景搭建与产线布局.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-17",
+    "file": "case-17.html",
+    "title": "03 · 设备状态与实时数据驱动",
+    "source": "10-数字孪生与数字工厂/03 · 设备状态与实时数据驱动.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-18",
+    "file": "case-18.html",
+    "title": "04 · 点击设备查看详情",
+    "source": "10-数字孪生与数字工厂/04 · 点击设备查看详情.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-19",
+    "file": "case-19.html",
+    "title": "05 · 报警与动画效果",
+    "source": "10-数字孪生与数字工厂/05 · 报警与动画效果.md",
+    "block": 2,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-20",
+    "file": "case-20.html",
+    "title": "06 · 数据看板与图表联动",
+    "source": "10-数字孪生与数字工厂/06 · 数据看板与图表联动.md",
+    "block": 2,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-21",
+    "file": "case-21.html",
+    "title": "07 · Vue3 数字工厂完整实战",
+    "source": "10-数字孪生与数字工厂/07 · Vue3 数字工厂完整实战.md",
+    "block": 1,
+    "selfContained": false,
+    "cdn": "no",
+    "localModule": "yes"
+  },
+  {
+    "id": "case-22",
+    "file": "case-22.html",
+    "title": "案例 13 · 加载 GLTF 模型并播放动画",
+    "source": "12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-23",
+    "file": "case-23.html",
+    "title": "案例 14 · 拖拽摆放物体",
+    "source": "12-更多实战案例/案例 14 · 拖拽摆放物体.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-24",
+    "file": "case-24.html",
+    "title": "案例 15 · 第一人称漫游",
+    "source": "12-更多实战案例/案例 15 · 第一人称漫游.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-25",
+    "file": "case-25.html",
+    "title": "案例 16 · 布料模拟",
+    "source": "12-更多实战案例/案例 16 · 布料模拟.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-26",
+    "file": "case-26.html",
+    "title": "案例 17 · 分形粒子树",
+    "source": "12-更多实战案例/案例 17 · 分形粒子树.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-27",
+    "file": "case-27.html",
+    "title": "案例 18 · 音频可视化",
+    "source": "12-更多实战案例/案例 18 · 音频可视化.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-28",
+    "file": "case-28.html",
+    "title": "案例 19 · 多点触控手势",
+    "source": "12-更多实战案例/案例 19 · 多点触控手势.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-29",
+    "file": "case-29.html",
+    "title": "案例 20 · 昼夜切换",
+    "source": "12-更多实战案例/案例 20 · 昼夜切换.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-30",
+    "file": "case-30.html",
+    "title": "案例 21 · 物理弹跳",
+    "source": "12-更多实战案例/案例 21 · 物理弹跳.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  },
+  {
+    "id": "case-31",
+    "file": "case-31.html",
+    "title": "案例 22 · 后期处理自定义 ShaderPass",
+    "source": "12-更多实战案例/案例 22 · 后期处理自定义 ShaderPass.md",
+    "block": 1,
+    "selfContained": true,
+    "cdn": "yes",
+    "localModule": "no"
+  }
+]

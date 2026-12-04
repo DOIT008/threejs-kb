@@ -11,5 +11,8 @@
   "dependencies": {
     "three": "^0.187.0",
     "vitepress": "^1.6.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
   }
 }

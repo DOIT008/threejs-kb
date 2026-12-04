@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Three.js r187 WebGPU + TSL 示例</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0f1020; }
+    #info {
+      position: fixed; top: 12px; left: 12px; color: #fff;
+      font: 14px/1.5 sans-serif; z-index: 10;
+      background: rgba(0,0,0,.45); padding: 8px 12px; border-radius: 8px;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="info">初始化中…</div>
+
+  <script type="module">
+    import * as THREE from 'three/webgpu';
+    import { Fn, uniform, positionLocal, color, sin, time, mix } from 'three/tsl';
+
+    const info = document.getElementById('info');
+
+    // 1. 创建 WebGPURenderer（不支持 WebGPU 时自动回退 WebGL2）
+    const renderer = new THREE.WebGPURenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // 2. 关键：等待异步初始化完成
+    await renderer.init();
+    const backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2（回退）';
+    info.textContent = `当前后端：${backend}（改变窗口大小试试）`;
+
+    // 3. 场景 + 相机
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f1020);
+    const camera = new THREE.PerspectiveCamera(
+      60, window.innerWidth / window.innerHeight, 0.1, 100
+    );
+    camera.position.z = 4;
+
+    // 4. TSL 节点材质
+    const uColorA = uniform(color(0x42b883));
+    const uColorB = uniform(color(0xff7b54));
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    // 顶点起伏：用 Fn 包住，因为里面有变量赋值
+    material.positionNode = Fn(() => {
+      const p = positionLocal.toVar();
+      const wave = sin(p.x.mul(4).add(time.mul(2)))
+        .mul(sin(p.z.mul(4).add(time.mul(2))))
+        .mul(0.3);
+      p.y.addAssign(wave);
+      return p;
+    })();
+
+    // 颜色随时间在两色间渐变
+    material.colorNode = mix(
+      uColorA,
+      uColorB,
+      sin(time.mul(0.8)).mul(0.5).add(0.5)
+    );
+
+    // 5. 球体（顶点数多一点，起伏才平滑）
+    const geometry = new THREE.SphereGeometry(1, 96, 96);
+    const sphere = new THREE.Mesh(geometry, material);
+    scene.add(sphere);
+
+    // 6. 响应窗口大小
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 7. 动画循环（time 是内置节点，会自动更新，无需手动赋值）
+    renderer.setAnimationLoop(() => {
+      sphere.rotation.y += 0.005;
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>

@@ -1,5 +1,22 @@
 # API 08 · PBR 与特殊材质
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html)
+- [MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html)
+- [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html)
+- [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html)
+- [ShaderMaterial](https://threejs.org/docs/pages/ShaderMaterial.html)
+- [RawShaderMaterial](https://threejs.org/docs/pages/RawShaderMaterial.html)
+- [SpriteMaterial](https://threejs.org/docs/pages/SpriteMaterial.html)
+- [PointsMaterial](https://threejs.org/docs/pages/PointsMaterial.html)
+- [LineBasicMaterial](https://threejs.org/docs/pages/LineBasicMaterial.html)
+- [LineDashedMaterial](https://threejs.org/docs/pages/LineDashedMaterial.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

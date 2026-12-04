@@ -1,5 +1,24 @@
 # API 16 · 后期处理全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [EffectComposer](https://threejs.org/docs/pages/EffectComposer.html)
+- [RenderPass](https://threejs.org/docs/pages/RenderPass.html)
+- [ShaderPass](https://threejs.org/docs/pages/ShaderPass.html)
+- [UnrealBloomPass](https://threejs.org/docs/pages/UnrealBloomPass.html)
+- [OutputPass](https://threejs.org/docs/pages/OutputPass.html)
+- [SMAAPass](https://threejs.org/docs/pages/SMAAPass.html)
+- [FilmPass](https://threejs.org/docs/pages/FilmPass.html)
+- [GlitchPass](https://threejs.org/docs/pages/GlitchPass.html)
+- [AfterimagePass](https://threejs.org/docs/pages/AfterimagePass.html)
+- [StereoEffect](https://threejs.org/docs/pages/StereoEffect.html)
+- [StereoCamera](https://threejs.org/docs/pages/StereoCamera.html)
+- [AnaglyphEffect](https://threejs.org/docs/pages/AnaglyphEffect.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

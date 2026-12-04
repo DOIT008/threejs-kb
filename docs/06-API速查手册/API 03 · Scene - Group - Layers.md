@@ -1,5 +1,16 @@
 # API 03 · Scene / Group / Layers
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Scene](https://threejs.org/docs/pages/Scene.html)
+- [Group](https://threejs.org/docs/pages/Group.html)
+- [Layers](https://threejs.org/docs/pages/Layers.html)
+- [Object3D](https://threejs.org/docs/pages/Object3D.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

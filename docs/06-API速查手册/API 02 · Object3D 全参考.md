@@ -1,5 +1,16 @@
 # API 02 · Object3D 全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Object3D](https://threejs.org/docs/pages/Object3D.html)
+- [Group](https://threejs.org/docs/pages/Group.html)
+- [Scene](https://threejs.org/docs/pages/Scene.html)
+- [Layers](https://threejs.org/docs/pages/Layers.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

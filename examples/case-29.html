@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>昼夜切换</title>
+<style>
+  body { margin: 0; overflow: hidden; }
+  #ui {
+    position: fixed; left: 16px; bottom: 16px; color: #fff;
+    font: 14px/1.8 sans-serif; background: rgba(0,0,0,.5);
+    padding: 10px 14px; border-radius: 8px;
+  }
+  #ui input { vertical-align: middle; width: 220px; }
+  #ui button { margin-left: 8px; cursor: pointer; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="ui">时间 <input id="time" type="range" min="0" max="1" step="0.001" value="0.28">
+  <span id="label">06:43</span> <button id="auto">自动：开</button></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x87ceeb, 25, 70);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(10, 7, 14);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// 三套颜色：白天、黄昏、夜晚
+const SKY_DAY = new THREE.Color(0x87ceeb);
+const SKY_DUSK = new THREE.Color(0xff9251);
+const SKY_NIGHT = new THREE.Color(0x050a18);
+const GROUND_DAY = new THREE.Color(0x6ba85c);
+const GROUND_NIGHT = new THREE.Color(0x182028);
+const skyColor = new THREE.Color();
+const clamp = THREE.MathUtils.clamp;
+const smooth = THREE.MathUtils.smoothstep;
+
+// 光源：太阳（暖白）、月亮（冷蓝）、环境补光
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+sunLight.castShadow = true;
+scene.add(sunLight);
+const moonLight = new THREE.DirectionalLight(0x88aaff, 0);
+scene.add(moonLight);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x556644, 2);
+scene.add(hemi);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(80, 80),
+  new THREE.MeshStandardMaterial({ color: 0x6ba85c, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const buildingMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.8 });
+for (let i = 0; i < 6; i++) {
+  const h = 2 + Math.random() * 4;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(2, h, 2), buildingMat);
+  b.position.set((i - 2.5) * 4, h / 2, -6 - (i % 2) * 3);
+  b.castShadow = true;
+  scene.add(b);
+}
+
+// 太阳 / 月亮的可视小球
+const sunBall = new THREE.Mesh(
+  new THREE.SphereGeometry(1.6, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xffe08a })
+);
+const moonBall = new THREE.Mesh(
+  new THREE.SphereGeometry(1.1, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xdce8ff })
+);
+scene.add(sunBall, moonBall);
+
+// 星空：一次性生成 1000 个点，靠透明度控制显隐
+const N = 1000;
+const sp = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const b = Math.random() * 0.9 + 0.08;      // 只在地平线以上
+  const r = 90;
+  sp[i*3]   = Math.cos(a) * Math.cos(b) * r;
+  sp[i*3+1] = Math.sin(b) * r;
+  sp[i*3+2] = Math.sin(a) * Math.cos(b) * r;
+}
+const sgeo = new THREE.BufferGeometry();
+sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const starMat = new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.5, transparent: true, opacity: 0, depthWrite: false
+});
+const stars = new THREE.Points(sgeo, starMat);
+scene.add(stars);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 2, -3);
+
+const slider = document.getElementById('time');
+const label = document.getElementById('label');
+const btn = document.getElementById('auto');
+let auto = true;
+let time = 0.28;
+btn.addEventListener('click', () => {
+  auto = !auto;
+  btn.textContent = `自动：${auto ? '开' : '关'}`;
+});
+
+function applyTime(t) {
+  const angle = (t - 0.25) * Math.PI * 2;
+  const h = Math.sin(angle);                     // 太阳高度 -1 ~ +1
+  const day = smooth(h, -0.12, 0.2);             // 白天程度 0~1
+  const night = 1 - day;
+
+  // 天空：夜 → 昼插值，靠近地平线时再混一点黄昏橘
+  skyColor.copy(SKY_NIGHT).lerp(SKY_DAY, day);
+  skyColor.lerp(SKY_DUSK, clamp(1 - Math.abs(h) * 4, 0, 1) * 0.7);
+  scene.background = skyColor;
+  scene.fog.color.copy(skyColor);
+  ground.material.color.copy(GROUND_NIGHT).lerp(GROUND_DAY, day);
+
+  // 灯光：太阳升高时变白变亮，月亮反之
+  sunLight.position.set(Math.cos(angle) * 30, h * 30, 8);
+  sunLight.color.set(0xffb070).lerp(new THREE.Color(0xffffff), smooth(h, 0, 0.5));
+  sunLight.intensity = day * 2.5;
+  moonLight.position.set(-Math.cos(angle) * 30, -h * 30, -8);
+  moonLight.intensity = night * 0.7;
+  hemi.intensity = 0.15 + day * 1.9;
+
+  sunBall.position.copy(sunLight.position).multiplyScalar(1.6);
+  moonBall.position.copy(moonLight.position).multiplyScalar(1.6);
+  starMat.opacity = night;
+
+  const minutes = Math.floor(t * 24 * 60);
+  label.textContent = `${String(Math.floor(minutes / 60)).padStart(2,'0')}:${String(minutes % 60).padStart(2,'0')}`;
+}
+
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (auto) {
+    time = (time + dt * 0.02) % 1;              // 约 50 秒走完一天
+    slider.value = time;
+  } else {
+    time = Number(slider.value);
+  }
+  applyTime(time);
+  stars.rotation.y += dt * 0.005;
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,16 @@
 # API 12 · Raycaster 与交互
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Raycaster](https://threejs.org/docs/pages/Raycaster.html)
+- [Vector2](https://threejs.org/docs/pages/Vector2.html)
+- [Object3D](https://threejs.org/docs/pages/Object3D.html)
+- [Mesh](https://threejs.org/docs/pages/Mesh.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

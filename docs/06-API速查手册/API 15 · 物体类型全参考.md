@@ -1,5 +1,23 @@
 # API 15 · 物体类型全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Mesh](https://threejs.org/docs/pages/Mesh.html)
+- [Points](https://threejs.org/docs/pages/Points.html)
+- [Line](https://threejs.org/docs/pages/Line.html)
+- [LineSegments](https://threejs.org/docs/pages/LineSegments.html)
+- [LineLoop](https://threejs.org/docs/pages/LineLoop.html)
+- [Sprite](https://threejs.org/docs/pages/Sprite.html)
+- [InstancedMesh](https://threejs.org/docs/pages/InstancedMesh.html)
+- [SkinnedMesh](https://threejs.org/docs/pages/SkinnedMesh.html)
+- [BatchedMesh](https://threejs.org/docs/pages/BatchedMesh.html)
+- [Bone](https://threejs.org/docs/pages/Bone.html)
+- [LOD](https://threejs.org/docs/pages/LOD.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

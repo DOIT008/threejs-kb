@@ -1,5 +1,23 @@
 # API 09 · 光照与阴影全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Light](https://threejs.org/docs/pages/Light.html)
+- [AmbientLight](https://threejs.org/docs/pages/AmbientLight.html)
+- [DirectionalLight](https://threejs.org/docs/pages/DirectionalLight.html)
+- [PointLight](https://threejs.org/docs/pages/PointLight.html)
+- [SpotLight](https://threejs.org/docs/pages/SpotLight.html)
+- [HemisphereLight](https://threejs.org/docs/pages/HemisphereLight.html)
+- [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html)
+- [LightShadow](https://threejs.org/docs/pages/LightShadow.html)
+- [DirectionalLightShadow](https://threejs.org/docs/pages/DirectionalLightShadow.html)
+- [PointLightShadow](https://threejs.org/docs/pages/PointLightShadow.html)
+- [SpotLightShadow](https://threejs.org/docs/pages/SpotLightShadow.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

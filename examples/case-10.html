@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>霓虹发光城市</title>
+<style>body { margin: 0; overflow: hidden; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer }  from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass }      from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050510);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(30, 25, 30);
+camera.lookAt(0, 5, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 用 InstancedMesh 一次画出 400 栋楼（比建 400 个 Mesh 快得多）
+const COUNT = 400;
+const geo = new THREE.BoxGeometry(1, 1, 1);
+const mat = new THREE.MeshBasicMaterial();  // Basic：颜色不受光照影响，更鲜艳
+const city = new THREE.InstancedMesh(geo, mat, COUNT);
+const dummy = new THREE.Object3D();          // 临时对象，专门用来算矩阵
+const COLORS = [0x00ffff, 0xff00ff, 0x42b883, 0xffaa00, 0x4488ff, 0xff3366];
+
+for (let i = 0; i < COUNT; i++) {
+  const x = (Math.random() - 0.5) * 70;
+  const z = (Math.random() - 0.5) * 70;
+  const h = 2 + Math.random() * 22;              // 楼高 2~24
+  dummy.position.set(x, h / 2, z);
+  dummy.scale.set(1 + Math.random(), h, 1 + Math.random());
+  dummy.updateMatrix();                          // 把位置/缩放烘焙成矩阵
+  city.setMatrixAt(i, dummy.matrix);             // 写入第 i 栋楼的变换
+  city.setColorAt(i, new THREE.Color(COLORS[i % COLORS.length]));
+}
+scene.add(city);
+
+// 后期处理流水线：先把场景画出来，再叠泛光
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));          // ① 常规渲染
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(innerWidth, innerHeight),
+  1.4,    // strength：泛光强度
+  0.5,    // radius：光晕扩散半径
+  0.15    // threshold：亮度阈值，超过它才发光
+);
+composer.addPass(bloom);                                  // ② 加泛光
+
+renderer.setAnimationLoop(() => {
+  const t = performance.now() / 5000;
+  camera.position.x = Math.sin(t) * 45;
+  camera.position.z = Math.cos(t) * 45;
+  camera.lookAt(0, 4, 0);
+  composer.render();   // 注意：用 composer.render()，不是 renderer.render()
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);  // 后期处理也要跟着改尺寸
+});
+</script>
+</body>
+</html>

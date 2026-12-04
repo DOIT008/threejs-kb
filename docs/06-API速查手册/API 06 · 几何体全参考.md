@@ -1,5 +1,22 @@
 # API 06 · 几何体全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html)
+- [BufferAttribute](https://threejs.org/docs/pages/BufferAttribute.html)
+- [BoxGeometry](https://threejs.org/docs/pages/BoxGeometry.html)
+- [SphereGeometry](https://threejs.org/docs/pages/SphereGeometry.html)
+- [PlaneGeometry](https://threejs.org/docs/pages/PlaneGeometry.html)
+- [CylinderGeometry](https://threejs.org/docs/pages/CylinderGeometry.html)
+- [TorusGeometry](https://threejs.org/docs/pages/TorusGeometry.html)
+- [ExtrudeGeometry](https://threejs.org/docs/pages/ExtrudeGeometry.html)
+- [LatheGeometry](https://threejs.org/docs/pages/LatheGeometry.html)
+- [TubeGeometry](https://threejs.org/docs/pages/TubeGeometry.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

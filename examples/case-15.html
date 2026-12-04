@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>数字孪生最小示例</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0d1117; font-family: sans-serif; }
+    #hud {
+      position: fixed; top: 16px; left: 16px; color: #e6edf3;
+      background: rgba(0, 0, 0, .55); padding: 12px 18px;
+      border-radius: 8px; line-height: 1.9; font-size: 14px;
+    }
+    #dot { display: inline-block; width: 11px; height: 11px;
+           border-radius: 50%; margin-right: 7px; background: #888; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div><span id="dot"></span>1# 注塑机：<b id="state">初始化中…</b></div>
+    <div>温度 <span id="temp">--</span> ℃　｜　节拍 <span id="beat">--</span> s</div>
+  </div>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ===== 1. 基础三件套 =====
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  scene.fog = new THREE.Fog(0x0d1117, 10, 30);
+
+  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(6, 4.5, 7);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 1, 0);
+
+  // ===== 2. 光照 + 地面 =====
+  scene.add(new THREE.HemisphereLight(0x88bbff, 0x222233, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(5, 9, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  scene.add(sun);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 40),
+    new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  scene.add(new THREE.GridHelper(40, 40, 0x334155, 0x223044));
+
+  // ===== 3. 造一台设备（几个方块拼出来） =====
+  const machine = new THREE.Group();
+  const metal = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.4 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 1.6), metal);
+  base.position.y = 0.15;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 1.2), metal);
+  body.position.y = 1.0;
+  base.castShadow = body.castShadow = true;
+  machine.add(base, body);
+  scene.add(machine);
+
+  // 头顶的状态灯：一个自发光的球
+  const lampMat = new THREE.MeshStandardMaterial({
+    color: 0x42b883, emissive: 0x42b883, emissiveIntensity: 0.6
+  });
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), lampMat);
+  lamp.position.set(0, 2.0, 0);
+  machine.add(lamp);
+
+  // ===== 4. 状态 → 颜色 映射表 =====
+  const STATUS = {
+    running:  { name: '运行中', color: 0x42b883 }, // 绿
+    standby:  { name: '待机',   color: 0xffc107 }, // 黄
+    alarm:    { name: '报警',   color: 0xff4d4f }, // 红
+    offline:  { name: '离线',   color: 0x555555 }  // 灰
+  };
+  let currentStatus = 'standby';
+  const targetColor = new THREE.Color(STATUS.standby.color);
+  const dot = document.getElementById('dot');
+  const elState = document.getElementById('state');
+  const elTemp = document.getElementById('temp');
+  const elBeat = document.getElementById('beat');
+
+  // ===== 5. 模拟数据流：真实项目换成 WebSocket 就行 =====
+  function feedData() {
+    const keys = Object.keys(STATUS);
+    currentStatus = keys[Math.floor(Math.random() * keys.length)];
+    const info = STATUS[currentStatus];
+
+    targetColor.setHex(info.color);
+    dot.style.background = '#' + info.color.toString(16).padStart(6, '0');
+    elState.textContent = info.name;
+    elTemp.textContent = (currentStatus === 'offline' ? '--' : (60 + Math.random() * 30).toFixed(1));
+    elBeat.textContent = (currentStatus === 'running' ? (8 + Math.random() * 4).toFixed(1) : '--');
+  }
+  feedData();
+  setInterval(feedData, 2000); // 每 2 秒来一条新数据
+
+  // ===== 6. 动画循环（r187 写法：Timer + setAnimationLoop） =====
+  const timer = new THREE.Timer();
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    const t = timer.getElapsed();
+
+    // 颜色平滑过渡：不是"啪"地变，而是慢慢靠过去
+    lampMat.color.lerp(targetColor, 0.06);
+    lampMat.emissive.lerp(targetColor, 0.06);
+
+    // 运行时呼吸灯；报警时急促闪烁；离线时熄灭
+    if (currentStatus === 'running') lampMat.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.35;
+    else if (currentStatus === 'alarm') lampMat.emissiveIntensity = 0.4 + Math.abs(Math.sin(t * 8)) * 1.2;
+    else if (currentStatus === 'standby') lampMat.emissiveIntensity = 0.3;
+    else lampMat.emissiveIntensity = 0.0;
+
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  </script>
+</body>
+</html>

@@ -1,5 +1,27 @@
 # API 11 · 数学工具类全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Vector2](https://threejs.org/docs/pages/Vector2.html)
+- [Vector3](https://threejs.org/docs/pages/Vector3.html)
+- [Vector4](https://threejs.org/docs/pages/Vector4.html)
+- [Matrix3](https://threejs.org/docs/pages/Matrix3.html)
+- [Matrix4](https://threejs.org/docs/pages/Matrix4.html)
+- [Quaternion](https://threejs.org/docs/pages/Quaternion.html)
+- [Euler](https://threejs.org/docs/pages/Euler.html)
+- [Color](https://threejs.org/docs/pages/Color.html)
+- [Box3](https://threejs.org/docs/pages/Box3.html)
+- [Box2](https://threejs.org/docs/pages/Box2.html)
+- [Sphere](https://threejs.org/docs/pages/Sphere.html)
+- [Plane](https://threejs.org/docs/pages/Plane.html)
+- [Ray](https://threejs.org/docs/pages/Ray.html)
+- [Frustum](https://threejs.org/docs/pages/Frustum.html)
+- [MathUtils](https://threejs.org/docs/pages/MathUtils.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

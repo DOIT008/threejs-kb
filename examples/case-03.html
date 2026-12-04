@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>鼠标拖拽的甜甜圈</title>
+<style>body { margin: 0; overflow: hidden; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101018);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 2, 7);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 主角：环面纽结 —— 甜甜圈的豪华升级版
+// 参数：半径 1.4、管粗 0.45、横向 180 段、纵向 32 段（段数越多越光滑）
+const knot = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.4, 0.45, 180, 32),
+  new THREE.MeshStandardMaterial({ color: 0x42b883, roughness: 0.25, metalness: 0.6 })
+);
+scene.add(knot);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(5, 5, 5);
+scene.add(light);
+// 补一盏冷色背光，让金属边缘更立体
+const rim = new THREE.DirectionalLight(0x4488ff, 1.5);
+rim.position.set(-5, -2, -4);
+scene.add(rim);
+
+// 控制器：鼠标拖动旋转、滚轮缩放、右键平移
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;    // 惯性：松手后慢慢停下，手感更顺滑
+controls.autoRotate = true;       // 没人操作时自己转
+controls.autoRotateSpeed = 1.5;   // 自转速度
+
+renderer.setAnimationLoop(() => {
+  controls.update();              // 阻尼和自动旋转都必须每帧调用
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

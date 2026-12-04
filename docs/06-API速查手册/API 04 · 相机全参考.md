@@ -1,5 +1,17 @@
 # API 04 · 相机全参考
 
+::: info 官方文档（r187）
+
+可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
+
+- [Camera](https://threejs.org/docs/pages/Camera.html)
+- [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html)
+- [OrthographicCamera](https://threejs.org/docs/pages/OrthographicCamera.html)
+- [ArrayCamera](https://threejs.org/docs/pages/ArrayCamera.html)
+- [CubeCamera](https://threejs.org/docs/pages/CubeCamera.html)
+
+:::
+
 ## 什么时候用：快速决策
 
 ::: tip 大白话时间

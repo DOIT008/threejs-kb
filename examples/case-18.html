@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>点击设备查看详情</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0d1117; font-family: sans-serif; }
+    #panel {
+      position: fixed; display: none; min-width: 170px; pointer-events: none;
+      background: rgba(16, 24, 40, .92); color: #e6edf3;
+      border: 1px solid #42b883; border-radius: 8px; padding: 12px 14px;
+      font-size: 13px; line-height: 1.8; box-shadow: 0 6px 24px rgba(0,0,0,.5);
+    }
+    #panel h3 { margin: 0 0 6px; font-size: 15px; color: #42b883; }
+    #panel .row { display: flex; justify-content: space-between; gap: 18px; }
+    #tip { position: fixed; left: 16px; bottom: 16px; color: #8b949e; font-size: 13px; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="panel">
+    <h3 id="p-name">设备</h3>
+    <div class="row"><span>编号</span><b id="p-id">--</b></div>
+    <div class="row"><span>状态</span><b id="p-status">--</b></div>
+    <div class="row"><span>温度</span><b id="p-temp">--</b></div>
+  </div>
+  <div id="tip">点击设备查看详情 · 拖拽旋转视角 · 点空白处取消</div>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ===== 基础场景 =====
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(11, 9, 14);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0.5, 0);
+  scene.add(new THREE.HemisphereLight(0xaaccff, 0x222233, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(6, 10, 5); sun.castShadow = true; scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.GridHelper(30, 30, 0x3b4a63, 0x27334a));
+
+  // ===== 造设备 =====
+  const deviceGroup = new THREE.Group();
+  scene.add(deviceGroup);
+  const statusColor = { running: 0x42b883, standby: 0xffc107, alarm: 0xff4d4f, offline: 0x555555 };
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 });
+  const names = ['数控机床', '装配机器人', '质检工位'];
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), bodyMat);
+    body.position.y = 0.6; body.castShadow = true; g.add(body);
+    const lampMat = new THREE.MeshStandardMaterial({
+      color: 0x42b883, emissive: 0x42b883, emissiveIntensity: 0.7 });
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 20), lampMat);
+    lamp.position.y = 1.5; g.add(lamp);
+    g.position.set((i - 2.5) * 2.6, 0, 0);
+    const status = ['running','standby','alarm','running','offline','standby'][i];
+    g.userData = {
+      id: 'DEV-0' + (i + 1),
+      name: names[i % 3] + ' #' + (i + 1),
+      status,
+      temp: (55 + Math.random() * 30).toFixed(1)
+    };
+    deviceGroup.add(g);
+  }
+
+  // ===== 选中圈：一个独立的发光圆环，跟随选中设备 =====
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.05, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0x2a9df5 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.visible = false;
+  scene.add(ring);
+
+  let selected = null;
+
+  // ===== 拾取 =====
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downX = 0, downY = 0;
+  addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+  addEventListener('pointerup', e => {
+    // 移动超过 5px 视为拖拽，不算点击
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+    pointer.x = (e.clientX / innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(deviceGroup.children, true);
+    const root = hits.length ? findDeviceRoot(hits[0].object) : null;
+    selectDevice(root);
+  });
+
+  function findDeviceRoot(object) {
+    let o = object;
+    while (o) {
+      if (o.userData && o.userData.id) return o;
+      o = o.parent;
+    }
+    return null;
+  }
+
+  const panel = document.getElementById('panel');
+  function selectDevice(device) {
+    selected = device;
+    if (!device) {
+      ring.visible = false;
+      panel.style.display = 'none';
+      return;
+    }
+    // 描边圈跟随设备
+    const p = new THREE.Vector3();
+    device.getWorldPosition(p);
+    ring.position.set(p.x, 0.06, p.z);
+    ring.visible = true;
+    // 填面板
+    const d = device.userData;
+    document.getElementById('p-name').textContent = d.name;
+    document.getElementById('p-id').textContent = d.id;
+    document.getElementById('p-status').textContent = statusText(d.status);
+    document.getElementById('p-temp').textContent = d.temp + ' ℃';
+    focusOn(device); // 相机飞过去
+  }
+  function statusText(s) {
+    return { running:'🟢 运行', standby:'🟡 待机', alarm:'🔴 报警', offline:'⚪ 离线' }[s] || s;
+  }
+
+  // ===== 相机聚焦动画 =====
+  const focus = { active: false, camTo: new THREE.Vector3(), targetTo: new THREE.Vector3() };
+  function focusOn(device) {
+    const p = new THREE.Vector3();
+    device.getWorldPosition(p);
+    focus.camTo.set(p.x + 3, p.y + 3.2, p.z + 5);
+    focus.targetTo.copy(p);
+    focus.active = true;
+    controls.enabled = false;
+  }
+
+  // ===== 动画循环 =====
+  const timer = new THREE.Timer();
+  renderer.setAnimationLoop(() => {
+    timer.update();
+
+    if (focus.active) {
+      camera.position.lerp(focus.camTo, 0.06);
+      controls.target.lerp(focus.targetTo, 0.08);
+      if (camera.position.distanceTo(focus.camTo) < 0.05) {
+        camera.position.copy(focus.camTo);
+        focus.active = false;
+        controls.enabled = true;
+      }
+    }
+
+    // HTML 面板跟随选中设备
+    if (selected) {
+      const p = new THREE.Vector3();
+      selected.getWorldPosition(p);
+      p.y += 2.2;
+      const v = p.clone().project(camera);
+      if (v.z > 1) {
+        panel.style.display = 'none';
+      } else {
+        panel.style.display = 'block';
+        panel.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px';
+        panel.style.top  = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
+        panel.style.transform = 'translate(-50%, -100%)';
+      }
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  </script>
+</body>
+</html>

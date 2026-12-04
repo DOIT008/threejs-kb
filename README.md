@@ -44,11 +44,11 @@ https://DOIT008.github.io/threejs-kb/
 
 | 目录 | 内容 | 篇数 |
 |---|---|---|
-| `docs/` | Markdown 源文件（VitePress 用） | 97 |
+| `docs/` | Markdown 源文件（VitePress 用） | 97（含 README 与首页） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
-| `scripts/` | 维护脚本（配置生成/索引生成/校验） | 4 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/案例抽取/浏览器校验） | 7 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
-| `index.html` | 最初的旧版单文件站点（已弃用，仅备份） | — |
+| `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 22 |
 
 ## 内容分组
 
@@ -77,15 +77,22 @@ https://DOIT008.github.io/threejs-kb/
 
 「数字孪生与数字工厂」第 07 篇的 12 个文件已实际建 Vite 项目跑过 `npm run build`（41 模块编译通过）并用浏览器验证首屏渲染（canvas、看板、报警数据均正常）。过程中发现并补进了文档遗漏的 `index.html` 和 `vite.config.js`——缺后者会导致 `.vue` 文件无法解析。
 
+此外，`examples/` 保存了从文档抽取的 31 个完整 HTML 案例。其中 30 个自包含案例已用 Playwright + 系统 Chrome 实际打开验证（r187 模块从 CDN 加载、等待 2.2 秒动画循环），**30/30 控制台零错误**，结果见 `examples/verify-report.json`。唯一跳过的是 Vue3 数字工厂项目的 `index.html` 骨架——它依赖 `/src/main.js`，需用完整 Vite 项目运行（已单独构建验证过）。
+
+文档改动后重跑 `extract-cases.mjs` + `verify-cases.mjs` 即可重新校验案例可执行性。
+
 ## 维护脚本
 
 改了内容后按需运行（在 `threejs-kb/` 目录下）：
 
 ```bash
-node scripts/gen-config.mjs      # 重新生成 VitePress 侧边栏配置（新增分组/章节后）
-node scripts/gen-index.mjs       # 重新生成 docs/README.md 目录索引
-node scripts/verify.mjs          # 校验容器/代码块闭合、组件标签
-node scripts/check-links.mjs     # 检查站内链接是否死链
+node scripts/gen-config.mjs          # 重新生成 VitePress 侧边栏配置（新增分组/章节后）
+node scripts/gen-index.mjs           # 重新生成 docs/README.md 目录索引
+node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂等，升级版本时可改映射表重跑）
+node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
+node scripts/check-links.mjs         # 检查站内链接是否死链
+node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
+node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错（本机需装 Chrome/Edge）
 ```
 
-所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。`index.html` 是最初的旧版单文件站点，仅作备份，与现在的 Markdown 版相互独立。
+所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。
