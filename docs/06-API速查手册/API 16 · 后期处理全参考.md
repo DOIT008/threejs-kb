@@ -188,7 +188,82 @@ const smaa = new SMAAPass(w, h);
 | `LuminosityHighPassShader` | 亮度高通（Bloom 内部用） |
 | `ClearPass` / `TexturePass` | 清屏 / 贴图 |
 
-## 四、标准组合模板
+## 四、立体效果（StereoEffect / AnaglyphEffect）
+
+::: tip 大白话时间
+这一节的两个类和 `EffectComposer` **不是一套东西**。它们属于 `three/addons/effects/`，直接包住 `renderer`，用 `effect.render(scene, camera)` 替代 `renderer.render(scene, camera)`。想做 VR / 3D 眼镜效果时找它们，别往 Pass 链里塞。
+:::
+
+### StereoEffect（左右分屏）
+
+```js
+import { StereoEffect } from 'three/addons/effects/StereoEffect.js';
+
+const effect = new StereoEffect(renderer);     // 只传 renderer
+effect.setSize(width, height);                  // 同步尺寸
+effect.setEyeSeparation(0.064);                 // 瞳距，默认 0.064（世界单位）
+effect.render(scene, camera);                   // 替代 renderer.render()
+```
+
+| 方法 | 参数 | 说明 |
+|---|---|---|
+| `constructor(renderer)` | `WebGLRenderer` | 仅支持 WebGLRenderer，WebGPU 用 `StereoPassNode` |
+| `setEyeSeparation(eyeSep)` | `number` | 瞳距（左右眼相机间距），默认 `0.064`；**注意是方法，不是属性** |
+| `setSize(width, height)` | `number, number` | 逻辑像素尺寸，内部调 `renderer.setSize()` |
+| `render(scene, camera)` | `Scene, Camera` | 渲染左右两眼，替代 `renderer.render()` |
+
+**内部机制**：持有一个 `StereoCamera`（`aspect` 固定 `0.5`），`render()` 时依次给左半屏 / 右半屏设置 scissor + viewport，各渲染一次。瞳距要与场景尺度同比例，否则立体感不明显。
+
+::: warning r187 API 变更（照抄老教程会失效）
+老版本写作 `effect.eyeSeparation = 0.3` / `effect.fov = 60`——这两个属性在 r187 **已移除**，改为 `setEyeSeparation()` 方法，`fov` 直接取传入相机的值。旧写法不报错但完全不起作用。
+:::
+
+### StereoCamera（立体相机，StereoEffect 内部用）
+
+```js
+import { StereoCamera } from 'three';
+const stereo = new StereoCamera();
+stereo.update(camera);   // 用普通相机更新左右眼相机
+// stereo.cameraL / stereo.cameraR 可单独取用
+```
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `aspect` | `1`（StereoEffect 内设为 `0.5`） | 每只眼的宽高比 |
+| `eyeSep` | `0.064` | 瞳距，世界单位（真人约 64mm） |
+| `cameraL` / `cameraR` | `PerspectiveCamera` | 左 / 右眼相机，由 `update()` 驱动 |
+
+| 方法 | 说明 |
+|---|---|
+| `update(camera)` | 根据普通透视相机更新左右眼的投影与位置 |
+
+### AnaglyphEffect（红蓝眼镜）
+
+```js
+import { AnaglyphEffect } from 'three/addons/effects/AnaglyphEffect.js';
+
+const effect = new AnaglyphEffect(renderer, width, height); // 后两参可选，默认 512
+effect.setSize(width, height);
+effect.render(scene, camera);
+effect.dispose();          // 用完释放（StereoEffect 无此方法）
+```
+
+| 成员 | 默认值 | 说明 |
+|---|---|---|
+| `eyeSep` | `0.064` | 瞳距，世界单位 |
+| `planeDistance` | `0.5` | 零视差平面距离；近处的物体浮出屏幕，远处的内凹 |
+| `setSize(w, h)` | — | 同步尺寸（含内部渲染目标） |
+| `render(scene, camera)` | — | 渲染红蓝合成图 |
+| `dispose()` | — | 释放渲染目标与材质 |
+
+| 方案 | 输出 | 观看设备 |
+|---|---|---|
+| **StereoEffect** | 左右并排两张图 | VR 头显 / 偏振 3D 屏 |
+| **AnaglyphEffect** | 红青叠色一张图 | 红蓝纸眼镜（成本低） |
+
+两者都仅支持 `WebGLRenderer`，WebGPU 分别用 `StereoPassNode` / `AnaglyphPassNode`。
+
+## 五、标准组合模板
 
 ```js
 const composer = new EffectComposer(renderer);
