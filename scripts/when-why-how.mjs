@@ -9,7 +9,21 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 const DOC_ROOT = path.join(ROOT, 'docs')
 const MARK = '<!-- when-why-how -->'
 
+// 标题经过一轮打磨：教程/案例用「适用场景 · 设计初衷 · 上手路径」，API 用「选型速查」。
+// 正文里的 **什么时候用/为什么用/怎么用** 标签保留原样，便于全文搜索命中。
+const TITLES = {
+  general: {
+    old: '## 什么时候用 · 为什么用 · 怎么用',
+    now: '## 适用场景 · 设计初衷 · 上手路径',
+  },
+  api: {
+    old: '## 什么时候用：快速决策',
+    now: '## 选型速查',
+  },
+}
+
 let changed = 0
+let renamed = 0
 let skipped = 0
 const missing = []
 
@@ -21,13 +35,23 @@ for (const [rel, note] of Object.entries(notes)) {
     process.exitCode = 1
     continue
   }
-  const raw = fs.readFileSync(fp, 'utf8')
+  let raw = fs.readFileSync(fp, 'utf8')
+  const nl = raw.includes('\r\n') ? '\r\n' : '\n'
+  const isApi = rel.startsWith('06-API速查手册/')
+
+  // 标题迁移：旧标题 → 新标题。已插入的文档也执行，保证幂等重跑不回退。
+  const pair = isApi ? TITLES.api : TITLES.general
+  if (raw.includes(pair.old)) {
+    raw = raw.split(pair.old).join(pair.now)
+    fs.writeFileSync(fp, raw, 'utf8')
+    renamed++
+    console.log('已改名', rel)
+  }
+
   if (raw.includes(MARK)) {
     skipped++
     continue
   }
-  const nl = raw.includes('\r\n') ? '\r\n' : '\n'
-  const isApi = rel.startsWith('06-API速查手册/')
 
   const body = [
     ...(note.when ? [`**什么时候用**：${note.when}`, ''] : []),
@@ -38,8 +62,8 @@ for (const [rel, note] of Object.entries(notes)) {
 
   let next
   if (isApi) {
-    // API 手册已有「什么时候用：快速决策」表格，在它之后补「为什么」和「怎么用」
-    const anchor = /^## 什么时候用：快速决策\r?\n/m
+    // API 手册已有「选型速查」表格，在它之后补「为什么」和「怎么用」
+    const anchor = /^## 选型速查\r?\n/m
     const m = raw.match(anchor)
     if (!m) {
       console.error('找不到锚点：', rel)
@@ -74,7 +98,7 @@ for (const [rel, note] of Object.entries(notes)) {
     const block = [
       MARK,
       '',
-      '## 什么时候用 · 为什么用 · 怎么用',
+      '## 适用场景 · 设计初衷 · 上手路径',
       '',
       body,
       '',
@@ -86,4 +110,4 @@ for (const [rel, note] of Object.entries(notes)) {
   changed++
   console.log('已插入', rel)
 }
-console.log(`\n完成：新增 ${changed} 篇，跳过 ${skipped} 篇，缺失 ${missing.length} 篇。`)
+console.log(`\n完成：改名 ${renamed} 篇，新增 ${changed} 篇，跳过 ${skipped} 篇，缺失 ${missing.length} 篇。`)

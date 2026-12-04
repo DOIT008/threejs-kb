@@ -44,7 +44,7 @@ https://DOIT008.github.io/threejs-kb/
 
 | 目录 | 内容 | 篇数 |
 |---|---|---|
-| `docs/` | Markdown 源文件（VitePress 用） | 97（含 README 与首页） |
+| `docs/` | Markdown 源文件（VitePress 用） | 99（含 README 与首页） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
 | `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/案例抽取/浏览器校验） | 8 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
@@ -52,7 +52,7 @@ https://DOIT008.github.io/threejs-kb/
 
 ## 内容分组
 
-学习路径(4) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(6) · 实战与排错(3) · API 速查手册(19) · 实战案例集(13) · Vue3 集成案例(11) · 生产级专题(4) · 数字孪生与数字工厂(8) · 交互实验室(7，含 10 个实时演示) · 更多实战案例(10)
+学习路径(4) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(6) · 实战与排错(3) · API 速查手册(21) · 实战案例集(13) · Vue3 集成案例(11) · 生产级专题(4) · 数字孪生与数字工厂(8) · 交互实验室(7，含 10 个实时演示) · 更多实战案例(10)
 
 ## 交互组件怎么加
 
@@ -89,7 +89,7 @@ https://DOIT008.github.io/threejs-kb/
 node scripts/gen-config.mjs          # 重新生成 VitePress 侧边栏配置（新增分组/章节后）
 node scripts/gen-index.mjs           # 重新生成 docs/README.md 目录索引
 node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂等，升级版本时可改映射表重跑）
-node scripts/when-why-how.mjs        # 补齐「什么时候用/为什么用/怎么用」（幂等，内容在 notes.mjs）
+node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手路径」（幂等，内容在 notes.mjs）
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
@@ -98,6 +98,6 @@ node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批�
 
 ## 每篇文档的三维度
 
-95 篇内容文档都在合适位置补了「什么时候用 / 为什么用 / 怎么用」：教程和案例放在标题后，API 手册放在已有的「什么时候用：快速决策」之后（补「为什么这么设计」和「怎么用这篇」）。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。
+97 篇内容文档都在合适位置补了三个维度：教程和案例标题下是「适用场景 · 设计初衷 · 上手路径」，API 手册的决策表标题为「选型速查」，其后补「为什么这么设计」和「怎么用这篇」。正文里的 **什么时候用 / 为什么用 / 怎么用** 标签保留原样，方便全文搜索命中。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。脚本也负责把旧标题迁移到新标题，重跑不会回退。
 
 所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。

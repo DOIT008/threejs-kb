@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const docs = 'docs';
 // 访问密码门：内联脚本（哈希校验，源码不含明文密码）
-const scriptDir = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+// 用 fileURLToPath 而非 URL.pathname：后者在中文路径下会得到 %E7%9F%A5... 编码值
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const gateCode = fs.readFileSync(path.join(scriptDir, 'gate-script.js'), 'utf8');
 
 const groups = fs.readdirSync(docs)

@@ -127,6 +127,8 @@ export default defineConfig({
       { text: "API 17 · 音频系统全参考", link: "/06-API速查手册/API 17 · 音频系统全参考" },
       { text: "API 18 · 渲染目标与调试", link: "/06-API速查手册/API 18 · 渲染目标与调试" },
       { text: "API 19 · 曲线与事件系统", link: "/06-API速查手册/API 19 · 曲线与事件系统" },
+      { text: "API 20 · 数学与几何工具全参考", link: "/06-API速查手册/API 20 · 数学与几何工具全参考" },
+      { text: "API 21 · 加载器与资源工具全参考", link: "/06-API速查手册/API 21 · 加载器与资源工具全参考" },
     ]
   },
   {
@@ -216,12 +218,6 @@ export default defineConfig({
       { text: "案例 20 · 昼夜切换", link: "/12-更多实战案例/案例 20 · 昼夜切换" },
       { text: "案例 21 · 物理弹跳", link: "/12-更多实战案例/案例 21 · 物理弹跳" },
       { text: "案例 22 · 后期处理自定义 ShaderPass", link: "/12-更多实战案例/案例 22 · 后期处理自定义 ShaderPass" },
-    ]
-  },
-  {
-    text: "Daily",
-    collapsed: false,
-    items: [
     ]
   },
 ],

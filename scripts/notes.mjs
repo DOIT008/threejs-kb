@@ -206,6 +206,14 @@ export const notes = {
     why: '曲线用来生成路径——相机运动轨迹、管道形状、动画插值都靠它。EventDispatcher 则是 Three.js 对象间通信的通用机制，理解它才能看懂各类 addEventListener。',
     how: '需要平滑路径时用 CatmullRomCurve3 取点，做贝塞尔动画用 CubicBezierCurve3。事件系统知道 on/off/dispatchEvent 三件套即可，具体事件查对应类。',
   },
+  '06-API速查手册/API 20 · 数学与几何工具全参考.md': {
+    why: 'Vector3 解决不了所有几何问题：点在线段上吗、点在三角形内吗、相机绕目标怎么转、动画插值怎么算——这些都有专门的类。它们大多是 Three.js 内部在用的工具，你能直接拿来用，省掉自己写叉积和三角函数。',
+    how: '做轨道相机就用 Spherical（记得 makeSafe 防极点翻转），做拾取细化用 Triangle.getBarycoord，画 2D 路径用 Path。Interpolant 家族不用手动 new——理解它只是为了看懂动画为什么会"跳变"或"平滑"。',
+  },
+  '06-API速查手册/API 21 · 加载器与资源工具全参考.md': {
+    why: 'TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹理、JSON 场景、HDR 环境这些要靠专用加载器。PMREMGenerator 和渲染目标家族则是 PBR 反射和高级渲染的基础设施——不知道它们存在，遇到需求就会卡住。',
+    how: '先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 RGBELoader + PMREMGenerator。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。',
+  },
 
   // ========== 07 实战案例集（13） ==========
   '07-实战案例集/案例 00 · 怎么用这些例子.md': {

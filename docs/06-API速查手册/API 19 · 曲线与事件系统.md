@@ -15,7 +15,7 @@
 
 :::
 
-## 什么时候用：快速决策
+## 选型速查
 
 ::: tip 大白话时间
 `Curve` 像「在地图上画一条路线」：`CatmullRomCurve3` 是顺着几个路标连成顺滑曲线（最常用），`getPoint(t)` 按"路标序号的进度"取点（t=0.5 是第 1 段走到第 2 段的中点，**不是**全程一半），`getPointAt(u)` 才按"实际路程的百分比"取点（匀速不忽快忽慢）。`CurvePath` 把几段路拼起来，`Shape` 画一个带洞的平面轮廓再挤出成 3D。而 `EventDispatcher` 像「对讲机」——`addEventListener` 调到一个频道，`dispatchEvent` 按住说话。

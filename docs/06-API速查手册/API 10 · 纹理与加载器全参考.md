@@ -17,7 +17,7 @@
 
 :::
 
-## 什么时候用：快速决策
+## 选型速查
 
 ::: tip 大白话时间
 把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `RGBELoader`。

@@ -11,7 +11,7 @@
 
 :::
 
-## 什么时候用：快速决策
+## 选型速查
 
 ::: tip 大白话时间
 把 WebGLRenderer 想成「照片冲洗店」——你拍好的场景和相机交给它，它负责输出画面。`antialias`、`setPixelRatio`、`shadowMap`、`toneMapping` 就是冲洗时选的画质档位、分辨率、要不要加阴影、调色风格，档位越高越好看也越费性能。

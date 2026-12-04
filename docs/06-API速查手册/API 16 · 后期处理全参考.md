@@ -19,7 +19,7 @@
 
 :::
 
-## 什么时候用：快速决策
+## 选型速查
 
 ::: tip 大白话时间
 后期处理像一条「照片流水线」：`EffectComposer` 是传送带，`RenderPass` 是第一步"把 3D 场景拍成底片"，`UnrealBloomPass` 是给亮部加辉光的滤镜，`ShaderPass` 是你自己调的滤镜，`OutputPass` 是最后一步"冲印成照片"（sRGB 转换 + 色调映射）。Pass 的先后顺序就是工序顺序，不能乱排。

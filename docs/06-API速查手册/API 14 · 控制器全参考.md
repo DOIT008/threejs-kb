@@ -16,7 +16,7 @@
 
 所有控制器都在 `three/addons/controls/` 下。
 
-## 什么时候用：快速决策
+## 选型速查
 
 ::: tip 大白话时间
 选控制器像选「相机怎么架」：`OrbitControls` 是把相机架在云台上绕一个点转（产品展示）；`MapControls` 是同一套云台但对调左右键，专门看地图；`PointerLockControls` 是戴上头显把鼠标锁死，第一人称走路；`FlyControls` 是开飞机自由飞。而 `TransformControls` 不动相机，是伸手去拖场景里的物体（编辑器手柄）。
