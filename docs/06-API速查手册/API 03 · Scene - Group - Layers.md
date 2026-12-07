@@ -188,3 +188,12 @@ layerCamera.layers.set(1);
 // 射线只检测第 1 层
 raycaster.layers.set(1);
 ```
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 雾要赋给 `scene.fog` 才会生效；`near/far` 之间距离越远，物体越融进雾色。
+- 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
+:::

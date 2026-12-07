@@ -210,3 +210,13 @@ renderer.setAnimationLoop(animate); // 推荐：在循环里渲染会自动初�
 ::: warning 注意
 WebGPURenderer **只支持 Node Material**——传统 `ShaderMaterial` 和 `onBeforeCompile` 在它上面不生效。要移植到 TSL。它会自动回退到 WebGL 2，所以一套代码全平台能跑。
 :::
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
+- `setAnimationLoop()` 负责持续出帧，`Clock.getDelta()` 负责拿到与帧率无关的时间步长，动画才不会忽快忽慢。
+- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+:::

@@ -8,10 +8,16 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_DIR = path.join(ROOT, 'docs', '06-API速查手册')
 const RAW = 'https://raw.githubusercontent.com/mrdoob/three.js/r187/src/'
+const CACHE = path.join(ROOT, 'api-methods-cache.json')
 
-// 1) 从 Three.Core.js 拿 class→source 路径映射
+// 1) 从 Three.Core.js 拿 class→source 路径映射（离线时用缓存重建）
 const coreUrl = RAW + 'Three.Core.js'
-const coreText = await fetchText(coreUrl)
+let coreText = ''
+try {
+  coreText = await fetchText(coreUrl)
+} catch (e) {
+  console.log('Three.Core.js 抓取失败，尝试从缓存重建 class→source 映射')
+}
 // export { X } from './path/X.js'  或  export { default as X } from './path/X.js'
 const classToPath = {}
 for (const m of coreText.matchAll(/export\s+(?:\* as\s+)?\{[^}]*\bas\s+([A-Z]\w*)[^}]*\}\s+from\s+'\.\/([^']+)'/g)) {
@@ -23,8 +29,17 @@ for (const m of coreText.matchAll(/export\s+\{\s*([A-Z]\w*)\s*\}\s+from\s+'\.\/(
 }
 console.log(`Three.Core.js 导出类: ${Object.keys(classToPath).length} 个`)
 
+if (Object.keys(classToPath).length === 0 && fs.existsSync(CACHE)) {
+  try {
+    const cached = JSON.parse(fs.readFileSync(CACHE, 'utf8'))
+    for (const [cls, info] of Object.entries(cached)) {
+      if (info.srcPath) classToPath[cls] = info.srcPath
+    }
+    console.log(`从缓存重建 class→source: ${Object.keys(classToPath).length} 个类`)
+  } catch (e) { /* 缓存损坏，忽略 */ }
+}
+
 // 2) 并发抓源码、抽方法名（限制并发避免超时；结果缓存到本地避免重复抓取）
-const CACHE = path.join(ROOT, 'api-methods-cache.json')
 let realMethods = {}
 if (fs.existsSync(CACHE)) {
   try {

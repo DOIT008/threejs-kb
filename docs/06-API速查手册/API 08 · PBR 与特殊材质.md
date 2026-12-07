@@ -255,3 +255,13 @@ new THREE.ShaderMaterial(parameters)
 ## 延伸阅读
 
 - [交互实验室 · 材质实验室](</11-交互实验室/01 · 交互演示总览>) —— 对着滑块亲手拖一遍 roughness / metalness，把这张参数表里的数字和真实光泽变化一一对应起来
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `MeshStandardMaterial` 是受光材质，至少要有一盏灯或环境贴图；只有环境光时配合方向光才有明暗层次。
+- 想让金属/光泽材质有真实反射，给 `scene.environment` 或材质 `envMap` 配 PMREM 处理过的环境贴图。
+- `onBeforeCompile` 让你在标准材质内置光照上改一小段 shader，比从零写 `ShaderMaterial` 省事得多。
+:::

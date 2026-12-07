@@ -234,3 +234,13 @@ transform.addEventListener('dragging-changed', e => {
 | 3D 编辑器 | TransformControls + OrbitControls |
 | 拖动物体 | DragControls |
 | 分子/科学可视化 | ArcballControls |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
+- `TransformControls.attach(object)` 才能把它挂到目标物体上； detach 后控件立即失效。
+:::

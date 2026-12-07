@@ -203,3 +203,12 @@ clock.start() / stop() / reset();
 ::: warning 铁律
 从场景 `remove()` 物体**不会**释放显存。切换场景/页面时，必须递归遍历并 `dispose()` 所有几何体、材质、纹理，否则显存会一直涨。
 :::
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 先定义 `CatmullRomCurve3` 路径，再喂给 `TubeGeometry` 生成管道，比手写顶点省事。
+- `curve.getPoints(n)` 采样出一串点，交给 `Points` 就能把路径可视化出来。
+:::

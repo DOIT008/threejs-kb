@@ -261,3 +261,13 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 ```
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
+- `AnimationMixer.clipAction(clip)` 把动画片段包装成可播放的动作，再 `.play()`。
+- `Timer.update(timestamp)` 直接吃 `setAnimationLoop` 给的时间戳，比自己维护 `Clock` 更省心。
+:::

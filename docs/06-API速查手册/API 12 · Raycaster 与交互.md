@@ -194,3 +194,13 @@ controls.moveRight(distance);
 | `isLocked` | 是否锁定 |
 | `minPolarAngle` / `maxPolarAngle` | 上下视角限制 |
 | `pointerSpeed` | 鼠标灵敏度 |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
+- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
+- 射线要和物体求交：`intersectObjects(scene.children, true)` 的第二参数决定是否递归检查子物体。
+:::

@@ -178,3 +178,12 @@ new THREE.AudioLoader().load('explosion.mp3', buffer => {
 });
 explosionMesh.add(sfx);
 ```
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 声音要被听见，必须有 `AudioListener` 加入场景（通常挂在相机上），再 `listener.context.resume()`。
+- `PositionalAudio` 挂在具体物体上才有空间感，但仍需要 `AudioListener` 提供听觉上下文。
+:::

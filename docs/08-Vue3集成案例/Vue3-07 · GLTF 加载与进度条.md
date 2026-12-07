@@ -134,14 +134,18 @@ loader.load 后面那三个回调别嫌多：头一个"货到了"，把模型塞
 :::
 
 <!-- case-api-links -->
+<!-- case-api-pairings -->
 
-::: tip 常用 API
+::: tip 相关 API · 常见搭配
 本篇用到的重点 API，详见对应的手册：
 - [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
 - [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
 - [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
 - [API 09 · 光照与阴影全参考](/06-API速查手册/API%2009%20%C2%B7%20%E5%85%89%E7%85%A7%E4%B8%8E%E9%98%B4%E5%BD%B1%E5%85%A8%E5%8F%82%E8%80%83)
 - [API 10 · 纹理与加载器全参考](/06-API速查手册/API%2010%20%C2%B7%20%E7%BA%B9%E7%90%86%E4%B8%8E%E5%8A%A0%E8%BD%BD%E5%99%A8%E5%85%A8%E5%8F%82%E8%80%83)
+
+常见搭配：
+- 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
 :::
 
 

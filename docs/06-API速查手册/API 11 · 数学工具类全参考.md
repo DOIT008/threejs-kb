@@ -375,3 +375,12 @@ new THREE.Sphere(center, radius)
 // 帧率无关的平滑跟随（推荐！）
 camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 ```
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
+- `ShaderMaterial.uniforms` 是 JS 与 GLSL 的通道；每帧改 `uniforms.uTime.value`，GPU 才会收到新值。
+:::

@@ -348,3 +348,13 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 | 沿路径的管子 | TubeGeometry |
 | 3D 文字 | TextGeometry |
 | 只要边框 | EdgesGeometry |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 自定义几何体靠 `setAttribute()` 挂 `BufferAttribute`，position/normal/uv 都是这样喂给 GPU 的。
+- 几何体只管形状，必须和材质一起 `new Mesh(geometry, material)` 才能进场景渲染。
+- 先定义 `CatmullRomCurve3` 路径，再喂给 `TubeGeometry` 生成管道，比手写顶点省事。
+:::

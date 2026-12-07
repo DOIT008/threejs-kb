@@ -225,3 +225,13 @@ new THREE.ArrayCamera(cameras)
 | 建筑图纸、等距游戏、UI | OrthographicCamera |
 | 实时反射/环境捕获 | CubeCamera |
 | VR、分屏 | ArrayCamera |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
+- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
+- LOD 每帧按相机到物体的距离切换层级，`addLevel(object, distance)` 的距离就是这个阈值。
+:::

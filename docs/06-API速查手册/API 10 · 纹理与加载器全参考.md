@@ -220,3 +220,12 @@ loader.load(url, (gltf) => {
 | `setMeshoptDecoder(decoder)` | Meshopt 压缩支持 |
 | `setCrossOrigin(value)` | 跨域设置 |
 | `parse(data, path, onLoad, onError)` | 手动解析 ArrayBuffer |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `TextureLoader` 拿到纹理 → `MeshStandardMaterial.map` 贴到物体上；颜色贴图记着设 `colorSpace = SRGBColorSpace`。
+- `RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。
+:::

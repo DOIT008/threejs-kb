@@ -310,3 +310,13 @@ renderer.setAnimationLoop(() => {
 2. 最后一个 Pass 加 `OutputPass`（负责 sRGB 转换和色调映射）
 3. Pass 数量控制在 2~3 个，多了手机会卡
 :::
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 后期处理链第一棒通常是 `RenderPass`，它把场景先画进 composer 的渲染目标。
+- `UnrealBloomPass` 要接在 `RenderPass` 之后，负责把亮部溢出成辉光。
+- 链尾补一个 `OutputPass`，负责色彩空间转换与色调映射，否则画面容易发灰。
+:::

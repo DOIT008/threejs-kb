@@ -246,3 +246,13 @@ mesh.bind(skeleton);
 | `isBone` | 骨骼 |
 | `isSkinnedMesh` | 蒙皮网格 |
 | `isLight` / `isCamera` / `isScene` | 灯 / 相机 / 场景 |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- 用一个临时 `Object3D` 当 dummy 算变换矩阵，再 `setMatrixAt(i, dummy.matrix)`，比直接写矩阵直观得多。
+- 每个实例的位姿都存进 `InstancedMesh.instanceMatrix`，改完必须设 `needsUpdate = true`。
+- `Box3.setFromObject(object)` 会自动遍历子物体算包围盒，做碰撞/相机聚焦时很好用。
+:::

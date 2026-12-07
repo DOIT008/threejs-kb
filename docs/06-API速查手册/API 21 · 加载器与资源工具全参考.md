@@ -238,3 +238,12 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 | HDR 环境图 | `RGBELoader` / `EXRLoader`（addons）→ `PMREMGenerator` |
 | 音频 | `AudioLoader`（见 API 17） |
 | 字体 | `FontLoader`（addons，配合 TextGeometry） |
+
+<!-- api-pairings -->
+
+## 常见搭配
+
+::: tip 用法串联
+- `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
+- `RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。
+:::
