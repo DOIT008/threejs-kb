@@ -46,7 +46,7 @@ https://DOIT008.github.io/threejs-kb/
 |---|---|---|
 | `docs/` | Markdown 源文件（VitePress 用） | 99（含 README 与首页） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/API 真实性校验/案例抽取/浏览器校验） | 10 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/精读专题/API 真实性校验/案例抽取/浏览器校验） | 13 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 22 |
 
@@ -91,15 +91,22 @@ node scripts/gen-index.mjs           # 重新生成 docs/README.md 目录索引
 node scripts/add-official-links.mjs  # 给 API 手册补官方出处链接（幂等，升级版本时可改映射表重跑）
 node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手路径」（幂等，内容在 notes.mjs）
 node scripts/add-case-api-links.mjs   # 给案例集加「常用 API」链接（幂等，只标重点 API）
+node scripts/deep-dives.mjs          # 为 15 篇精读专题注入路线标识与验收区块（幂等）
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
-node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错（本机需装 Chrome/Edge）
+node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错；自动用本地 node_modules/three 拦截 CDN，避免网络抖动（本机需装 Chrome/Edge）
 ```
 
 ## 每篇文档的三维度
 
 56 篇核心文档（学习路径、教程、核心概念、进阶、生产级、数字孪生）标题下补「适用场景 · 设计初衷 · 上手路径」，API 手册的决策表标题为「选型速查」，其后补「为什么这么设计」和「怎么用这篇」。案例集和交互实验室不重复加——它们已有「大白话时间」提供场景说明。正文里的 **什么时候用 / 为什么用 / 怎么用** 标签保留原样，方便全文搜索命中。内容按各篇主题定制，不是通用模板；改写时同步改 `scripts/notes.mjs` 与文档正文，并用 `when-why-how.mjs` 的幂等标记避免重复插入。
+
+## 15 篇精读专题
+
+从 97 篇内容中精选 15 篇“真正讲透”的专题：渲染闭环、三件套职责、几何体与材质、坐标变换、光照阴影、动画循环、射线拾取、纹理贴图、模型加载、后期处理、着色器、内存管理、glTF 优化、性能剖析、Vue3 响应式边界。每篇顶部有「精读专题 N / 15」路线标识，末尾有定制的「精读验收」区块：一句话本质、心智模型、最小验证实验、错误定位表、生产检查清单、不该这么做、串联阅读。
+
+内容维护在 `scripts/deep-dives.mjs`，调整文案后重跑该脚本即可幂等更新，不会重复插入。
 
 所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。

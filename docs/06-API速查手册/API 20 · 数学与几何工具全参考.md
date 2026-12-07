@@ -267,7 +267,7 @@ const value = interpolant.evaluate(t)  // t 是时间参数，返回插值结果
 | `ShapeUtils.area(contour)` | 多边形面积 |
 | `ShapeUtils.isClockWise(contour)` | 是否顺时针 |
 | `ShapeUtils.triangulateShape(contour, holes)` | 三角化（返回三角形顶点索引） |
-| `ShapeUtils.removeDupEndPts(contour)` | 去掉重复的首尾点 |
+| — | r187 的 `removeDupEndPts` 是模块内部函数，不是 `ShapeUtils` 公开方法 |
 
 ```js
 const path = new THREE.ShapePath()

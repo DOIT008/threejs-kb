@@ -13,6 +13,11 @@ const PORT = Number(process.argv[2] || 5399)
 const manifest = JSON.parse(fs.readFileSync(path.join(EX_DIR, 'manifest.json'), 'utf8'))
 const cases = manifest.filter((m) => m.selfContained)
 
+// 用本地 three 包拦截 CDN 请求，避免网络抖动让校验结果随机失败。
+const THREE_BUILD_DIR = path.join(ROOT, 'node_modules', 'three', 'build')
+const THREE_EXAMPLES_DIR = path.join(ROOT, 'node_modules', 'three', 'examples', 'jsm')
+const hasLocalThree = fs.existsSync(THREE_BUILD_DIR)
+
 const CHROME_CANDIDATES = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -48,6 +53,26 @@ try {
   for (const item of cases) {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } })
     const page = await ctx.newPage()
+    if (hasLocalThree) {
+      await page.route('https://unpkg.com/three@0.187.0/**', async (route) => {
+        const url = route.request().url()
+        let local = null
+        if (url.includes('/build/')) {
+          local = path.join(THREE_BUILD_DIR, url.split('/build/')[1])
+        } else if (url.includes('/examples/jsm/')) {
+          local = path.join(THREE_EXAMPLES_DIR, url.split('/examples/jsm/')[1])
+        }
+        if (local && local.startsWith(ROOT) && fs.existsSync(local)) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'text/javascript; charset=utf-8',
+            body: fs.readFileSync(local)
+          })
+        } else {
+          await route.continue()
+        }
+      })
+    }
     const errors = []
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(`console: ${msg.text()}`)

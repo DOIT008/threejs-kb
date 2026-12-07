@@ -65,17 +65,14 @@
 
 | 方法 | 参数 | 说明 |
 |---|---|---|
-| `lookAt(x,y,z)` | 三个数或 `Vector3` | 让相机看向目标（修改 rotation） |
-| `updateProjectionMatrix()` | — | **改参数后必须调用** |
-| `updateMatrixWorld(force)` | `boolean` | 更新世界矩阵 |
+| `lookAt(x,y,z)` | 三个数或 `Vector3` | 让相机看向目标（继承自 Object3D，修改 rotation） |
 | `getWorldDirection(target)` | `Vector3` | 相机的朝向（看向的方向，-Z） |
-| `setFocalLength(focalLength)` | `number` | 用毫米焦距设置 fov |
-| `getFocalLength()` | — | 返回当前焦距（毫米） |
-| `getEffectiveFOV()` | — | 考虑 zoom 后的实际垂直 fov |
-| `getFilmWidth()` | — | 胶片宽度 |
-| `getFilmHeight()` | — | 胶片高度 |
-| `clearViewOffset()` | — | 清除视口偏移 |
-| `updateProjectionMatrix()` | — | 重算投影矩阵 |
+| `updateMatrixWorld(force)` | `boolean` | 更新世界矩阵 |
+| `updateWorldMatrix(updateParents, updateChildren, force)` | `boolean` | 更新自身与父子矩阵 |
+
+::: warning 方法归属
+`updateProjectionMatrix()`、`setFocalLength()`、`getFocalLength()`、`getEffectiveFOV()`、`getFilmWidth()`、`getFilmHeight()`、`setViewOffset()`、`clearViewOffset()` 定义在具体相机子类上，不在 Camera 基类。见下面的 PerspectiveCamera / OrthographicCamera 小节。
+:::
 
 ## 二、PerspectiveCamera（透视相机）
 
@@ -104,7 +101,15 @@ new THREE.PerspectiveCamera(fov, aspect, near, far)
 
 | 方法 | 参数 | 说明 |
 |---|---|---|
+| `setFocalLength(focalLength)` | `number` | 用毫米焦距设置 fov |
+| `getFocalLength()` | — | 返回当前焦距（毫米） |
+| `getEffectiveFOV()` | — | 考虑 zoom 后的实际垂直 fov |
+| `getFilmWidth()` | — | 胶片宽度 |
+| `getFilmHeight()` | — | 胶片高度 |
+| `getViewBounds()` | — | 当前视口边界 |
+| `getViewSize()` | — | 当前视口尺寸 |
 | `setViewOffset(fullWidth, fullHeight, x, y, width, height)` | 6 个数字 | 设置视口偏移，做多屏拼接/分屏渲染 |
+| `clearViewOffset()` | — | 清除视口偏移 |
 | `updateProjectionMatrix()` | — | 改 fov/aspect/near/far/zoom 后调用 |
 
 ```js
@@ -153,6 +158,14 @@ new THREE.OrthographicCamera(left, right, top, bottom, near, far)
 |---|---|---|
 | `left` / `right` / `top` / `bottom` | `number` | 视锥边界 |
 | `view` | `object \| null` | 视口偏移 |
+
+### 特有方法
+
+| 方法 | 参数 | 说明 |
+|---|---|---|
+| `setViewOffset(fullWidth, fullHeight, x, y, width, height)` | 6 个数字 | 设置视口偏移 |
+| `clearViewOffset()` | — | 清除视口偏移 |
+| `updateProjectionMatrix()` | — | 改 left/right/top/bottom/near/far/zoom 后调用 |
 
 ```js
 const aspect = innerWidth / innerHeight;

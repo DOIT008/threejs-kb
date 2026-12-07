@@ -46,5 +46,5 @@ features:
     details: 内存泄漏排查、glTF 优化管线、性能剖析、WebGPU 迁移——从 demo 到上线。
   - icon: 🗺️
     title: 学习路径与速查
-    details: 7 天路线图、API 总表、常见错误速查、术语表——新手不再迷路。
+    details: 7 天路线图、15 篇精读专题、API 总表、常见错误速查、术语表——新手不再迷路。
 ---

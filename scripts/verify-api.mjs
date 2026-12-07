@@ -58,9 +58,10 @@ async function worker() {
       for (const m of src.matchAll(/^\tget\s+([a-zA-Z]\w*)\s*\(/gm)) {
         props.add(m[1])
       }
+      const parent = src.match(/class\s+[A-Z]\w*\s+extends\s+([A-Z]\w*)/)?.[1] || null
       // 完整性检查：方法数过少说明抓取被截断，重试一次
       if (methods.size < 3) throw new Error(`方法数过少(${methods.size})，疑似抓取不完整`)
-      realMethods[cls] = { methods: [...methods], props: [...props], srcPath }
+      realMethods[cls] = { methods: [...methods], props: [...props], extends: parent, srcPath }
     } catch (e) {
       // 源码拿不到就跳过
     }
@@ -69,6 +70,41 @@ async function worker() {
 await Promise.all(Array.from({ length: CONCURRENCY }, worker))
 fs.writeFileSync(CACHE, JSON.stringify(realMethods), 'utf8')
 console.log(`成功抓取源码: ${Object.keys(realMethods).length} 个类（已缓存）`)
+
+// 继承关系：表格里常会列出继承自父类的方法，校验时要一起算作真实存在。
+const extendsMap = {
+  Camera: 'Object3D',
+  PerspectiveCamera: 'Camera',
+  OrthographicCamera: 'Camera',
+  CubeCamera: 'Camera',
+  ArrayCamera: 'Camera',
+  Scene: 'Object3D',
+  Group: 'Object3D',
+  Mesh: 'Object3D',
+  Points: 'Object3D',
+  Line: 'Object3D',
+  LineSegments: 'Line',
+  LineLoop: 'Line',
+  SkinnedMesh: 'Mesh',
+  InstancedMesh: 'Mesh',
+  BatchedMesh: 'Mesh',
+  Sprite: 'Object3D',
+  Bone: 'Object3D',
+  Path: 'CurvePath',
+  ShapePath: 'Path'
+}
+
+const expandedCache = {}
+function methodsOf(cls, seen = new Set()) {
+  if (expandedCache[cls]) return expandedCache[cls]
+  if (!realMethods[cls] || seen.has(cls)) return new Set()
+  seen.add(cls)
+  const set = new Set([...realMethods[cls].methods, ...realMethods[cls].props])
+  const parent = realMethods[cls].extends || extendsMap[cls]
+  if (parent) for (const method of methodsOf(parent, seen)) set.add(method)
+  expandedCache[cls] = set
+  return set
+}
 
 // 3) 扫描文档里声称的 API
 const files = fs.readdirSync(DOC_DIR).filter(f => f.endsWith('.md')).sort()
@@ -81,8 +117,7 @@ for (const file of files) {
     const cls = m[1], method = m[2]
     if (cls === 'THREE' || cls === 'Math' || cls === 'console' || cls === 'JSON' || cls === 'Object' || cls === 'Array' || cls === 'Promise' || cls === 'MathUtils') continue
     if (!realMethods[cls]) continue // 非核心类，跳过
-    const known = realMethods[cls].methods.includes(method) || realMethods[cls].props.includes(method)
-    if (!known) {
+    if (!methodsOf(cls).has(method)) {
       allSuspects.push({ file, cls, method, kind: 'dot-access' })
     }
   }
@@ -90,16 +125,21 @@ for (const file of files) {
   const lines = text.split('\n')
   let currentCls = null
   for (const line of lines) {
-    const hm = line.match(/^#{2,4}\s+.*?([A-Z]\w+)/)
-    if (hm) currentCls = hm[1]
+    // 只有「## 一、Xxx」或「### Xxx」这种标题才切换类上下文；
+    // 「### 方法（在 Vector2 基础上）」「## 二、纹理子类」不能误判。
+    const sectionMatch = line.match(/^##\s+(?:[一二三四五六七八九十]+、)?\s*([A-Z]\w+)/)
+    if (sectionMatch) currentCls = sectionMatch[1]
+    else if (/^##\s+/.test(line)) currentCls = null
+    const subMatch = line.match(/^#{3,4}\s+([A-Z]\w+)/)
+    if (subMatch) currentCls = subMatch[1]
+
+    if (!currentCls || !realMethods[currentCls]) continue
+    const known = methodsOf(currentCls)
     for (const m of line.matchAll(/\|\s*`([a-zA-Z]\w*)\s*\(/g)) {
       const method = m[1]
-      if (currentCls && realMethods[currentCls]) {
-        const known = realMethods[currentCls].methods.includes(method) || realMethods[currentCls].props.includes(method)
-        if (!known) {
-          if (!allSuspects.some(s => s.file === file && s.cls === currentCls && s.method === method)) {
-            allSuspects.push({ file, cls: currentCls, method, kind: 'table' })
-          }
+      if (!known.has(method)) {
+        if (!allSuspects.some(s => s.file === file && s.cls === currentCls && s.method === method)) {
+          allSuspects.push({ file, cls: currentCls, method, kind: 'table' })
         }
       }
     }

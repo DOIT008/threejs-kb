@@ -117,7 +117,6 @@ new THREE.Vector3(x, y, z)
 | `setFromCylindricalCoords(radius,theta,y)` | 柱坐标 |
 | `setFromSphericalCoords(radius,phi,theta)` | 球坐标 |
 | `setFromEuler(e)` | 从欧拉角 |
-| `setFromQuaternion(q)` | 从四元数 |
 | `setLength(l)` | 设置长度 |
 | `setScalar(s)` | 三分量都设为 s |
 
@@ -313,7 +312,7 @@ new THREE.Sphere(center, radius)
 |---|---|
 | `set(center, radius)` | 设置 |
 | `setFromPoints(points, optionalCenter)` | 从点集 |
-| `getCenter(target)` / `getBoundingBox(target)` | 中心 / 包围盒 |
+| `center`（属性） / `getBoundingBox(target)` | 球心 `Vector3`（直接读/改） / 包围盒 |
 | `containsPoint(p)` / `intersectsSphere(s)` / `intersectsBox(box)` / `intersectsPlane(p)` | 判断 |
 | `clampPoint(p, target)` / `distanceToPoint(p)` | 限制/距离 |
 | `translate(offset)` / `applyMatrix4(m)` | 变换 |
