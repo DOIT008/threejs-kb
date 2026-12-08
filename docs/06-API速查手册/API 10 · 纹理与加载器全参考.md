@@ -20,14 +20,14 @@
 ## 选型速查
 
 ::: tip 大白话时间
-把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `RGBELoader`。
+把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `HDRLoader`（老教程里的 `RGBELoader` 已弃用）。
 :::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
 | 给模型贴一张 png/jpg 图片 | `TextureLoader.load(url)` 得到 `Texture`，赋给 `material.map` | 别用 `DataTexture`——它吃的是原始像素数组，不认识图片 URL |
 | 动态文字标签、程序化棋盘格 | `CanvasTexture(canvas)`，改完 canvas 后设 `texture.needsUpdate = true` | 别用普通 `Texture`——它不会帮你同步 canvas 的更新 |
-| 加载 HDR 环境贴图做 PBR 反射 | `RGBELoader` / `EXRLoader`，并设 `texture.mapping = THREE.EquirectangularReflectionMapping` | 别用 `TextureLoader`——8 位 LDR 装不下 HDR 的高动态范围，反射会灰 |
+| 加载 HDR 环境贴图做 PBR 反射 | `HDRLoader` / `EXRLoader`，并设 `texture.mapping = THREE.EquirectangularReflectionMapping` | 别用 `TextureLoader`——8 位 LDR 装不下 HDR 的高动态范围，反射会灰；也别用已弃用的 `RGBELoader` |
 | 加载带动画的 glTF/GLB 模型 | `GLTFLoader.load`，返回的 `gltf.animations` 交给 `AnimationMixer` | 别用 `OBJLoader`——OBJ 不含动画、PBR 材质和场景层级 |
 | 显示整体加载进度条 | 把同一个 `manager` 传给各 loader：`new THREE.TextureLoader(manager)`，监听 `manager.onProgress(url, loaded, total)` | 别在每个 loader 自己的 `onProgress` 里各算各的——多资源进度无法汇总 |
 | 斜视地面/墙面时纹理发糊 | 设 `texture.anisotropy = renderer.capabilities.getMaxAnisotropy()` | 别只调 `magFilter`——各向异性过滤才是解决斜视模糊的关键 |
@@ -176,7 +176,7 @@ loader.load(url, onLoad, onProgress, onError);
 | `ImageBitmapLoader` | `three` | 用 ImageBitmap 异步解码（更快） |
 | `FileLoader` | `three` | 通用二进制/文本 |
 | `FontLoader` | `three/addons/loaders/FontLoader.js` | 字体（配合 TextGeometry） |
-| `RGBELoader` | `three/addons/loaders/RGBELoader.js` | HDR 环境贴图（.hdr） |
+| `HDRLoader` | `three/addons/loaders/HDRLoader.js` | HDR 环境贴图（.hdr），r180 起取代 `RGBELoader` |
 | `EXRLoader` | `three/addons/loaders/EXRLoader.js` | EXR 环境贴图 |
 | `GLTFLoader` | `three/addons/loaders/GLTFLoader.js` | GLTF/GLB 模型 |
 | `DRACOLoader` | `three/addons/loaders/DRACOLoader.js` | DRACO 压缩解码 |
@@ -227,7 +227,7 @@ loader.load(url, (gltf) => {
 
 ::: tip 用法串联
 - `TextureLoader` 拿到纹理 → `MeshStandardMaterial.map` 贴到物体上；颜色贴图记着设 `colorSpace = SRGBColorSpace`。
-- `RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。
+- `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。
 :::
 
 <!-- backlinks -->

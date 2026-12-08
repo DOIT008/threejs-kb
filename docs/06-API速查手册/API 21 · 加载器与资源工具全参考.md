@@ -67,7 +67,7 @@ TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹�
 
 ### 怎么用这篇
 
-先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 RGBELoader + PMREMGenerator。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。
+先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 HDRLoader + PMREMGenerator（RGBELoader 自 r180 弃用）。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。
 ## 一、Loader 基类与工具
 
 所有加载器都继承 `Loader`，共享 `crossOrigin`、`path`、`resourcePath`、`requestHeader`、`withCredentials`、`setURLModifier` 等配置。
@@ -235,7 +235,7 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 | Three.js 序列化场景 | `ObjectLoader` |
 | 材质 / 动画 / 几何体 JSON | `MaterialLoader` / `AnimationLoader` / `BufferGeometryLoader` |
 | GPU 压缩纹理 | `KTX2Loader`（推荐）或 `CompressedTextureLoader` |
-| HDR 环境图 | `RGBELoader` / `EXRLoader`（addons）→ `PMREMGenerator` |
+| HDR 环境图 | `HDRLoader` / `EXRLoader`（addons）→ `PMREMGenerator`（`RGBELoader` 已弃用） |
 | 音频 | `AudioLoader`（见 API 17） |
 | 字体 | `FontLoader`（addons，配合 TextGeometry） |
 
@@ -245,5 +245,5 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 
 ::: tip 用法串联
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
-- `RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。
+- `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。
 :::

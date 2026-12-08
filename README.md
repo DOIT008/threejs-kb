@@ -99,6 +99,7 @@ node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节�
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
+node scripts/audit-deprecated.mjs    # 弃用 API 审计：扫描文档涉及的核心类与 addons，列出 r187 的 @deprecated 标记（报告在 deprecated-audit.json；升级版本时设 THREE_TAG=r188 即可复用）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错；自动用本地 node_modules/three 拦截 CDN，避免网络抖动（本机需装 Chrome/Edge）
 ```
@@ -118,6 +119,25 @@ node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批�
 ## API 常见搭配
 
 15 篇重点 API 手册末尾有「常见搭配」区块，回答「这个 API 一般和谁一起用、为什么搭配、典型场景是什么」；36 篇案例文档的「相关 API」也同步升级为「相关 API · 常见搭配」，只补一句搭配原因，不新增独立页面。搭配数据维护在 `scripts/api-pairings.mjs`，增删组合后重跑 `add-api-pairings.mjs` 即可幂等更新，不会重复插入。
+
+## 版本与弃用 API
+
+本库锁定 r187。`00-学习路径/02 · API 速查总表` 和 `05-实战与排错/18 · 常见问题排错` 里都有「已废弃写法」对照表，当前确认并已修正的弃用项：
+
+| 弃用 | 替代 | 版本 |
+|---|---|---|
+| `RGBELoader` | `HDRLoader` | r180 |
+| `Clock` | `Timer` 或 `performance.now()` | r183 |
+| `SVGLoader.createShapes()` | `shapePath.toShapes()` | r185 |
+| `PCFSoftShadowMap` | `PCFShadowMap` | r182 弃用 / r186 移除 |
+| `outputEncoding` / `encoding` | `outputColorSpace` / `colorSpace` | r152 |
+| `MeshPhysicalMaterial.iridescenceThicknessRange` | `iridescenceThicknessMinimum` / `Maximum` | r187 |
+| `Matrix3.scale/rotate/translate` | `makeScale/makeRotation/makeTranslation` | r185 |
+| `KTX2Loader.detectSupportAsync()` | `detectSupport()` | — |
+| `DRACOLoader.setDecoderConfig()` | 新版解码器配置 | r194 将移除 |
+| `Source` / `isSource` | `TextureSource` / `isTextureSource` | r186 |
+
+升级版本时跑 `node scripts/audit-deprecated.mjs`（可用 `THREE_TAG` 指定目标版本）重新审计，对照文档确认是否需要更新写法。
 
 ## 知识关系图（双向串联）
 

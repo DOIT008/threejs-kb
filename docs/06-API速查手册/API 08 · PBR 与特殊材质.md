@@ -112,7 +112,7 @@ new THREE.MeshStandardMaterial(parameters)
 | `ior` | `number` | `1.5` | 折射率（玻璃 1.5、水 1.33、钻石 2.4） |
 | `iridescence` | `number` | `0` | 虹彩效果（肥皂泡、油膜） |
 | `iridescenceIOR` | `number` | `1.3` | 虹彩折射率 |
-| `iridescenceThicknessRange` | `number[]` | `[100,400]` | 虹彩厚度范围（r187 已弃用，改单值） |
+| `iridescenceThicknessMinimum` / `iridescenceThicknessMaximum` | `number` | `100` / `400` | 虹彩厚度最小/最大值（纳米）；r187 起取代已弃用的 `iridescenceThicknessRange` 数组 |
 | `specularIntensity` | `number` | `1` | 镜面反射强度 |
 | `specularColor` | `Color` | `0xffffff` | 镜面反射颜色 |
 | `anisotropy` | `number` | `0` | 各向异性（拉丝金属） |

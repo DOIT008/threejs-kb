@@ -11,9 +11,9 @@ export const PAIRS = [
   },
   {
     id: 'rgbe-to-pmrem',
-    a: 'RGBELoader',
+    a: 'HDRLoader',
     b: 'PMREMGenerator',
-    text: '`RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。'
+    text: '`HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。'
   },
   {
     id: 'gltf-to-mixer',

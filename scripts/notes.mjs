@@ -176,7 +176,7 @@ export const notes = {
   },
   '06-API速查手册/API 21 · 加载器与资源工具全参考.md': {
     why: 'TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹理、JSON 场景、HDR 环境这些要靠专用加载器。PMREMGenerator 和渲染目标家族则是 PBR 反射和高级渲染的基础设施——不知道它们存在，遇到需求就会卡住。',
-    how: '先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 RGBELoader + PMREMGenerator。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。',
+    how: '先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 HDRLoader + PMREMGenerator（RGBELoader 自 r180 弃用）。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。',
   },
 
   // ========== 07 实战案例集（13） ==========
