@@ -44,15 +44,15 @@ https://DOIT008.github.io/threejs-kb/
 
 | 目录 | 内容 | 篇数 |
 |---|---|---|
-| `docs/` | Markdown 源文件（VitePress 用） | 99（含 README 与首页） |
+| `docs/` | Markdown 源文件（VitePress 用） | 99（含 README、首页与知识关系图） |
 | `docs/.vitepress/theme/components/` | 10 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光） | 10 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/案例抽取/浏览器校验） | 15 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/案例抽取/浏览器校验） | 18 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 22 |
 
 ## 内容分组
 
-学习路径(4) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(6) · 实战与排错(3) · API 速查手册(21) · 实战案例集(13) · Vue3 集成案例(11) · 生产级专题(4) · 数字孪生与数字工厂(8) · 交互实验室(7，含 10 个实时演示) · 更多实战案例(10)
+学习路径(5，含知识关系图) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(6) · 实战与排错(3) · API 速查手册(21) · 实战案例集(13) · Vue3 集成案例(11) · 生产级专题(4) · 数字孪生与数字工厂(8) · 交互实验室(7，含 10 个实时演示) · 更多实战案例(10)
 
 ## 交互组件怎么加
 
@@ -93,6 +93,9 @@ node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手
 node scripts/add-case-api-links.mjs   # 给案例集加「常用 API」链接（幂等，只标重点 API）
 node scripts/add-api-pairings.mjs    # 重点 API 手册加「常见搭配」，案例块升级为「相关 API · 常见搭配」（幂等，数据在 api-pairings.mjs）
 node scripts/deep-dives.mjs          # 为 15 篇精读专题注入路线标识与验收区块（幂等）
+node scripts/scan-links.mjs          # 公共模块：扫描全站 Markdown 内链，构建正反向引用图（供下面两个脚本复用）
+node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建）
+node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
 node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
@@ -115,5 +118,11 @@ node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批�
 ## API 常见搭配
 
 15 篇重点 API 手册末尾有「常见搭配」区块，回答「这个 API 一般和谁一起用、为什么搭配、典型场景是什么」；36 篇案例文档的「相关 API」也同步升级为「相关 API · 常见搭配」，只补一句搭配原因，不新增独立页面。搭配数据维护在 `scripts/api-pairings.mjs`，增删组合后重跑 `add-api-pairings.mjs` 即可幂等更新，不会重复插入。
+
+## 知识关系图（双向串联）
+
+`00-学习路径/05 · 知识关系图` 把全站引用关系汇总成一页：高频引用节点、每篇 API 手册「被谁引用」、常用搭配速查、按主题的知识链。配合每篇文末的「被这些文档引用」块，实现 API ↔ 知识双向可达。
+
+关系来自 `scripts/scan-links.mjs` 全站扫描（自动排除首页、总索引、关系页这类链接汇总页，避免每篇都显示「被索引引用」），反向块由 `add-backlinks.mjs` 注入，关系页由 `gen-relation-map.mjs` 生成。**新增/改名文档后依次重跑这两个脚本**，不要手工改生成区块；解析已剥离反向块自身，不会自我繁殖。
 
 所有内容都直接编辑 `docs/` 下对应的 `.md` 文件即可。

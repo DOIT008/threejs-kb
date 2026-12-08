@@ -271,3 +271,15 @@ renderer.setAnimationLoop(() => {
 - `AnimationMixer.clipAction(clip)` 把动画片段包装成可播放的动作，再 `.play()`。
 - `Timer.update(timestamp)` 直接吃 `setAnimationLoop` 给的时间戳，比自己维护 `Clock` 更省心。
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [05 · 动画缓动实验室](</11-交互实验室/05 · 动画缓动实验室>)
+- [案例 13 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画>)
+
+:::
+<!-- /backlinks -->

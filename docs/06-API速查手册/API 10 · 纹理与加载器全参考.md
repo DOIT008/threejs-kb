@@ -229,3 +229,16 @@ loader.load(url, (gltf) => {
 - `TextureLoader` 拿到纹理 → `MeshStandardMaterial.map` 贴到物体上；颜色贴图记着设 `colorSpace = SRGBColorSpace`。
 - `RGBELoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL。
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
+- [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>)
+- [案例 13 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画>)
+
+:::
+<!-- /backlinks -->

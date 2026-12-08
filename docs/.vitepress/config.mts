@@ -37,6 +37,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: '学习路径', link: '/00-学习路径/01 · 7 天学习路线图' },
+      { text: '知识关系图', link: '/00-学习路径/05 · 知识关系图' },
       { text: '入门教程', link: '/01-基础入门/01 · Three.js 是个啥' },
       { text: 'API 手册', link: '/06-API速查手册/API 01 · 全局约定与常量' },
       { text: '交互实验室', link: '/11-交互实验室/01 · 交互演示总览' },
@@ -53,6 +54,7 @@ export default defineConfig({
       { text: "02 · API 速查总表", link: "/00-学习路径/02 · API 速查总表" },
       { text: "03 · 常见错误速查", link: "/00-学习路径/03 · 常见错误速查" },
       { text: "04 · 术语表", link: "/00-学习路径/04 · 术语表" },
+      { text: "05 · 知识关系图", link: "/00-学习路径/05 · 知识关系图" },
     ]
   },
   {

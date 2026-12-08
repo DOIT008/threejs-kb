@@ -187,3 +187,13 @@ explosionMesh.add(sfx);
 - 声音要被听见，必须有 `AudioListener` 加入场景（通常挂在相机上），再 `listener.context.resume()`。
 - `PositionalAudio` 挂在具体物体上才有空间感，但仍需要 `AudioListener` 提供听觉上下文。
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [案例 18 · 音频可视化](</12-更多实战案例/案例 18 · 音频可视化>)
+
+:::
+<!-- /backlinks -->

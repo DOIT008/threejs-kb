@@ -239,3 +239,17 @@ Object3D 继承自 `EventDispatcher`：
 ```js
 mesh.addEventListener('added', () => console.log('进场景了'));
 ```
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [API 03 · Scene - Group - Layers](</06-API速查手册/API 03 · Scene - Group - Layers>)
+- [案例 13 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画>)
+- [案例 17 · 分形粒子树](</12-更多实战案例/案例 17 · 分形粒子树>)
+- [案例 19 · 多点触控手势](</12-更多实战案例/案例 19 · 多点触控手势>)
+
+:::
+<!-- /backlinks -->
