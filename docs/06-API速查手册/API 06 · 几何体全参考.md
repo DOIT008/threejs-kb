@@ -162,6 +162,10 @@ new THREE.BoxGeometry(width, height, depth, widthSegments, heightSegments, depth
 | `heightSegments` | 1 | Y 方向分段数 |
 | `depthSegments` | 1 | Z 方向分段数 |
 
+::: tip 分段数什么时候才调
+默认 1 就够——Box 六个面本来就是平的，分段不会让它更圆滑。只有在**顶点着色器里做形变**（波浪、弯曲）或需要**更细的射线检测/碰撞网格**时才调高，如 `new THREE.BoxGeometry(1,1,1, 32,32,32)`。无脑拉满只会白白堆顶点。
+:::
+
 ### SphereGeometry（球体）
 
 ```js
@@ -188,7 +192,26 @@ new THREE.SphereGeometry(radius, widthSegments, heightSegments, phiStart, phiLen
 new THREE.PlaneGeometry(width, height, widthSegments, heightSegments)
 ```
 
-默认 1×1，面朝 **+Z**。
+默认 1×1，躺在 XY 平面、面朝 **+Z**。
+
+::: tip 有正反面：为什么从背面看会消失
+平面也有正反面——由三角形**顶点绕序**和**法线**决定，跟有没有厚度无关。默认正面朝 +Z、顶点逆时针排列、法线 `(0,0,1)`；材质默认 `side = FrontSide` 只画正面，从背面（-Z）看会被**背面剔除**，画面里直接消失。
+
+```js
+// 做地面：转成水平、法线朝 +Y，相机在上方俯视正好看到正面
+mesh.rotation.x = -Math.PI / 2;
+
+// 做布料 / 海面 / 双面墙：两面都要看见
+new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+```
+
+`side` 三选一：`FrontSide`（默认，只画正面）/ `DoubleSide`（薄片两面都要画）/ `BackSide`（只画背面，从内部看球体内壁时用）。光照也按法线算，翻面会连明暗一起变。
+:::
+
+::: warning 两个坑
+- **负缩放会翻面**：`mesh.scale.x = -1` 做镜像会反转绕序，正面变背面、物体消失——设 `DoubleSide` 或重算法线。
+- **`BackSide` 不是"双面"**：它只画背面，正面反而消失。想两面都看见只能是 `DoubleSide`。
+:::
 
 ### CylinderGeometry（圆柱）
 
@@ -232,6 +255,10 @@ new THREE.TorusGeometry(radius, tube, radialSegments, tubularSegments, arc)
 | `tubularSegments` | 48 | 环周分段 |
 | `arc` | `2π` | 圆环跨度（可做部分环） |
 
+::: tip 做部分环
+`arc` 设成 `Math.PI` 就是半环，设成 `Math.PI * 1.5` 是 3/4 环——做进度条、表盘刻度时直接改它，不用自己去裁整环。
+:::
+
 ### TorusKnotGeometry（环面扭结）
 
 ```js
@@ -260,6 +287,10 @@ new THREE.TetrahedronGeometry(radius, detail)   // 四面体
 new THREE.CircleGeometry(radius, segments, thetaStart, thetaLength)  // 实心圆盘
 new THREE.RingGeometry(innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength) // 圆环
 ```
+
+::: tip 做饼图 / 圆环图
+两个几何体都支持 `thetaStart` + `thetaLength` 截取扇形——这是做饼图、仪表盘圆环的直接手段，不用手写顶点。和 PlaneGeometry 一样，默认面朝 +Z，做地面/平铺 UI 记得 `rotation.x = -Math.PI / 2`；从背面看会消失就设 `DoubleSide`。
+:::
 
 ### CapsuleGeometry（胶囊体）
 
@@ -302,6 +333,21 @@ new THREE.ExtrudeGeometry(shapes, options)
 | `bevelSegments` | 3 | 倒角分段 |
 | `steps` | 1 | 挤出步数 |
 | `curveSegments` | 12 | 曲线分段 |
+
+::: tip 用 Shape 挖洞（做带孔的零件 / 文字）
+先画外轮廓 `Shape`，把内孔作为 `Path` 加到 `shape.holes`，再喂给 ExtrudeGeometry——这就是文字「口/日/回」能镂空、机械零件能打孔的原理：
+
+```js
+const shape = new THREE.Shape();
+shape.absarc(0, 0, 5, 0, Math.PI * 2);        // 外圆
+const hole = new THREE.Path();
+hole.absarc(0, 0, 2, 0, Math.PI * 2, true);   // 内孔（顺时针）
+shape.holes.push(hole);
+const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
+```
+
+注意内孔路径要**反向**（顺时针），否则洞填不满。倒角虽好看，但会显著增加顶点数，长文字慎用。
+:::
 
 ### TubeGeometry（管道）
 
