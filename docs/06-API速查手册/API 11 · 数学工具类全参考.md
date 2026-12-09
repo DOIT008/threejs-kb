@@ -133,11 +133,39 @@ const screen = v.clone().project(camera); // 转屏幕坐标
 
 ## 三、Vector4
 
+四维向量 `(x, y, z, w)`，比 Vector3 多一个 `w` 分量。
+
 ```js
 new THREE.Vector4(x, y, z, w)
 ```
 
-方法同 Vector3，多了 `w` 分量（齐次坐标、四元数存储）。常用于着色器 uniform、四元数分量。
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `x` / `y` / `z` / `w` | `0` | 四个分量 |
+
+### 常用方法
+
+方法与 Vector3 基本对应（`set`、`copy`、`add`、`sub`、`multiplyScalar`、`length`、`normalize`、`dot`、`distanceTo`、`lerp`、`equals`、`toArray`、`fromArray` 等），另外有：
+
+| 方法 | 说明 |
+|---|---|
+| `setW(w)` / `getW()` | 单独读写 w 分量 |
+| `applyMatrix4(m)` | 用 4×4 矩阵变换（按齐次坐标计算，w 会参与） |
+| `fromArray(array, offset)` / `toArray(array, offset)` | 数组互转 |
+
+### w 分量干什么用
+
+| 场景 | w 的含义 |
+|---|---|
+| 齐次坐标 | 透视除法用，位置向量 w=1、方向向量 w=0 |
+| 四元数存储 | 用 Vector4 装 `(x,y,z,w)` 传给 shader uniform |
+| Shader 传参 | `uniform vec4` 对应 Vector4，如同时传 RGBA 颜色 |
+
+::: tip 什么时候用
+日常 3D 开发 Vector3 占 95%，Vector4 主要在两个地方出现：一是给自定义着色器传 `vec4` 类型的 uniform，二是处理齐次坐标/投影数学。看到 `w` 别慌，普通位置变换里它恒为 1。
+:::
+
+**参考**：[Vector3](#二、vector3-最常用)、[Quaternion](#六、quaternion-四元数)
 
 ## 四、Color（颜色）
 
@@ -276,7 +304,40 @@ mesh.quaternion.slerp(targetQuaternion, 0.1);
 
 ## 八、Matrix3
 
-方法类似 Matrix4，用于法线变换（`normalMatrix` 是 3×3）。
+3×3 矩阵，主要用途是**法线变换**——渲染器自动算好的 `normalMatrix` 就是 Matrix3。
+
+```js
+new THREE.Matrix3()  // 或 new THREE.Matrix3().set(n11,n12,n13, n21,n22,n23, n31,n32,n33)
+```
+
+::: warning 构造参数顺序（易错）
+`set()` 按**行优先**收参数（第一行三个数），但内部 `elements` 数组是**列优先**存储。照着数学书写 `set(11,12,13, 21,22,23, 31,32,33)` 就对了，别直接读 `elements` 当矩阵看。
+:::
+
+### 常用方法
+
+| 方法 | 说明 |
+|---|---|
+| `set(n11,…n33)` / `identity()` | 设置九个值 / 单位矩阵 |
+| `copy(m)` / `clone()` | 复制 |
+| `setFromMatrix4(m)` | 从 4×4 矩阵取左上 3×3 |
+| `getNormalMatrix(m4)` | 从模型矩阵求法线矩阵（逆转置） |
+| `multiply(m)` / `premultiply(m)` / `multiplyMatrices(a,b)` | 矩阵乘法 |
+| `multiplyScalar(s)` | 每个元素乘标量 |
+| `invert()` / `transpose()` / `determinant()` | 求逆 / 转置 / 行列式 |
+| `extractBasis(xAxis, yAxis, zAxis)` | 取出三条基向量 |
+| `setUvTransform(tx,ty,sx,sy,rotation,cx,cy)` | 设 UV 变换（贴图偏移/旋转/缩放） |
+| `makeTranslation(x,y)` / `makeRotation(theta)` / `makeScale(x,y)` | 生成平移/旋转/缩放矩阵 |
+| `equals(m)` / `fromArray` / `toArray` | 比较与数组互转 |
+
+::: warning r187 弃用方法
+`scale(sx,sy)`、`rotate(theta)`、`translate(tx,ty)` 这三个从 r167 起标记弃用，请改用 `makeScale()` / `makeRotation()` / `makeTranslation()` 的乘法组合。
+:::
+
+### 什么时候用
+
+日常很少直接 new Matrix3——法线变换渲染器自动做了。真正用到它的场景：自定义着色器里手写法线变换、计算 UV 变换矩阵、或做 2D 仿射变换数学。
+
 
 ## 九、Box3（包围盒）
 

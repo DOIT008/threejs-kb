@@ -147,11 +147,48 @@ renderer.setAnimationLoop(() => {
 
 ## 五、AudioLoader
 
+加载音频文件成 `AudioBuffer`，供 `THREE.Audio`（2D 音效）或 `THREE.PositionalAudio`（3D 空间音效）播放。继承 `Loader`。
+
 ```js
-new THREE.AudioLoader().load(url, onLoad, onProgress, onError);
+new THREE.AudioLoader(manager).load(url, onLoad, onProgress, onError);
 ```
 
-继承 Loader，`onLoad` 回调收到 `AudioBuffer`。
+### 三种加载方式
+
+```js
+// 回调
+new THREE.AudioLoader().load('/sound/bg.mp3', buffer => {
+  const sound = new THREE.Audio(listener);
+  sound.setBuffer(buffer);
+  sound.play();
+});
+
+// Promise（推荐）
+const buffer = await new THREE.AudioLoader().loadAsync('/sound/bg.mp3');
+```
+
+| 参数 | 说明 |
+|---|---|
+| `manager` | 可选，`LoadingManager` 统一进度 |
+| `onLoad(buffer)` | 成功回调，收到解码好的 `AudioBuffer` |
+| `onProgress(event)` | 进度回调（`loaded` / `total`） |
+| `onError(error)` | 失败回调 |
+
+### 格式与解码
+
+- 浏览器用 Web Audio API 的 `decodeAudioData` 解码，支持格式取决于浏览器——**mp3 / ogg / wav 通用**，flac/aac 看浏览器。
+- 解码是异步的，`loadAsync` 会等解码完成才 resolve。
+- 大音频文件建议先用 `LoadingManager` 做预加载，别等到播放时才加载。
+
+::: warning 自动播放限制
+浏览器禁止页面无交互时自动播放音频——`sound.play()` 必须放在用户点击等手势里，否则会静音或被拦截。首次播放后通常才能持续播放。
+:::
+
+**参考**：[音频播放模板](#六、音频播放模板)、[AudioListener](#一、audiolistener-音频监听器)。
+
+::: tip 完整链路
+`AudioListener`（挂在相机上）→ `AudioLoader`（加载 buffer）→ `Audio` 或 `PositionalAudio`（播放）——三件套缺一不可。下面「音频播放模板」一节有可直接复制的完整例子。
+:::
 
 ## 六、音频播放模板
 

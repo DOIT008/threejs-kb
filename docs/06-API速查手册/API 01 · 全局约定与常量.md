@@ -237,6 +237,7 @@ geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [API 10 · 纹理与加载器全参考](</06-API速查手册/API 10 · 纹理与加载器全参考>)
 
 :::
 <!-- /backlinks -->

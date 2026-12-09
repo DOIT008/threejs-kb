@@ -161,7 +161,25 @@ controls.addEventListener('change', () => renderer.render(scene, camera));
 
 ## 二、MapControls（地图控制器）
 
-继承 OrbitControls，只是默认鼠标按键不同（左键=PAN，右键=ROTATE）。属性方法完全相同。
+继承 OrbitControls，专为「俯视地图/平面图」调好默认按键——适合看地图、CAD、沙盘这类场景。属性方法完全相同，只是默认值不同。
+
+```js
+import { MapControls } from 'three/addons/controls/MapControls.js';
+const controls = new MapControls(camera, renderer.domElement);
+```
+
+| 属性 | OrbitControls 默认 | MapControls 默认 | 说明 |
+|---|---|---|---|
+| `mouseButtons.LEFT` | `ROTATE` | `PAN` | 左键变成平移（拖地图） |
+| `mouseButtons.MIDDLE` | `DOLLY` | `DOLLY` | 中键缩放 |
+| `mouseButtons.RIGHT` | `PAN` | `ROTATE` | 右键变成旋转 |
+| `touches.ONE` | `ROTATE` | `PAN` | 单指平移 |
+| `touches.TWO` | `DOLLY_PAN` | `DOLLY_ROTATE` | 双指缩放+旋转 |
+| `screenSpacePanning` | `true` | `false` | 默认贴着地面平移（地图不飘） |
+
+::: tip 用哪个
+看 3D 模型绕着转 → OrbitControls；看平面图拖动平移 → MapControls。想改回某颗键的功能，直接 `controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE`。
+:::
 
 ## 三、FlyControls（飞行控制器）
 
@@ -181,7 +199,39 @@ controls.addEventListener('change', () => renderer.render(scene, camera));
 
 ## 四、PointerLockControls（第一人称）
 
-见[上一章 Raycaster](</06-API速查手册/API 12 · Raycaster 与交互>)部分。
+第一人称鼠标视角：点击锁定鼠标后，移动鼠标原地转头，常配合 WASD 移动。和 OrbitControls 的「绕物体转」完全不同——它是「人在场景里」。
+
+```js
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+const controls = new PointerLockControls(camera, document.body);
+
+document.body.addEventListener('click', () => controls.lock()); // 必须用户交互触发
+controls.addEventListener('lock', () => console.log('已锁定'));
+controls.addEventListener('unlock', () => console.log('已解锁'));
+
+// 每帧根据按键移动（示例：前进）
+if (controls.isLocked && keys.w) controls.moveForward(speed * dt);
+```
+
+| 方法 | 说明 |
+|---|---|
+| `lock()` / `unlock()` | 锁定/释放鼠标（**必须由用户点击触发**，浏览器策略） |
+| `moveForward(distance)` / `moveRight(distance)` | 沿视线方向平移（保持在水平面） |
+| `getObject()` | 返回被控制的相机（旧版 API） |
+| `dispose()` | 清理事件监听 |
+
+| 属性 | 说明 |
+|---|---|
+| `isLocked` | 当前是否锁定鼠标 |
+| `minPolarAngle` / `maxPolarAngle` | 俯仰角限制（避免翻过头） |
+| `pointerSpeed` | 鼠标灵敏度 |
+
+::: warning 两个常见坑
+1. `lock()` 必须在用户手势（点击）里调用，页面加载时直接调会被浏览器拒绝。
+2. 它只管转头，**不管移动**——WASD 平移要自己监听键盘调 `moveForward()`/`moveRight()`，或配合碰撞检测。
+
+完整示例见 [API 12 · Raycaster 与交互](</06-API速查手册/API 12 · Raycaster 与交互>)。
+:::
 
 ## 五、TransformControls（变换工具）
 
@@ -215,13 +265,28 @@ transform.addEventListener('dragging-changed', e => {
 
 ## 六、其他控制器
 
-| 控制器 | 说明 |
-|---|---|
-| `DragControls` | 直接拖拽物体（基于 Raycaster） |
-| `TrackballControls` | 轨迹球，无极角限制 |
-| `ArcballControls` | 科学可视化常用的弧球控制 |
-| `FirstPersonControls` | 老式第一人称（鼠标看+键盘走） |
-| `DeviceOrientationControls` | 手机陀螺仪控制 |
+这几个都在 `three/addons/controls/` 下，按需选用。
+
+| 控制器 | 说明 | 典型场景 |
+|---|---|---|
+| `DragControls` | 基于 Raycaster 直接拖动物体，拖的是物体本身不是相机 | 编辑器里挪动物体 |
+| `TrackballControls` | 轨迹球，**没有极角限制**，可以任意翻滚 | 需要翻转到模型背面 |
+| `ArcballControls` | 弧球控制，带惯性、焦点缩放、触控手势 | 科学可视化、分子模型 |
+| `FirstPersonControls` | 老式第一人称：鼠标看 + 键盘走，鼠标不锁定 | 简单的漫游（体验不如 PointerLock） |
+| `DeviceOrientationControls` | 手机陀螺仪控制，转手机看场景 | 手机 AR/全景 |
+
+### DragControls 用法
+
+```js
+import { DragControls } from 'three/addons/controls/DragControls.js';
+const drag = new DragControls(objects, camera, renderer.domElement);
+drag.addEventListener('dragstart', () => orbit.enabled = false); // 拖拽时禁轨道
+drag.addEventListener('dragend',   () => orbit.enabled = true);
+```
+
+::: warning 控制器冲突
+多个控制器同时监听同一个 DOM 元素会「抢事件」——拖拽物体时相机跟着转。解决办法：一个动作开始时禁用另一个（`orbit.enabled = false`），结束后恢复。TransformControls 和 OrbitControls 的配合也是这个套路。
+:::
 
 ## 七、控制器选择速查
 

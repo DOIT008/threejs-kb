@@ -161,12 +161,47 @@ const texLoader = new THREE.TextureLoader(manager);
 
 ## 五、TextureLoader
 
+最常用的加载器——加载 png/jpg/webp 图片成 `Texture`，用于 `material.map`、`normalMap`、`envMap` 等一切贴图。
+
 ```js
-const loader = new THREE.TextureLoader(manager);
+const loader = new THREE.TextureLoader(manager); // manager 可选，用于统一进度
 loader.load(url, onLoad, onProgress, onError);
 ```
 
-`onLoad` 回调收到一个 `Texture` 对象。
+### 三种加载方式
+
+| 方式 | 用法 | 适用 |
+|---|---|---|
+| 回调 | `loader.load(url, tex => {...})` | 传统写法，兼容性最好 |
+| Promise | `await loader.loadAsync(url)` | async/await 流程，推荐 |
+| Manager | `new THREE.TextureLoader(manager)` | 多资源统一进度（`manager.onProgress`） |
+
+```js
+// 推荐：loadAsync + await
+const tex = await new THREE.TextureLoader().loadAsync('/textures/wall.jpg');
+tex.colorSpace = THREE.SRGBColorSpace; // 颜色贴图必须设，否则偏暗/偏亮
+material.map = tex;
+material.needsUpdate = true;
+```
+
+### 加载后的常用设置
+
+| 属性 | 说明 |
+|---|---|
+| `colorSpace` | 颜色贴图设 `SRGBColorSpace`；法线/AO/粗糙度等数据贴图保持 `NoColorSpace`（默认） |
+| `wrapS` / `wrapT` | `ClampToEdgeWrapping`（默认）/ `RepeatWrapping`（平铺） |
+| `repeat` / `offset` | `Vector2`，平铺次数与偏移 |
+| `minFilter` / `magFilter` | 缩小/放大过滤，默认 `LinearMipmapLinearFilter` / `LinearFilter` |
+| `anisotropy` | 各向异性过滤，斜视角更清晰（设为 `renderer.capabilities.getMaxAnisotropy()`） |
+| `flipY` | 是否翻转 Y（默认 `true`，与图片坐标系有关） |
+
+::: warning 三个高频坑
+1. **颜色贴图忘了 `colorSpace = SRGBColorSpace`**：画面发暗或过亮——这是最常踩的坑。
+2. **平铺要设 `RepeatWrapping`**：只设 `repeat.set(2,2)` 不设 wrapping，边缘会拉伸而不是重复。
+3. **数据贴图别设 SRGB**：法线贴图、roughnessMap、aoMap 是数据不是颜色，设了 SRGB 会算错。
+:::
+
+**参考**：[API 01 · 颜色空间](</06-API速查手册/API 01 · 全局约定与常量>)、[API 10 · 纹理子类](#二、纹理子类)
 
 ## 六、其他常用加载器
 

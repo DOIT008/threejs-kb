@@ -97,15 +97,41 @@ mesh.material.map = rt.texture;
 
 ## 二、WebGLCubeRenderTarget（立方体渲染目标）
 
+立方体形状的渲染目标——一次渲染出 6 个面（前后左右上下），拼成一张立方体贴图（cubemap）。配合 `CubeCamera` 做实时反射、环境贴图。
+
 ```js
 new THREE.WebGLCubeRenderTarget(size, options)
 ```
 
-配合 `CubeCamera` 做实时反射/环境贴图。
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `size` | `1` | 每个面的分辨率（如 256） |
+| `options` | — | 同 `WebGLRenderTarget`：`format`、`type`、`generateMipmaps`、`minFilter` 等 |
 
 | 方法 | 说明 |
 |---|---|
-| `fromEquirectangularTexture(renderer, texture)` | 从全景图生成立方体贴图 |
+| `fromEquirectangularTexture(renderer, texture)` | 把等距柱状全景图（equirectangular）转成 cubemap，一次性生成 |
+
+### 实时反射用法
+
+```js
+const cubeRT = new THREE.WebGLCubeRenderTarget(256);
+const cubeCam = new THREE.CubeCamera(0.1, 100, cubeRT);
+cubeCam.position.set(0, 1, 0);
+scene.add(cubeCam);
+
+// 每帧：隐藏反射物本身 → 拍 cubemap → 显示 → 贴图给材质
+reflectiveObj.visible = false;
+cubeCam.update(renderer, scene);
+reflectiveObj.visible = true;
+material.envMap = cubeRT.texture;
+```
+
+::: warning 性能
+`CubeCamera.update()` 要渲染 6 次场景，很贵。别每帧对多个物体做——实时反射常用低分辨率 + 隔帧更新，静态场景干脆烘一次或直接用 PMREM 处理的环境贴图。
+:::
+
+**参考**：[WebGLRenderTarget](#一、webglrendertarget-渲染目标)、[WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>)
 
 ## 三、DepthTexture（深度纹理）
 
@@ -121,13 +147,39 @@ new THREE.DepthTexture(width, height, type, mapping, wrapS, wrapT, magFilter, mi
 
 ## 四、DataTexture（数据纹理）
 
-从原始数组创建纹理，做程序化图案、查找表（LUT）。
+从原始像素数组直接创建纹理——不加载图片，用代码生成图案、查找表（LUT）、噪声图、色阶梯度（Toon 材质就用它）。
 
 ```js
 const data = new Uint8Array(4 * 4 * 4); // 4x4 RGBA
 const tex = new THREE.DataTexture(data, 4, 4, THREE.RGBAFormat);
-tex.needsUpdate = true;
+tex.needsUpdate = true; // 关键：必须标记，否则不上传 GPU
 ```
+
+### 构造参数
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `data` | `null` | 像素数组（`Uint8Array` / `Float32Array` 等） |
+| `width` / `height` | `1` | 尺寸 |
+| `format` | `RGBAFormat` | `RGBAFormat` / `RGBFormat` / `RedFormat` / `LuminanceFormat` 等 |
+| `type` | `UnsignedByteType` | `UnsignedByteType` / `FloatType` / `HalfFloatType` 等，要与数组类型对应 |
+| `minFilter` / `magFilter` | `NearestFilter` | 默认最近邻（做色阶/LUT 正合适），要平滑设 `LinearFilter` |
+
+### 常见用法
+
+| 用途 | 做法 |
+|---|---|
+| 程序化棋盘/噪声 | 按像素填 `data`，设 `wrapS/wrapT = RepeatWrapping` |
+| Toon 色阶梯度 | 一串灰度值 + `RedFormat` + `NearestFilter`，传给 `MeshToonMaterial.gradientMap` |
+| 颜色查找表（LUT） | 1D/2D 数组存映射结果，shader 里采样 |
+| 数据传递 | 浮点数组 + `FloatType` 传计算数据给 GPU |
+
+::: warning 两个必踩的坑
+1. **忘记 `needsUpdate = true`**：DataTexture 不会自动上传，画面空白——这是最高频坑。
+2. **format/type 与数组不匹配**：`Float32Array` 要配 `FloatType`，`Uint8Array` 配 `UnsignedByteType`；RedFormat 每像素 1 个值，RGBAFormat 要 4 个，数量对不上会乱。
+:::
+
+**参考**：[MeshToonMaterial](</06-API速查手册/API 07 · Material 基类与基础材质>) 的 `gradientMap` 用法
 
 ## 五、调试工具
 

@@ -107,7 +107,45 @@ line.computeLineDistances(); // 用 LineDashedMaterial 时
 new THREE.Points(geometry, material)
 ```
 
-几何体的每个顶点渲染成一个点。材质用 `PointsMaterial`。
+几何体的**每个顶点渲染成一个点**，材质用 `PointsMaterial`。星空、粒子、点云都用它——一个 draw call 画几万个点，比几万个 Mesh 快得多。
+
+### 构造
+
+| 参数 | 说明 |
+|---|---|
+| `geometry` | 顶点几何体，通常用 `BufferGeometry` + `position` attribute |
+| `material` | `PointsMaterial`（必配，默认是白色小方块） |
+
+### 最小例子
+
+```js
+const positions = new Float32Array([ 0,0,0,  1,2,3,  -2,1,0 ]); // 三个点
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.1, sizeAttenuation: true,
+  map: circleTexture, transparent: true, depthWrite: false
+}));
+scene.add(pts);
+```
+
+### 常用属性与方法
+
+同 `Mesh`，有 `position` / `rotation` / `scale` / `visible` / `material` / `geometry` / `frustumCulled` 等。特殊的是：
+
+| 项 | 说明 |
+|---|---|
+| `geometry.attributes.position` | 直接改顶点数据后要设 `needsUpdate = true` |
+| `raycast` | 拾取用，需设 `raycaster.params.Points.threshold` 才点得中（默认是 1，太大容易误选） |
+
+::: tip 关键参数在材质上
+`PointsMaterial.size` 决定点大小、`sizeAttenuation` 决定远小近大、`map` 贴图把方块变成圆点。详细参数见 [API 08 · PointsMaterial](</06-API速查手册/API 08 · PBR 与特殊材质>)。
+:::
+
+::: warning 两个坑
+1. **默认点是方块**：要有圆形/发光粒子，必须给 `map` 一张圆形渐变贴图并开 `transparent`。
+2. **改顶点要标记更新**：动态更新粒子位置后设 `geometry.attributes.position.needsUpdate = true`，否则画面不变。
+:::
 
 ## 四、Sprite（精灵）
 

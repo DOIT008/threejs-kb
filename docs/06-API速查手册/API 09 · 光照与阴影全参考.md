@@ -183,12 +183,39 @@ RectAreaLightUniformsLib.init();
 
 ## 八、LightProbe（光照探针）
 
-捕获环境光照信息（球谐函数）。包括 `AmbientLightProbe`、`HemisphereLightProbe`。
+用**球谐函数（SH）**存储环境光照信息的对象——比一张环境贴图更紧凑，给漫反射物体提供「来自四面八方的柔和光」。包括 `AmbientLightProbe`（均匀环境光）和 `HemisphereLightProbe`（天地两色）。
 
 ```js
 new THREE.AmbientLightProbe(color, intensity)
 new THREE.HemisphereLightProbe(skyColor, groundColor, intensity)
 ```
+
+### 用法
+
+```js
+import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
+
+// 从立方体贴图或场景生成探针
+const probe = await LightProbeGenerator.fromCubeTexture(cubeTexture);
+scene.add(probe);
+```
+
+### 与 AmbientLight 的区别
+
+| | AmbientLight | LightProbe |
+|---|---|---|
+| 光照模型 | 均匀单色，所有方向一样 | 球谐函数，有方向性的明暗变化 |
+| 真实感 | 平，物体像被单色填充 | 更自然，能表现「光主要从某方向来」 |
+| 数据来源 | 手动设颜色 | 通常从环境贴图/场景烘焙生成 |
+| 适用 | 简单场景补光 | PBR 场景的高质量环境漫反射 |
+
+::: tip 什么时候用
+普通项目一盏 AmbientLight + 一盏方向光就够。做高质量 PBR、需要真实环境光又不想每帧采样大贴图时，LightProbe 更省——把环境贴图烘焙成探针，内存和采样都便宜。`scene.environment` 负责高光反射，LightProbe 负责漫反射，两者搭配效果最好。
+:::
+
+::: warning 别手动新建空探针
+`new AmbientLightProbe()` 不带 SH 数据时等于没内容。真实用法是通过 `LightProbeGenerator` 从贴图/场景生成，或从 GLTF 加载烘焙好的探针。
+:::
 
 ## 九、LightShadow（阴影基类）
 

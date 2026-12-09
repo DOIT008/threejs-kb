@@ -8,15 +8,18 @@
 - [MeshBasicMaterial](https://threejs.org/docs/pages/MeshBasicMaterial.html)
 - [MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html)
 - [MeshPhongMaterial](https://threejs.org/docs/pages/MeshPhongMaterial.html)
+- [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html)
+- [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html)
 - [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html)
 - [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html)
+- [ShadowMaterial](https://threejs.org/docs/pages/ShadowMaterial.html)
 
 :::
 
 ## 选型速查
 
 ::: tip 大白话时间
-选材质就像给物体挑「外衣面料」——Basic 是自带颜料的贴纸（不吃饭也亮），Lambert 是便宜的棉布（吃光但没光泽），Phong 是有光泽的塑料，Standard 是物理正确的万能面料。想让外衣半透明，还得同时调 `transparent` 和 `opacity` 两个旋钮。
+选材质就像给物体挑「外衣面料」——Basic 是自带颜料的贴纸（不吃饭也亮），Lambert 是便宜的棉布（吃光但没光泽），Phong 是有光泽的塑料，Matcap 是印好光影的贴花（贴上去就有高级质感，还不吃饭），Toon 是赛璐璐动画的色块，Standard 是物理正确的万能面料。想让外衣半透明，还得同时调 `transparent` 和 `opacity` 两个旋钮。
 :::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
@@ -24,6 +27,9 @@
 | 调试红线框 / UI / 图标 / 发光体 | `new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: true })` | 别用 StandardMaterial——受光照影响，调试颜色会被光改变 |
 | 低配设备 / 大量简单物体 | `new THREE.MeshLambertMaterial({ color: 0x42b883 })` | 别用 Phong——多算高光，低配上没必要 |
 | 经典塑料 / 金属高光 | `new THREE.MeshPhongMaterial({ specular: 0x111111, shininess: 30 })` | 别用 Lambert——没有高光点，塑料感出不来 |
+| 快速出高级质感 / 模型预览 / 不吃光照 | `new THREE.MeshMatcapMaterial({ matcap })` | 别用 Standard——要打光调环境，Matcap 一张贴图就够 |
+| 卡通 / 赛璐璐风格 | `new THREE.MeshToonMaterial({ gradientMap })` | 别用 Phong——高光是连续渐变，卡通要硬边色阶 |
+| 只显示阴影的地面 | `new THREE.ShadowMaterial({ opacity: 0.5 })` | 别用 Standard 假装——它会把地面本身也画出来 |
 | 日常首选，不确定用什么 | `new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0 })` | 别默认 Basic——它不受光，场景会像贴纸一样平 |
 | 做镂空（叶子 / 栅栏），要快 | `material.alphaTest = 0.5` + 设置 `alphaMap` | 别用 `transparent: true` + `opacity`——透明要排序，镂空用 alphaTest 丢弃像素更快 |
 | 半透明显示（玻璃罩 / 幽灵） | `material.transparent = true; material.opacity = 0.5` | 别只设 `opacity: 0.5`——不设 transparent，物体依旧完全不透明 |
@@ -40,7 +46,7 @@
 
 ### 怎么用这篇
 
-调试阶段先用 MeshBasicMaterial 确认形状和位置对不对，再换需要光照的材质看最终效果。透明、双面、线框这几个常用属性在基类表里，按需开启。
+调试阶段先用 MeshBasicMaterial 确认形状和位置对不对，再换需要光照的材质看最终效果。想快速出质感用 Matcap，做卡通用 Toon。透明、双面、线框这几个常用属性在基类表里，按需开启。
 ## 一、Material（基类）
 
 所有材质的父类，下面的属性各种材质通用。
@@ -117,97 +123,243 @@ material.onBeforeCompile = (shader) => {
 
 ## 二、MeshBasicMaterial（基础材质）
 
-不受光照影响的纯色/纯贴图材质。
+不受光照影响的纯色/纯贴图材质。相当于「自带颜色、不吃饭」——再黑的房间它也照常显示，所以调试和 UI 最爱用它。
 
 ```js
 new THREE.MeshBasicMaterial(parameters)
 ```
 
+### 完整参数
+
 | 参数 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `color` | `Color` | `0xffffff` | 颜色 |
+| `color` | `Color` | `0xffffff` | 颜色，会乘以 `map` 的像素色 |
 | `map` | `Texture` | `null` | 颜色贴图 |
-| `lightMap` | `Texture` | `null` | 光照贴图 |
+| `lightMap` | `Texture` | `null` | 光照贴图（需第二套 UV） |
+| `lightMapIntensity` | `number` | `1` | 光照贴图强度 |
 | `aoMap` | `Texture` | `null` | 环境光遮蔽贴图 |
+| `aoMapIntensity` | `number` | `1` | AO 强度 |
+| `specularMap` | `Texture` | `null` | 高光贴图（Basic 上作用有限） |
 | `alphaMap` | `Texture` | `null` | 透明度贴图 |
-| `envMap` | `Texture` | `null` | 环境反射贴图 |
-| `combine` | `constant` | `MultiplyOperation` | envMap 与颜色混合方式 |
+| `envMap` | `Texture` | `null` | 环境反射贴图（立方体贴图） |
+| `envMapRotation` | `Euler` | `(0,0,0)` | 环境贴图旋转，r168+ |
+| `combine` | `constant` | `MultiplyOperation` | envMap 与颜色混合方式：`MultiplyOperation` / `MixOperation` / `AddOperation` |
 | `reflectivity` | `number` | `1` | 反射强度 |
 | `refractionRatio` | `number` | `0.98` | 折射比 |
 | `wireframe` | `boolean` | `false` | 线框 |
-| `wireframeLinejoin` | `string` | `'round'` | 线框连接样式 |
+| `wireframeLinewidth` | `number` | `1` | 线宽（多数平台只支持 1） |
+| `wireframeLinecap` / `wireframeLinejoin` | `string` | `'round'` | 线端点/连接样式 |
 | `fog` | `boolean` | `true` | 受雾影响 |
-| `toneMapped` | `boolean` | `true` | 参与色调映射 |
+| `toneMapped` | `boolean` | `true` | 参与色调映射（做发光体常设 `false` 保住亮度） |
 
-**用途**：调试（红色线框）、UI 元素、图标、发光物体、天空盒。
+### 场景与踩坑
+
+- **典型用途**：调试线框、UI 元素、图标、发光体、天空盒。
+- **发光体**：想让物体「 self-lit 」不受光影响，用 Basic + `toneMapped: false` 最省事。
+- **别拿它当普通物体**：Basic 不受光，整个场景会平得像贴纸。仅在确实不需要光照时才用。
 
 ## 三、MeshLambertMaterial（兰伯特材质）
 
-便宜的漫反射材质，无高光。适合低配设备。
+便宜的漫反射材质，无高光。逐顶点计算光照，是「最省钱的吃光材质」。适合低配设备或大量简单物体。
 
 ```js
 new THREE.MeshLambertMaterial(parameters)
 ```
 
-在 Basic 的基础上增加：
+### 完整参数
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `emissive` | `0x000000` | 自发光颜色 |
-| `emissiveMap` | `null` | 自发光贴图 |
-| `emissiveIntensity` | `1` | 自发光强度 |
+在基类与 Basic 的贴图参数（`map`、`lightMap`、`aoMap`、`alphaMap`、`envMap`、`bumpMap`、`normalMap`、`displacementMap` 等）基础上，主要增加：
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0xffffff` | 基础颜色 |
+| `emissive` | `Color` | `0x000000` | 自发光颜色（不受光照，直接加上去） |
+| `emissiveMap` | `Texture` | `null` | 自发光贴图 |
+| `emissiveIntensity` | `number` | `1` | 自发光强度 |
+| `envMapIntensity` | `number` | `1` | 环境贴图强度 |
+| `flatShading` | `boolean` | `false` | 平面着色，有棱角感 |
+| `wireframe` | `boolean` | `false` | 线框 |
 
 ::: tip 大白话时间
-Lambert 是最简单的「吃光」材质——光从正面照就亮，斜着照就暗，没有高光点。
-
-计算量小，适合大量物体或低端手机。想要塑料高光得用 Phong 或 Standard。
+Lambert 是最简单的「吃光」材质——光从正面照就亮，斜着照就暗，没有高光点。计算量小，适合大量物体或低端手机。想要塑料高光得用 Phong 或 Standard。
 :::
+
+### 场景与踩坑
+
+- **典型用途**：低配设备、大量简单物体、只需明暗不需高光的场景。
+- **没有高光**：塑料、金属的高光感它做不出来，别硬凑。
+- **自发光不会照亮别人**：`emissive` 只是让自己亮，不会给周围物体打光——要真打光得加灯。
 
 ## 四、MeshPhongMaterial（冯氏材质）
 
-经典高光材质，有镜面反射。
+经典高光材质，逐像素计算镜面反射，塑料和「老式金属」质感的主力。
 
 ```js
 new THREE.MeshPhongMaterial(parameters)
 ```
 
-在 Lambert 基础上增加：
+### 完整参数
+
+在 Lambert 的全部参数基础上，主要增加：
 
 | 参数 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `specular` | `Color` | `0x111111` | 高光颜色 |
+| `specular` | `Color` | `0x111111` | 高光颜色，越亮高光越白 |
 | `shininess` | `number` | `30` | 高光锐利度，越大高光点越小越亮 |
-| `bumpMap` | `Texture` | `null` | 凹凸贴图 |
-| `bumpScale` | `number` | `1` | 凹凸强度 |
-| `normalMap` | `Texture` | `null` | 法线贴图 |
-| `normalMapType` | `constant` | `TangentSpaceNormalMap` | 法线贴图类型 |
-| `normalScale` | `Vector2` | `(1,1)` | 法线强度 |
-| `displacementMap` | `Texture` | `null` | 位移贴图（真改顶点） |
-| `displacementScale` | `number` | `1` | 位移强度 |
-| `displacementBias` | `number` | `0` | 位移偏移 |
+| `specularMap` | `Texture` | `null` | 高光强度贴图（哪里亮哪里不亮） |
+| `bumpMap` / `bumpScale` | `Texture / number` | `null / 1` | 凹凸贴图（只改光照不改顶点） |
+| `normalMap` / `normalMapType` / `normalScale` | — | `null / TangentSpaceNormalMap / (1,1)` | 法线贴图，比 bumpMap 更精确 |
+| `displacementMap` / `displacementScale` / `displacementBias` | — | `null / 1 / 0` | 位移贴图，**真改顶点位置** |
 | `envMap` | `Texture` | `null` | 环境贴图 |
 | `combine` | `constant` | `MultiplyOperation` | 混合方式：`MultiplyOperation` / `MixOperation` / `AddOperation` |
 | `reflectivity` | `number` | `1` | 反射率 |
+| `envMapIntensity` | `number` | `1` | 环境贴图强度 |
 
-## 五、法线贴图类型
+### 场景与踩坑
+
+- **典型用途**：经典塑料、陶瓷、老式金属光泽。
+- **非物理正确**：高光是「画」出来的，不遵守能量守恒——新项目优先用 `MeshStandardMaterial`。
+- **`shininess` 别太大**：几百以上高光点小到几乎看不见，一般 30~100 够用。
+- **bump vs normal vs displacement**：bump 只骗光照、normal 换法线、displacement 真移动顶点（要有足够细分才看得出）。
+
+## 五、MeshMatcapMaterial（材质捕捉材质）
+
+用一张烘焙好光影的球形贴图（MatCap / Lit Sphere）直接贴到物体上，就有高级材质感。**完全不吃光照、性能极高**——你说它常用一点没错，模型预览、雕塑展示、速写风全靠它。
+
+```js
+new THREE.MeshMatcapMaterial({ matcap: texture })
+```
+
+### 完整参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0xffffff` | 颜色，会乘以 matcap 采样结果 |
+| `matcap` | `Texture` | `null` | **核心参数**：MatCap 贴图（球形烘焙光照） |
+| `map` | `Texture` | `null` | 颜色贴图，与 matcap 相乘 |
+| `alphaMap` | `Texture` | `null` | 透明度贴图 |
+| `bumpMap` / `bumpScale` | `Texture / number` | `null / 1` | 凹凸贴图 |
+| `normalMap` / `normalMapType` / `normalScale` | — | `null / TangentSpaceNormalMap / (1,1)` | 法线贴图 |
+| `displacementMap` / `displacementScale` / `displacementBias` | — | `null / 1 / 0` | 位移贴图 |
+| `flatShading` | `boolean` | `false` | 平面着色 |
+| `wireframe` | `boolean` | `false` | 线框 |
+| `fog` | `boolean` | `true` | 受雾影响 |
+
+### 用法示例
+
+```js
+const loader = new THREE.TextureLoader();
+const matcap = loader.load('/matcaps/clay.png');
+matcap.colorSpace = THREE.SRGBColorSpace; // LDR 贴图必须设 SRGB
+
+const material = new THREE.MeshMatcapMaterial({ matcap });
+```
+
+::: warning 三个必须知道的边界
+1. **不吃光照**：MatCap 贴图里已烘焙好光影，场景里加多少灯都不影响它。想换光照效果就换贴图。
+2. **不自阴影、不接收阴影**：它能把影子投给别的物体（castShadow 有效），但自己不会被照亮、也不会接收阴影——源码明确写了这条。
+3. **colorSpace 别忘**：LDR 贴图（png/jpg/webp）设 `SRGBColorSpace`，HDR（exr）设 `LinearSRGBColorSpace`，否则明暗不对。
+:::
+
+### matcap 贴图从哪来
+
+- 现成资源站搜「matcap texture」，有金属、陶瓷、黏土等大量免费贴图（通常 256/512 正方形）。
+- 自己从 3D 软件（Blender 等）烘焙一张球体光照。
+- 关键是贴图必须是「球状光照」的圆形图，随便一张方图贴上去不会有正确效果。
+
+### 场景
+
+模型快速预览、 sculpture 展示、插画/速写渲染风、移动端省性能——凡是「不需要动态光照、又要好看」的场合。
+
+## 六、MeshToonMaterial（卡通材质）
+
+赛璐璐（cel shading）风格：把连续光照压成几档硬边色块，动画、卡通风必备。
+
+```js
+new THREE.MeshToonMaterial({ gradientMap: gradientTexture })
+```
+
+### 完整参数
+
+在 Lambert 的贴图与光照参数基础上，核心是：
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0xffffff` | 基础颜色 |
+| `gradientMap` | `Texture` | `null` | **核心参数**：色阶梯度贴图，决定分几档明暗 |
+| `map` | `Texture` | `null` | 颜色贴图 |
+| `emissive` / `emissiveMap` / `emissiveIntensity` | — | `0x000000 / null / 1` | 自发光 |
+| `alphaMap` | `Texture` | `null` | 透明度贴图 |
+| `bumpMap` / `normalMap` / `displacementMap` | — | `null` | 凹凸/法线/位移贴图 |
+| `flatShading` | `boolean` | `false` | 平面着色 |
+
+### 色阶梯度贴图
+
+`gradientMap` 是一张极窄的竖条图（如 4×1），每个像素代表一档明暗。**必须把过滤设为 `NearestFilter`**，否则色阶会被插值成渐变，卡通感全无——这是源码里特别强调的：
+
+```js
+const colors = new Uint8Array([ 60, 130, 200, 255 ]); // 4 档：暗→亮
+const gradientMap = new THREE.DataTexture(colors, colors.length, 1, THREE.RedFormat);
+gradientMap.minFilter = THREE.NearestFilter; // 关键：不插值
+gradientMap.magFilter = THREE.NearestFilter;
+gradientMap.needsUpdate = true;
+
+const material = new THREE.MeshToonMaterial({ color: 0x42b883, gradientMap });
+```
+
+### 场景与踩坑
+
+- **典型用途**：卡通角色、赛璐璐动画、风格化场景。
+- **必须给 gradientMap**：不设的话明暗过渡接近普通材质，卡通效果不明显。
+- **`NearestFilter` 是灵魂**：用默认线性过滤会把硬边抹成渐变，白做。
+- **需要光照**：和 Basic 不同，Toon 依赖灯光才能分档——场景里至少要有方向光。
+
+## 七、ShadowMaterial（阴影专用材质）
+
+只显示阴影、其余部分完全透明的材质。做「阴影投在地面上，但地面本身不可见」这种效果最直接——常见于把模型悬浮在页面上的展示。
+
+```js
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(10, 10),
+  new THREE.ShadowMaterial({ opacity: 0.5 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+```
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0x000000` | 阴影颜色 |
+| `opacity` | `number` | `1` | 阴影深浅（源码默认 `transparent: true`） |
+| `transparent` | `boolean` | `true` | 默认开启，不用手动设 |
+| `fog` | `boolean` | `true` | 受雾影响 |
+
+::: tip 用法
+配合 `renderer.shadowMap.enabled = true`、灯光的 `castShadow`、接收面 `receiveShadow = true` 一起用。地面平面要转平（`rotation.x = -Math.PI/2`），否则阴影是竖着的。
+:::
+
+## 八、法线贴图类型
 
 | 常量 | 说明 |
 |---|---|
 | `THREE.TangentSpaceNormalMap` | 切线空间（默认，最常用） |
 | `THREE.ObjectSpaceNormalMap` | 物体空间 |
 
-## 六、材质性能对比
+## 九、材质性能对比
 
 | 材质 | 计算量 | 高光 | 物理正确 | 场景 |
 |---|---|---|---|---|
 | MeshBasicMaterial | 最低 | ❌ | ❌ | 调试、UI、发光 |
 | MeshLambertMaterial | 低 | ❌ | ❌ | 低配设备、简单场景 |
 | MeshPhongMaterial | 中 | ✅ | ❌ | 经典塑料/金属感 |
+| MeshMatcapMaterial | 低 | 烘焙 | ❌ | 快速预览、雕塑感 |
+| MeshToonMaterial | 低 | 色阶 | ❌ | 卡通、赛璐璐 |
+| ShadowMaterial | 低 | ❌ | ❌ | 只显示阴影的地面 |
 | MeshStandardMaterial | 中高 | ✅ | ✅ | **日常首选** |
 | MeshPhysicalMaterial | 高 | ✅ | ✅ | 玻璃、车漆 |
 
 ::: tip 选择建议
-不确定用什么就选 `MeshStandardMaterial`——物理正确、效果真实、参数直观。只有明确需要极致性能时才降级到 Lambert，需要特殊效果（玻璃/清漆）时才升级到 Physical。
+不确定用什么就选 `MeshStandardMaterial`——物理正确、效果真实、参数直观。只有明确需要极致性能时才降级到 Lambert，需要特殊效果（玻璃/清漆）时才升级到 Physical。想快速出好看的非写实效果，Matcap（质感）和 Toon（卡通）性价比最高。
 :::
 
 <!-- backlinks -->
@@ -217,6 +369,9 @@ new THREE.MeshPhongMaterial(parameters)
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
+- [API 08 · PBR 与特殊材质](</06-API速查手册/API 08 · PBR 与特殊材质>)
+- [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)
 - [案例 06 · 迷你太阳系](</07-实战案例集/案例 06 · 迷你太阳系>)
 - [案例 09 · 霓虹发光城市](</07-实战案例集/案例 09 · 霓虹发光城市>)
 - [案例 10 · 脉冲万花筒](</07-实战案例集/案例 10 · 脉冲万花筒>)

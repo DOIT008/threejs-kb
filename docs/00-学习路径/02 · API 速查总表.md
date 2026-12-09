@@ -42,6 +42,8 @@
 | `MeshBasicMaterial` | 不受光影响，纯色/贴图，最省 | `({ color, map, wireframe })` | `.map` `.wireframe` | [API 07](</06-API速查手册/API 07 · Material 基类与基础材质>) |
 | `MeshLambertMaterial` | 便宜的受光材质（逐顶点） | `({ color, map })` | `.emissive` | [API 07](</06-API速查手册/API 07 · Material 基类与基础材质>) |
 | `MeshPhongMaterial` | 有高光的受光材质 | `({ color, shininess })` | `.shininess` `.specular` | [API 07](</06-API速查手册/API 07 · Material 基类与基础材质>) |
+| `MeshMatcapMaterial` | 一张球形贴图出质感，不吃光 | `({ matcap })` | `.matcap` `.color` | [API 07](</06-API速查手册/API 07 · Material 基类与基础材质>) |
+| `MeshToonMaterial` | 卡通色阶材质 | `({ gradientMap })` | `.gradientMap` `.color` | [API 07](</06-API速查手册/API 07 · Material 基类与基础材质>) |
 | `MeshStandardMaterial` | PBR 物理材质，最常用 | `({ color, roughness, metalness })` | `.roughness` `.metalness` `.normalMap` `.envMap` | [API 08](</06-API速查手册/API 08 · PBR 与特殊材质>) |
 | `MeshPhysicalMaterial` | Standard 的加强版（清漆、透射） | `({ clearcoat, transmission })` | `.clearcoat` `.transmission` `.ior` | [API 08](</06-API速查手册/API 08 · PBR 与特殊材质>) |
 | `ShaderMaterial` | 自己写 GLSL 着色器的材质 | `({ vertexShader, fragmentShader, uniforms })` | `.uniforms` | [14 · 着色器入门](</04-进阶特性/14 · 着色器入门>) |

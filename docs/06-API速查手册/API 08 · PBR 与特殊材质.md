@@ -6,8 +6,9 @@
 
 - [MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html)
 - [MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html)
-- [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html)
-- [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html)
+- [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html)
+- [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html)
+- [MeshDistanceMaterial](https://threejs.org/docs/pages/MeshDistanceMaterial.html)
 - [ShaderMaterial](https://threejs.org/docs/pages/ShaderMaterial.html)
 - [RawShaderMaterial](https://threejs.org/docs/pages/RawShaderMaterial.html)
 - [SpriteMaterial](https://threejs.org/docs/pages/SpriteMaterial.html)
@@ -20,7 +21,7 @@
 ## 选型速查
 
 ::: tip 大白话时间
-把 Standard 想成「日常通用漆」——调 `roughness`（粗糙度）和 `metalness`（金属度）就能调出塑料、木头、金属。Physical 则是「高级定制漆」，多了清漆（车漆）、透射（玻璃）、虹彩（肥皂泡）这些特殊工艺。普通物体用通用漆就够，只有要玻璃、车漆时才升级。
+把 Standard 想成「日常通用漆」——调 `roughness`（粗糙度）和 `metalness`（金属度）就能调出塑料、木头、金属。Physical 则是「高级定制漆」，多了清漆（车漆）、透射（玻璃）、虹彩（肥皂泡）这些特殊工艺。普通物体用通用漆就够，只有要玻璃、车漆时才升级。剩下的都是「专用工具」：Normal 查法线、Depth/Distance 做深度与阴影、Shader 自己写着色器、Points/Sprite/Line 画粒子和线。
 :::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
@@ -31,6 +32,11 @@
 | 肥皂泡 / 油膜 / 虹彩 | `iridescence: 1, iridescenceIOR: 1.3` | 别靠 `envMap` 硬凑——虹彩是随视角变色的薄膜干涉，贴图做不出来 |
 | 布料 / 天鹅绒柔光 | `sheen: 1, sheenColor: 0xffcccc, sheenRoughness: 1` | 别用高 roughness 的 Standard——那只是哑光，没有布料边缘柔光 |
 | 检查法线是否翻转 / 确认物体在不在画面 | `new THREE.MeshNormalMaterial()` | 别用 Standard——它依赖光照，法线错误不容易看出来 |
+| 深度可视化 / 自定义阴影 | `new THREE.MeshDepthMaterial()` + `scene.overrideMaterial` | 别自己写 shader——内置材质已经处理了深度打包格式 |
+| 点光源阴影 | `new THREE.MeshDistanceMaterial()` | 别用 DepthMaterial——它按相机深度算，点光源要的是到光源距离 |
+| 完全自定义着色效果 | `new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader })` | 别硬改 Standard——能 `onBeforeCompile` 小改就别从零写 |
+| 粒子系统 / 星点 | `new THREE.PointsMaterial({ size, sizeAttenuation })` | 别用一堆小 Mesh——draw call 会炸 |
+| 标签 / 图标 / 火焰 billboard | `new THREE.SpriteMaterial({ map })` | 别用 PlaneGeometry——Sprite 自动永远面向相机 |
 
 ::: warning 一个高频误区
 `transmission` 和 `opacity` 不是一回事：`opacity` 只是把物体整体变淡（alpha 混合），背后不会折射；`transmission` 是真实透射，会采样并折射背后的场景，计算昂贵，还必须配合 `transparent: true`、`thickness`（厚度）和 `ior`（折射率）才有玻璃感。另一个坑是 `metalness` 乱设中间值——非金属永远是 0，金属永远是 1，只有带锈过渡才用 0~1 之间；把塑料设成 0.5 会不伦不类。Physical 比 Standard 贵，别全场景无脑用它。
@@ -44,7 +50,7 @@ PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画
 
 ### 怎么用这篇
 
-先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。特殊效果（卡通、边缘光）用对应的专门材质。
+先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。调试看 Normal/Depth，自定义效果用 Shader，粒子/标签/线用对应的专用材质。
 ## 一、MeshStandardMaterial（物理标准材质）
 
 日常开发的默认选择，物理正确渲染（PBR）。
@@ -66,7 +72,7 @@ new THREE.MeshStandardMaterial(parameters)
 | `normalMap` | `Texture` | `null` | 法线贴图 |
 | `normalScale` | `Vector2` | `(1,1)` | 法线强度 |
 | `bumpMap` / `bumpScale` | `Texture / number` | `null / 1` | 凹凸贴图 |
-| `displacementMap` / `displacementScale` / `displacementBias` | — | — | 位移贴图 |
+| `displacementMap` / `displacementScale` / `displacementBias` | — | `null / 1 / 0` | 位移贴图 |
 | `aoMap` / `aoMapIntensity` | `Texture / number` | `null / 1` | AO 贴图（需要 uv1） |
 | `lightMap` / `lightMapIntensity` | `Texture / number` | `null / 1` | 光照贴图（需要 uv1） |
 | `emissive` | `Color` | `0x000000` | 自发光颜色 |
@@ -103,7 +109,7 @@ new THREE.MeshStandardMaterial(parameters)
 | `clearcoatRoughness` | `number` | `0` | 清漆层粗糙度 |
 | `clearcoatMap` / `clearcoatRoughnessMap` / `clearcoatNormalMap` | `Texture` | `null` | 清漆相关贴图 |
 | `sheen` | `number` | `0` | 织物柔光（布料效果） |
-| `sheenColor` | `Color` | `0xffffff` | 柔光颜色 |
+| `sheenColor` | `Color` | `0x000000` | 柔光颜色 |
 | `sheenRoughness` | `number` | `1` | 柔光粗糙度 |
 | `transmission` | `number` | `0` | **透射**——玻璃效果的关键参数 |
 | `thickness` | `number` | `0` | 材质厚度（影响折射） |
@@ -117,6 +123,8 @@ new THREE.MeshStandardMaterial(parameters)
 | `specularColor` | `Color` | `0xffffff` | 镜面反射颜色 |
 | `anisotropy` | `number` | `0` | 各向异性（拉丝金属） |
 | `anisotropyRotation` | `number` | `0` | 各向异性方向 |
+| `dispersion` | `number` | `0` | 色散（r168+，棱镜分光效果） |
+| `retroreflectivity` | `number` | `0` | 逆反射（r171+，回归反射材料） |
 
 ### 玻璃效果配方
 
@@ -146,18 +154,21 @@ new THREE.MeshPhysicalMaterial({
 ```
 
 ::: warning 注意
-`transmission` 需要配合 `transparent: true`。它和 `opacity` 不同——`opacity` 只是变淡，`transmission` 会真实折射背后的物体，计算更贵。
+`transmission` 需要配合 `transparent: true`。它和 `opacity` 不同——`opacity` 只是变淡，`transmission` 会真实折射背后的物体，计算更贵。折射率 `ior` 的真实取值可查[维基百科折射率列表](https://en.wikipedia.org/wiki/List_of_refractive_indices)。
 :::
 
-## 三、MeshNormalMaterial
+## 三、MeshNormalMaterial（法线材质）
 
-按法线方向染色，彩虹色。不需要光照，调试神器。
+按法线方向染色，输出彩虹色。不需要光照，调试神器。
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| `normalMap` / `normalScale` | `null / (1,1)` | 法线贴图 |
+| `normalMap` / `normalScale` | `null / (1,1)` | 法线贴图（改变用于染色的法线） |
+| `bumpMap` / `bumpScale` | `null / 1` | 凹凸贴图 |
+| `displacementMap` / `displacementScale` / `displacementBias` | `null / 1 / 0` | 位移贴图 |
 | `flatShading` | `false` | 平面着色 |
 | `wireframe` | `false` | 线框 |
+| `fog` | `true` | 受雾影响 |
 
 ```js
 const debugMat = new THREE.MeshNormalMaterial();
@@ -169,92 +180,173 @@ const debugMat = new THREE.MeshNormalMaterial();
 - 快速确认物体在不在画面里
 :::
 
-## 四、MeshDepthMaterial
+## 四、MeshDepthMaterial（深度材质）
 
-按到相机的距离染色（近白远黑）。
+按到相机的距离染色（近白远黑）。常用于深度可视化、自定义阴影贴图。
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| `depthPacking` | `BasicDepthPacking` | `BasicDepthPacking` 或 `RGBADepthPacking` |
-| `map` / `alphaMap` / `displacementMap` | `null` | 贴图 |
+| `depthPacking` | `BasicDepthPacking` | `BasicDepthPacking`（单通道）或 `RGBADepthPacking`（四通道打包） |
+| `map` / `alphaMap` | `null` | 颜色/透明度贴图（用于镂空深度） |
+| `displacementMap` / `displacementScale` / `displacementBias` | `null / 1 / 0` | 位移贴图 |
+| `wireframe` / `wireframeLinewidth` | `false / 1` | 线框 |
 
-常配合 `scene.overrideMaterial` 做深度可视化或阴影自定义。
+### 用法
 
-## 五、MeshDistanceMaterial
+```js
+scene.overrideMaterial = new THREE.MeshDepthMaterial(); // 全场景改为深度显示
+scene.overrideMaterial = null; // 还原
+```
 
-类似 DepthMaterial，用于点光源阴影。
+::: tip 什么时候用
+做后期景深、自己实现阴影 pass、或调试深度缓冲时。自定义阴影贴图要设 `customDepthMaterial`，并把 `depthPacking` 设成 `RGBADepthPacking` 才能装进高精度深度。
+:::
+
+## 五、MeshDistanceMaterial（距离材质）
+
+类似 DepthMaterial，但记录的是**片元到点光源的距离**，而不是到相机的深度——专门用于**点光源阴影**（PointLightShadow）。
+
+| 参数 | 默认值 | 说明 |
+|---|---|---|
+| `map` / `alphaMap` | `null` | 颜色/透明度贴图 |
+| `displacementMap` / `displacementScale` / `displacementBias` | `null / 1 / 0` | 位移贴图 |
+
+::: tip 为什么单独一个材质
+点光源向四面八方发光，阴影贴图是立方体（cube map），每个面存「到光源的距离」而不是线性深度。普通 DepthMaterial 按相机深度算，用在这里会得到错误阴影。一般不用手动建——Three.js 的点光源阴影会自动用它。只有给点光源自定义阴影几何体时才需要设 `customDistanceMaterial`。
+:::
 
 ## 六、ShaderMaterial（自定义着色器）
+
+自己写 GLSL 着色器的入口，同时保留 Three.js 的内置变量注入和大部分渲染管线（雾、裁剪、光照 uniform）。
 
 ```js
 new THREE.ShaderMaterial(parameters)
 ```
 
-| 参数 | 类型 | 说明 |
-|---|---|---|
-| `uniforms` | `object` | `{ uName: { value: ... } }` 传给 GPU 的变量 |
-| `vertexShader` | `string` | 顶点着色器 GLSL 代码 |
-| `fragmentShader` | `string` | 片元着色器 GLSL 代码 |
-| `defines` | `object` | 预编译宏定义 |
-| `lights` | `boolean` | 是否注入光照 uniform |
-| `clipping` | `boolean` | 是否支持裁剪 |
-| `extensions` | `object` | WebGL 扩展开关 |
-| `glslVersion` | `constant` | `GLSL1` / `GLSL3` |
-| `transparent` / `depthTest` / `depthWrite` | — | 同基类 |
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `uniforms` | `object` | `{}` | `{ uName: { value: ... } }` 传给 GPU 的变量 |
+| `vertexShader` | `string` | 默认着色器 | 顶点着色器 GLSL 代码 |
+| `fragmentShader` | `string` | 默认着色器 | 片元着色器 GLSL 代码 |
+| `defines` | `object` | `{}` | 预编译宏定义 |
+| `lights` | `boolean` | `false` | 是否注入光照 uniform |
+| `clipping` | `boolean` | `false` | 是否支持裁剪 |
+| `fog` | `boolean` | `false` | 是否支持雾 |
+| `extensions` | `object` | `{}` | WebGL 扩展开关 |
+| `glslVersion` | `constant` | `null` | `GLSL1` / `GLSL3` |
+| `wireframe` / `wireframeLinewidth` | `boolean / number` | `false / 1` | 线框 |
+| `linewidth` | `number` | `1` | 线宽 |
+| `forceSinglePass` | `boolean` | `true` | 双面时是否强制单遍渲染 |
+| `transparent` / `depthTest` / `depthWrite` | — | 同基类 | 透明度与深度 |
 
 内置 uniform（自动提供）：`projectionMatrix`、`modelViewMatrix`、`modelMatrix`、`viewMatrix`、`normalMatrix`、`cameraPosition`
 
 内置 attribute：`position`、`normal`、`uv`
 
-## 七、RawShaderMaterial
+::: tip 最小例子
+```js
+const mat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTime; void main(){ gl_FragColor = vec4(abs(sin(uTime)),0.5,0.8,1.0); }`,
+});
+// 每帧: mat.uniforms.uTime.value = clock.getElapsedTime();
+```
+:::
 
-比 ShaderMaterial 更底层——**不会自动注入**内置 uniform 和 attribute，全都要自己声明。适合完全掌控着色器。
+::: warning 能小改就别从零写
+只是想在标准材质上改一小段（比如扭曲 UV），用基类的 `onBeforeCompile` 比从零写 ShaderMaterial 省事得多——光照、阴影、色调映射都帮你处理好了。ShaderMaterial 里这些都要自己管。
+:::
+
+## 七、RawShaderMaterial（裸着色器材质）
+
+比 ShaderMaterial 更底层——**不会自动注入**内置 uniform 和 attribute，全部要自己声明（包括 `projectionMatrix`、`position` 这些）。适合完全掌控着色器、或对齐旧版 GLSL 代码。
+
+```js
+const mat = new THREE.RawShaderMaterial({
+  vertexShader: `
+    precision highp float;
+    uniform mat4 projectionMatrix;   // 都要自己声明
+    uniform mat4 modelViewMatrix;
+    attribute vec3 position;
+    void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+  `,
+  fragmentShader: `precision highp float; void main(){ gl_FragColor = vec4(1.0,0.0,0.0,1.0); }`,
+});
+```
+
+::: tip 与 ShaderMaterial 的区别
+| | ShaderMaterial | RawShaderMaterial |
+|---|---|---|
+| 内置 uniform/attribute | 自动注入 | 自己声明 |
+| 精度限定符 | 自动加 | 自己写 |
+| 着色器前缀 | Three.js 生成 | 没有 |
+| 适用场景 | 大多数自定义效果 | 完全掌控、移植已有 GLSL |
+:::
 
 ## 八、PointsMaterial（点材质）
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `color` | `0xffffff` | 点颜色 |
-| `size` | `1` | 点大小（像素） |
-| `sizeAttenuation` | `true` | 是否远小近大 |
-| `map` / `alphaMap` | `null` | 点贴图（做圆形粒子） |
-| `vertexColors` | `false` | 启用顶点颜色 |
+用于 `THREE.Points`——把一堆顶点画成点，粒子系统、星空的标配。
+
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0xffffff` | 点颜色 |
+| `size` | `number` | `1` | 点大小（像素） |
+| `sizeAttenuation` | `boolean` | `true` | 是否远小近大（透视衰减） |
+| `map` / `alphaMap` | `Texture` | `null` | 点贴图（做圆形/发光粒子） |
+| `fog` | `boolean` | `true` | 受雾影响 |
+| `vertexColors` | `boolean` | `false` | 启用顶点颜色（基类属性） |
+
+::: tip 圆形粒子怎么来
+默认点是个方块。给它一张中间亮、边缘透明的圆形贴图（`map`），配合 `transparent: true` 和 `depthWrite: false`，就成圆形光点——这是星空、烟花的标准做法。
+:::
 
 ## 九、SpriteMaterial（精灵材质）
 
-| 参数 | 默认值 | 说明 |
-|---|---|---|
-| `color` | `0xffffff` | 颜色 |
-| `map` | `null` | 精灵贴图 |
-| `alphaMap` / `alphaTest` | `null / 0` | 透明控制 |
-| `rotation` | `0` | 精灵旋转弧度 |
-| `sizeAttenuation` | `true` | 是否远小近大 |
-| `fog` | `true` | 受雾影响 |
+配合 `THREE.Sprite` 使用，精灵永远正对相机（billboard），做标签、图标、火焰、光晕。
 
-精灵（`Sprite`）永远面向相机，做标签、图标、火焰billboard 用。
+| 参数 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `color` | `Color` | `0xffffff` | 颜色（乘以贴图） |
+| `map` | `Texture` | `null` | 精灵贴图 |
+| `alphaMap` | `Texture` | `null` | 透明度贴图 |
+| `rotation` | `number` | `0` | 精灵旋转（弧度） |
+| `sizeAttenuation` | `boolean` | `true` | 是否远小近大 |
+| `transparent` | `boolean` | `true` | 默认开启 |
+| `fog` | `boolean` | `true` | 受雾影响 |
 
-## 十、LineBasicMaterial / LineDashedMaterial
+::: tip Sprite vs CSS2D
+Sprite 是 WebGL 里的图，会被物体遮挡、有透视缩放；CSS2DRenderer 的标签是 HTML 元素，永远浮在最上层、不被遮挡。要标签跟着 3D 位置移动且能被挡住，用 Sprite；要清晰的文字 UI，用 CSS2D。
+:::
+
+## 十、LineBasicMaterial / LineDashedMaterial（线材质）
+
+画 `THREE.Line` / `THREE.LineSegments` 的材质。
 
 | LineBasicMaterial | 默认值 | 说明 |
 |---|---|---|
 | `color` | `0xffffff` | 线颜色 |
+| `map` | `null` | 线贴图 |
 | `linewidth` | `1` | 线宽（多数平台只支持 1） |
-| `vertexColors` | `false` | 顶点颜色 |
+| `linecap` / `linejoin` | `'round'` | 端点/连接样式 |
+| `vertexColors` | `false` | 顶点颜色（基类属性） |
 | `fog` | `true` | 受雾影响 |
 
 | LineDashedMaterial 新增 | 默认值 | 说明 |
 |---|---|---|
-| `dashSize` | `1` | 虚线段长度 |
+| `scale` | `1` | 虚线缩放 |
+| `dashSize` | `3` | 虚线段长度 |
 | `gapSize` | `1` | 间隔长度 |
-| `scale` | `1` | 缩放 |
 
-::: warning 注意
-用虚线材质必须调用 `line.computeLineDistances()`，否则显示成实线。
+::: warning 两个必知的坑
+1. 用虚线材质**必须**调用 `line.computeLineDistances()`，否则显示成实线。
+2. `linewidth > 1` 在多数 WebGL 平台无效（规范限制），要粗线得用 `Line2`/`LineGeometry`（addons）。
 :::
 
 ## 延伸阅读
 
 - [交互实验室 · 材质实验室](</11-交互实验室/01 · 交互演示总览>) —— 对着滑块亲手拖一遍 roughness / metalness，把这张参数表里的数字和真实光泽变化一一对应起来
+- [API 07 · 基础材质](</06-API速查手册/API 07 · Material 基类与基础材质>) —— Basic / Lambert / Phong / Matcap / Toon / Shadow 的完整参数在这篇
 
 <!-- api-pairings -->
 
@@ -273,6 +365,8 @@ new THREE.ShaderMaterial(parameters)
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
+- [API 15 · 物体类型全参考](</06-API速查手册/API 15 · 物体类型全参考>)
 - [案例 01 · 会呼吸的变色星球](</07-实战案例集/案例 01 · 会呼吸的变色星球>)
 - [案例 02 · 鼠标拖拽的甜甜圈](</07-实战案例集/案例 02 · 鼠标拖拽的甜甜圈>)
 - [案例 03 · 星空穿越](</07-实战案例集/案例 03 · 星空穿越>)
@@ -281,9 +375,7 @@ new THREE.ShaderMaterial(parameters)
 - [案例 07 · 键盘控制的小车](</07-实战案例集/案例 07 · 键盘控制的小车>)
 - [案例 08 · 点击让物体爆炸](</07-实战案例集/案例 08 · 点击让物体爆炸>)
 - [案例 11 · 烟花秀](</07-实战案例集/案例 11 · 烟花秀>)
-- [案例 12 · 水晶球折射](</07-实战案例集/案例 12 · 水晶球折射>)
-- [Vue3-01 · 组件里的第一个 3D 场景](</08-Vue3集成案例/Vue3-01 · 组件里的第一个 3D 场景>)
-- 另有 18 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
+- 另有 20 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
 <!-- /backlinks -->

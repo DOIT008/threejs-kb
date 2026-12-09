@@ -206,7 +206,7 @@ ball.material.envMap = cubeRT.texture;
 
 ## 五、ArrayCamera（相机数组）
 
-用于 VR/多视口，一次渲染多个相机视角。
+一个相机对象里装多个子相机，一次 `render()` 把每个子相机画到屏幕的不同区域（viewport）。VR 双眼、分屏对比、多视角监控都用它。
 
 ```js
 new THREE.ArrayCamera(cameras)
@@ -214,7 +214,24 @@ new THREE.ArrayCamera(cameras)
 
 | 属性 | 说明 |
 |---|---|
-| `cameras` | 子相机数组，每个需设置 `viewport` |
+| `cameras` | 子相机数组，每个子相机要设 `viewport`（`Vector4`，含 x/y/宽/高，归一化 0~1） |
+| `isArrayCamera` | 只读标识 |
+
+### 用法示例
+
+```js
+const camL = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+const camR = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+camL.viewport = new THREE.Vector4(0,   0, 0.5, 1); // 左半屏
+camR.viewport = new THREE.Vector4(0.5, 0, 0.5, 1); // 右半屏
+const arrayCam = new THREE.ArrayCamera([camL, camR]);
+renderer.render(scene, arrayCam); // 一次渲染两个视角
+```
+
+::: warning 注意
+- 子相机的变换（position/rotation）不会自动同步——ArrayCamera 自身的矩阵变化会应用到渲染，但子相机各自的 `matrixWorld` 需要自己算好（VR 里由 WebXR 管理）。
+- 普通项目分屏更常用「渲染两次 + `setViewport`/`setScissor`」，ArrayCamera 主要给 WebXR 和需要统一管理的多视角场景。
+:::
 | `isArrayCamera` | `true` |
 
 ## 六、相机选择速查

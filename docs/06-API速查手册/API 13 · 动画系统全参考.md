@@ -223,9 +223,41 @@ new THREE.VectorKeyframeTrack('.position', [0, 1, 2], [0,0,0, 1,1,1, 0,0,0]);
 
 ## 六、PropertyBinding（属性绑定）
 
-负责把轨道数据绑定到对象属性。一般不用手动操作，GLTFLoader 自动生成。
+把动画轨道（KeyframeTrack）的数据**绑定到目标对象的某个属性**——它是 AnimationMixer 和具体属性之间的桥梁。一般不用手动操作，GLTFLoader 加载带动画的模型时会自动生成。
 
-路径语法：`对象名.属性名[索引].子属性`，如 `'mesh.position'`、`'scene.children[0].material.color'`
+### 路径语法
+
+`对象名.属性名[索引].子属性`，例如：
+
+| 路径 | 绑定到 |
+|---|---|
+| `'mesh.position'` | mesh 的位置向量 |
+| `'mesh.material.color'` | 材质的颜色 |
+| `'scene.children[0].material.color'` | 场景中第一个子物体的材质颜色 |
+| `'mesh.morphTargetInfluences[0]'` | 第一个 morph 目标权重 |
+| `'.rotation[x]'` | 根对象的 x 旋转分量 |
+
+### 常用 API
+
+```js
+const binding = new THREE.PropertyBinding(root, 'mesh.position');
+binding.getValue(targetArray);   // 读取当前值
+binding.setValue(buffer, offset); // 写入值（轨道播放时内部调用）
+```
+
+| 方法 | 说明 |
+|---|---|
+| `parseTrackName(trackName)` | 静态解析轨道名成 `{nodeName, objectName, propertyName, propertyIndex}` |
+| `findNode(root, nodeName)` | 在对象树里按名字找节点 |
+| `getValue(target)` / `setValue(source, offset)` | 读写绑定属性 |
+
+::: tip 什么时候会碰到它
+- 调试 GLTF 动画「为什么没播」时，看轨道名对不对得上对象名。
+- 手写 KeyframeTrack 时，轨道名字必须能被 `PropertyBinding.parseTrackName` 解析。
+- 做动画重定向、运行时改绑定目标这类进阶需求。
+
+日常用 `AnimationMixer.clipAction()` 就够了，不用直接碰 PropertyBinding。
+:::
 
 ## 七、AnimationUtils
 
