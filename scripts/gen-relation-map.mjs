@@ -8,6 +8,8 @@ import { PAIRS } from './api-pairings.mjs'
 
 const OUT = path.join(DOC_ROOT, '00-学习路径/05 · 知识关系图.md')
 const { docs, incoming, outgoing, titleMap } = buildGraph()
+// 内容篇数：分组目录下的文档，不含首页 index.md 与总索引 README.md
+const contentCount = docs.filter(r => r !== 'README.md' && r !== 'index.md').length
 
 const GROUP_LABEL = {
   '00': '学习路径', '01': '基础入门', '02': '核心概念', '03': '动画与交互',
@@ -27,7 +29,7 @@ const byCount = (a, b) => {
 
 let md = `# 知识关系图
 
-把全站 ${docs.length} 篇文档的引用关系汇总到一页，解决「知道一个 API，却不知道它在哪些文章里用」和「一篇教程还牵出哪些知识点」的问题。
+把全站 ${contentCount} 篇文档的引用关系汇总到一页，解决「知道一个 API，却不知道它在哪些文章里用」和「一篇教程还牵出哪些知识点」的问题。
 
 ::: tip 怎么用
 - **从 API 找知识**：看「API 手册 → 被谁引用」，点过去能看到它在真实场景里怎么用。
