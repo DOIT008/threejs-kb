@@ -22,6 +22,7 @@ import RaycastLab from './components/RaycastLab.vue'
 import EasingLab from './components/EasingLab.vue'
 import ParticleLab from './components/ParticleLab.vue'
 import BloomLab from './components/BloomLab.vue'
+import FontLab from './components/FontLab.vue'
 
 export default {
   extends: DefaultTheme,
@@ -38,6 +39,7 @@ export default {
     app.component('EasingLab', EasingLab)
     app.component('ParticleLab', ParticleLab)
     app.component('BloomLab', BloomLab)
+    app.component('FontLab', FontLab)
 
     // 切换章节后给正文区重新挂一次淡入动画。
     // 用 class 移除→强制重排→加回的方式触发，保证连续切换也能每次重播。

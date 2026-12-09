@@ -325,8 +325,32 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 new THREE.TextGeometry(text, { font, size, depth, curveSegments, bevelEnabled }) // 3D 文字（需先加载字体）
 ```
 
+#### TextGeometry 参数详解
+
+`TextGeometry` 继承 `ExtrudeGeometry`——前半段参数控制「字长什么样」，后半段控制「怎么挤出」。全部参数如下（默认值取自 r187 源码）：
+
+| 参数 | 类型 | 默认值 | 作用 | 调参提示 |
+|---|---|---|---|---|
+| `font` | `Font` | 必填 | 字体对象，由 `FontLoader.parse()` 或 `load()` 得到 | 不传会生成空几何体；字形表里没有的字符会被**静默忽略** |
+| `size` | `number` | `100` | 字号，单位是字体的设计单位 | 不是屏幕像素！字体 resolution 通常是 1000，`size: 1` 的字高约 1 个世界单位 |
+| `depth` | `number` | `50` | 沿 Z 轴的挤出厚度 | `0` 是纯平 2D 字；做立体字常设 `0.2~0.6`（配合 `size: 1`） |
+| `curveSegments` | `number` | `12` | 曲线细分段数 | 边缘锯齿就调高（8~12 够用）；越高顶点越多 |
+| `steps` | `number` | `1` | 沿深度方向的分段数 | 一般不用动；要做沿厚度方向的形变才调高 |
+| `bevelEnabled` | `boolean` | `false` | 是否开启倒角 | 开倒角才有边缘高光，是「精致感」的来源 |
+| `bevelThickness` | `number` | `10` | 倒角向里陷入的深度 | 相对 `size` 取值，常设 `0.02~0.05` |
+| `bevelSize` | `number` | `8` | 倒角向外扩出的距离 | 太大会让字糊成一团 |
+| `bevelOffset` | `number` | `0` | 倒角相对轮廓的起始偏移 | 负值让倒角内缩，几乎用不到 |
+| `bevelSegments` | `number` | `3` | 倒角的层数 | 1~3 足够，再多肉眼难分辨 |
+| `direction` | `string` | `'ltr'` | 文字方向：`ltr` / `rtl` / `tb` | 做竖排或阿拉伯语时用 |
+| `extrudePath` | `Curve` | `null` | 沿一条 3D 曲线挤出 | 开启后**不支持倒角**；做沿弧线排列的文字 |
+| `UVGenerator` | `Object` | 内置 | 自定义 UV 生成规则 | 需要给文字贴特殊纹理时才改 |
+
+::: warning 默认值的「单位陷阱」
+`size` 默认 100、`depth` 默认 50、`bevelThickness` 默认 10——这些是 typeface 字体的**设计单位**，不是世界单位。直接照抄会得到一个巨大以至于看不见的字。实际项目要么按 `size: 1` 这类小值重设所有参数，要么整体 `scale` 缩小。案例 13 用的是 `size: 2.2 / depth: 0.6 / bevelThickness: 0.08` 这套协调的小值。
+:::
+
 ::: tip 想跑起来看效果
-TextGeometry 需要配合 FontLoader 加载字体，还有「字体文件不在 npm 包里」「中文显示不了」等坑。完整可跑示例见 [案例 13 · 3D 立体文字](</07-实战案例集/案例 13 · 3D 立体文字>)，方案选型见 [3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)。
+TextGeometry 需要配合 FontLoader 加载字体，还有「字体文件不在 npm 包里」「中文显示不了」等坑。完整可跑示例见 [案例 13 · 3D 立体文字](</07-实战案例集/案例 13 · 3D 立体文字>)，方案选型见 [3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)；想拖动滑块实时看每个参数的效果，去 [字体实验室](</11-交互实验室/08 · 字体实验室>)。
 :::
 
 ### EdgesGeometry / WireframeGeometry
@@ -380,7 +404,7 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 - [案例 07 · 键盘控制的小车](</07-实战案例集/案例 07 · 键盘控制的小车>)
 - [案例 08 · 点击让物体爆炸](</07-实战案例集/案例 08 · 点击让物体爆炸>)
 - [案例 09 · 霓虹发光城市](</07-实战案例集/案例 09 · 霓虹发光城市>)
-- 另有 23 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
+- 另有 24 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
 <!-- /backlinks -->
