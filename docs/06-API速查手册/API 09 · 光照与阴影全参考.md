@@ -32,6 +32,7 @@
 | 灯泡 / 蜡烛，光向四周扩散 | `new THREE.PointLight(0xffaa55, 50, 10, 2)` | 别照老教程写 `intensity: 1`——r155+ 物理光照下几乎看不见 |
 | 舞台追光 / 手电筒（锥形、边缘柔和） | `new THREE.SpotLight(0xffffff, 100, 0, Math.PI/6, 0.5, 2)` | 别用 PointLight——它照全向，没有锥形边界和 `penumbra` 柔边 |
 | 摄影棚柔光箱 / 灯管，要均匀面光 | `RectAreaLight` + 先 `RectAreaLightUniformsLib.init()` | 别指望它投影——不支持阴影，且只支持 Standard / Physical 材质 |
+| 看不见灯的位置/方向/光照范围，想调光 | 给灯加对应的 `XxxLightHelper`，再 `scene.add(helper)` | 别靠肉眼猜灯在哪——Helper 直接画出位置、方向和照射范围，调完要 `helper.update()` |
 
 ::: warning 一个高频误区
 阴影要同时满足四个开关才出现（总闸 + 灯投影 + 物体投影 + 接收）：`renderer.shadowMap.enabled = true`、灯 `castShadow = true`、投影物体 `castShadow = true` 且接收者 `receiveShadow = true`。很多人只开一个就纳闷「怎么没影子」。更大的坑是点光源阴影：PointLight 要渲染 6 个面（立方体），代价是普通灯的 6 倍，移动端很容易掉帧——能用 DirectionalLight 或 SpotLight 模拟就别用 PointLight 投影。此外平行光阴影相机默认范围只有 ±5，场景大了远处物体没影子，要扩大 `shadow.camera.left/right/top/bottom`；表面条纹（shadow acne）优先调 `normalBias = 0.02`，比 `bias` 更不容易让影子脱节。
@@ -277,6 +278,41 @@ scene.add(sun);
 从快到慢：`AmbientLight` < `HemisphereLight` < `DirectionalLight` < `SpotLight` < `RectAreaLight` < `PointLight`
 
 投影的灯更贵（每盏要额外渲染一遍场景），点光源阴影最贵（6 个面）。移动端建议最多 1~2 盏投影灯。
+
+## 十一、灯光辅助器（调试用）
+
+灯本身是看不见的——它在哪、朝哪照、照多远，光靠画面很难判断。Three.js 给每种灯配了 Helper，直接把位置、方向、范围和阴影相机画出来，是调光和排查「为什么没影子」最有效的工具。
+
+| 灯 | 对应 Helper | 画出什么 |
+|---|---|---|
+| `DirectionalLight` | `DirectionalLightHelper(light, size?)` | 光源平面 + 指向 target 的连线 |
+| `PointLight` | `PointLightHelper(light, sphereSize?)` | 一个小网格球标出位置 |
+| `SpotLight` | `SpotLightHelper(light)` | 光锥，能直观看到 `angle` 张角 |
+| `HemisphereLight` | `HemisphereLightHelper(light, size?)` | 上下两色的方向示意 |
+| `RectAreaLight` | `RectAreaLightHelper(light)` | 一个矩形面框 |
+| 任意投影灯的阴影 | `CameraHelper(light.shadow.camera)` | 阴影相机的视锥范围（排查「远处没影子」必加） |
+
+```js
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.castShadow = true;
+scene.add(sun, sun.target);
+
+const helper = new THREE.DirectionalLightHelper(sun, 1);
+const shadowHelper = new THREE.CameraHelper(sun.shadow.camera);
+scene.add(helper, shadowHelper); // 看阴影覆盖范围
+
+// 灯或 target 移动后，必须手动刷新对应 helper：
+sun.position.set(10, 15, 10);
+sun.target.position.set(0, 0, 0);
+helper.update();        // Directional / Spot / Point / Hemisphere 都有 update()
+shadowHelper.update();  // CameraHelper 也要更新
+```
+
+::: warning 三个必踩的坑
+1. **移动灯后要 `helper.update()`**：Helper 只在创建时画一次快照，之后你改 `light.position` 或 `target.position`，画面里的辅助线不会自己跟——必须手动调，否则会误以为灯没动。
+2. **`RectAreaLightHelper` 在 addons 里，且要挂到灯上**：`import { RectAreaLightHelper } from 'three/addons/helpers/RectAreaLightHelper.js'`，然后 `light.add(new RectAreaLightHelper(light))`——它跟随灯的变换，加在 scene 上会错位。它是唯一没有 `update()` 的灯 Helper，灯变了它自动跟。
+3. **Helper 只用于调试，发布前删掉**：它们是实打实的 draw call 和几何体，`scene.remove(helper)` 后记得 `helper.dispose()` 释放资源。完整的 Helper 家族（坐标轴、网格、法线、包围盒等）见 [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)。
+:::
 
 <!-- backlinks -->
 

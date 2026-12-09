@@ -135,6 +135,10 @@ addEventListener('resize', () => {
 `near` 和 `far` 的比值别超过约 10000:1，否则深度缓冲精度不够，会出现 z-fighting（表面闪烁）。`near=0.1, far=1000` 是安全范围。
 :::
 
+::: tip 看不见相机该加辅助器
+调试相机视野、判断「画面里到底拍到了什么」时，把它画出来最直观：`scene.add(new THREE.CameraHelper(camera))` 会显示视锥（frustum）线框。移动/改了相机参数后要调 `cameraHelper.update()` 刷新。同理灯光的阴影相机用 `new THREE.CameraHelper(light.shadow.camera)` 看覆盖范围。完整的 Helper 家族见 [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)。
+:::
+
 ## 三、OrthographicCamera（正交相机）
 
 ```js
