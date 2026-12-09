@@ -2,14 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>物理弹跳（自写引擎）</title>
+<title>昼夜切换</title>
 <style>
   body { margin: 0; overflow: hidden; }
-  #tip {
-    position: fixed; left: 16px; top: 16px; color: #fff;
-    font: 14px/1.7 sans-serif; background: rgba(0,0,0,.55);
-    padding: 10px 14px; border-radius: 8px; pointer-events: none;
+  #ui {
+    position: fixed; left: 16px; bottom: 16px; color: #fff;
+    font: 14px/1.8 sans-serif; background: rgba(0,0,0,.5);
+    padding: 10px 14px; border-radius: 8px;
   }
+  #ui input { vertical-align: middle; width: 220px; }
+  #ui button { margin-left: 8px; cursor: pointer; }
 </style>
 <script type="importmap">
 {
@@ -21,23 +23,17 @@
 </script>
 </head>
 <body>
-<div id="tip">点击任意小球把它弹起来 · 球会互相碰撞并逐渐停下</div>
+<div id="ui">时间 <input id="time" type="range" min="0" max="1" step="0.001" value="0.28">
+  <span id="label">06:43</span> <button id="auto">自动：开</button></div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const G = 18;            // 重力加速度
-const REST = 0.78;       // 恢复系数：1 = 完全弹，0 = 不弹
-const FRICTION = 0.985;  // 触地水平摩擦
-const BOUND = 8;         // 墙面范围（±BOUND）
-const SUB = 3;           // 每帧物理子步数
-
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f1320);
+scene.fog = new THREE.Fog(0x87ceeb, 25, 70);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(12, 11, 15);
-camera.lookAt(0, 2, 0);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(10, 7, 14);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
@@ -45,112 +41,128 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(6, 14, 8);
-sun.castShadow = true;
-sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
-sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
-scene.add(sun);
+// 三套颜色：白天、黄昏、夜晚
+const SKY_DAY = new THREE.Color(0x87ceeb);
+const SKY_DUSK = new THREE.Color(0xff9251);
+const SKY_NIGHT = new THREE.Color(0x050a18);
+const GROUND_DAY = new THREE.Color(0x6ba85c);
+const GROUND_NIGHT = new THREE.Color(0x182028);
+const skyColor = new THREE.Color();
+const clamp = THREE.MathUtils.clamp;
+const smooth = THREE.MathUtils.smoothstep;
 
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(30, 30),
-  new THREE.MeshStandardMaterial({ color: 0x1d2740, roughness: 0.9 })
+// 光源：太阳（暖白）、月亮（冷蓝）、环境补光
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+sunLight.castShadow = true;
+scene.add(sunLight);
+const moonLight = new THREE.DirectionalLight(0x88aaff, 0);
+scene.add(moonLight);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x556644, 2);
+scene.add(hemi);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(80, 80),
+  new THREE.MeshStandardMaterial({ color: 0x6ba85c, roughness: 1 })
 );
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
-scene.add(new THREE.GridHelper(30, 30, 0x445577, 0x2a3350));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
 
-const palette = [0xff6b6b, 0x4ecdc4, 0xffd166, 0x8b7cf6, 0xef96c5, 0x6bcB77];
-const balls = [];
-for (let i = 0; i < 14; i++) {
-  const r = 0.45 + Math.random() * 0.5;
-  const c = palette[i % palette.length];
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(r, 24, 24),
-    new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.15 })
-  );
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  scene.add(mesh);
-  balls.push({
-    mesh, r,
-    mass: r * r * r,                              // 质量 ∝ 体积
-    pos: new THREE.Vector3(
-      (Math.random() - 0.5) * 10, 4 + Math.random() * 7, (Math.random() - 0.5) * 10
-    ),
-    vel: new THREE.Vector3(
-      (Math.random() - 0.5) * 4, 0, (Math.random() - 0.5) * 4
-    )
-  });
+const buildingMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.8 });
+for (let i = 0; i < 6; i++) {
+  const h = 2 + Math.random() * 4;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(2, h, 2), buildingMat);
+  b.position.set((i - 2.5) * 4, h / 2, -6 - (i % 2) * 3);
+  b.castShadow = true;
+  scene.add(b);
 }
 
-function step(dt) {
-  for (const b of balls) {
-    b.vel.y -= G * dt;
-    b.pos.addScaledVector(b.vel, dt);
+// 太阳 / 月亮的可视小球
+const sunBall = new THREE.Mesh(
+  new THREE.SphereGeometry(1.6, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xffe08a })
+);
+const moonBall = new THREE.Mesh(
+  new THREE.SphereGeometry(1.1, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xdce8ff })
+);
+scene.add(sunBall, moonBall);
 
-    // 地面
-    if (b.pos.y - b.r < 0) {
-      b.pos.y = b.r;
-      b.vel.y = Math.abs(b.vel.y) < 0.6 ? 0 : -b.vel.y * REST;
-      b.vel.x *= FRICTION; b.vel.z *= FRICTION;
-    }
-    // 四面墙
-    for (const axis of ['x', 'z']) {
-      if (b.pos[axis] + b.r > BOUND) { b.pos[axis] = BOUND - b.r; b.vel[axis] = -b.vel[axis] * REST; }
-      if (b.pos[axis] - b.r < -BOUND) { b.pos[axis] = -BOUND + b.r; b.vel[axis] = -b.vel[axis] * REST; }
-    }
-  }
-
-  // 球与球：O(n²) 两两检测，14 个球完全够用
-  const n = new THREE.Vector3(), rel = new THREE.Vector3();
-  for (let i = 0; i < balls.length; i++) {
-    for (let j = i + 1; j < balls.length; j++) {
-      const a = balls[i], b = balls[j];
-      n.subVectors(b.pos, a.pos);
-      const d = n.length(), minD = a.r + b.r;
-      if (d === 0 || d >= minD) continue;
-      n.divideScalar(d);                          // 单位法线：从 a 指向 b
-      const overlap = minD - d;
-      const total = a.mass + b.mass;
-      a.pos.addScaledVector(n, -overlap * b.mass / total);  // 重的球被推得少
-      b.pos.addScaledVector(n, overlap * a.mass / total);
-
-      rel.subVectors(b.vel, a.vel);
-      const vn = rel.dot(n);
-      if (vn >= 0) continue;                      // 正在分离就别再弹
-      const impulse = -(1 + REST) * vn / (1 / a.mass + 1 / b.mass);
-      a.vel.addScaledVector(n, -impulse / a.mass);
-      b.vel.addScaledVector(n, impulse / b.mass);
-    }
-  }
+// 星空：一次性生成 1000 个点，靠透明度控制显隐
+const N = 1000;
+const sp = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const b = Math.random() * 0.9 + 0.08;      // 只在地平线以上
+  const r = 90;
+  sp[i*3]   = Math.cos(a) * Math.cos(b) * r;
+  sp[i*3+1] = Math.sin(b) * r;
+  sp[i*3+2] = Math.sin(a) * Math.cos(b) * r;
 }
-
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown', e => {
-  pointer.x = (e.clientX / innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(balls.map(b => b.mesh))[0];
-  if (!hit) return;
-  const ball = balls.find(b => b.mesh === hit.object);
-  ball.vel.y = 11;                               // 点击 → 向上冲量
-  ball.vel.x += (Math.random() - 0.5) * 3;
+const sgeo = new THREE.BufferGeometry();
+sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const starMat = new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.5, transparent: true, opacity: 0, depthWrite: false
 });
+const stars = new THREE.Points(sgeo, starMat);
+scene.add(stars);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
+controls.target.set(0, 2, -3);
+
+const slider = document.getElementById('time');
+const label = document.getElementById('label');
+const btn = document.getElementById('auto');
+let auto = true;
+let time = 0.28;
+btn.addEventListener('click', () => {
+  auto = !auto;
+  btn.textContent = `自动：${auto ? '开' : '关'}`;
+});
+
+function applyTime(t) {
+  const angle = (t - 0.25) * Math.PI * 2;
+  const h = Math.sin(angle);                     // 太阳高度 -1 ~ +1
+  const day = smooth(h, -0.12, 0.2);             // 白天程度 0~1
+  const night = 1 - day;
+
+  // 天空：夜 → 昼插值，靠近地平线时再混一点黄昏橘
+  skyColor.copy(SKY_NIGHT).lerp(SKY_DAY, day);
+  skyColor.lerp(SKY_DUSK, clamp(1 - Math.abs(h) * 4, 0, 1) * 0.7);
+  scene.background = skyColor;
+  scene.fog.color.copy(skyColor);
+  ground.material.color.copy(GROUND_NIGHT).lerp(GROUND_DAY, day);
+
+  // 灯光：太阳升高时变白变亮，月亮反之
+  sunLight.position.set(Math.cos(angle) * 30, h * 30, 8);
+  sunLight.color.set(0xffb070).lerp(new THREE.Color(0xffffff), smooth(h, 0, 0.5));
+  sunLight.intensity = day * 2.5;
+  moonLight.position.set(-Math.cos(angle) * 30, -h * 30, -8);
+  moonLight.intensity = night * 0.7;
+  hemi.intensity = 0.15 + day * 1.9;
+
+  sunBall.position.copy(sunLight.position).multiplyScalar(1.6);
+  moonBall.position.copy(moonLight.position).multiplyScalar(1.6);
+  starMat.opacity = night;
+
+  const minutes = Math.floor(t * 24 * 60);
+  label.textContent = `${String(Math.floor(minutes / 60)).padStart(2,'0')}:${String(minutes % 60).padStart(2,'0')}`;
+}
 
 let last = performance.now();
 renderer.setAnimationLoop(() => {
   const now = performance.now();
-  const dt = Math.min((now - last) / 1000, 0.033);
+  const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  for (let s = 0; s < SUB; s++) step(dt / SUB);
-  for (const b of balls) b.mesh.position.copy(b.pos);
+  if (auto) {
+    time = (time + dt * 0.02) % 1;              // 约 50 秒走完一天
+    slider.value = time;
+  } else {
+    time = Number(slider.value);
+  }
+  applyTime(time);
+  stars.rotation.y += dt * 0.005;
   controls.update();
   renderer.render(scene, camera);
 });
@@ -162,4 +174,4 @@ addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+</html>

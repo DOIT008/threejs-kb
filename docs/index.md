@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Three.js 知识库"
   text: "从零到实战，讲人话的 3D 教程"
-  tagline: 通俗易懂 · 大白话解释 · 98 篇内容 · 基于最新版 r187
+  tagline: 通俗易懂 · 大白话解释 · 100 篇内容 · 基于最新版 r187
   image:
     src: /logo.svg
     alt: Three.js

@@ -2,11 +2,235 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>数字工厂 · 实时监控中心</title>
+  <title>数据看板与 3D 联动</title>
+  <style>
+    :root {
+      --brand: #42b883; --bg: #0d1117; --panel: #161e2a;
+      --text: #e6edf3; --muted: #8b949e; --border: #2a3444; --danger: #ff4d4f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: sans-serif; }
+    .app { display: flex; height: 100vh; }
+    #scene { flex: 1; position: relative; }
+
+    /* ===== 看板 ===== */
+    #dash { width: 340px; background: var(--panel); border-left: 1px solid var(--border);
+            padding: 18px; overflow-y: auto; }
+    #dash h2 { font-size: 17px; margin: 0 0 4px; color: var(--brand); }
+    #dash .sub { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
+    .card { background: #1d2736; border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .card h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    /* 环形 OEE */
+    .oee-row { display: flex; align-items: center; gap: 18px; }
+    .ring { width: 100px; height: 100px; border-radius: 50%; flex: none;
+            background: conic-gradient(var(--brand) calc(var(--pct) * 1%), #233045 0);
+            display: grid; place-items: center; }
+    .ring-inner { width: 76px; height: 76px; border-radius: 50%; background: #1d2736;
+                  display: grid; place-items: center; font-size: 20px; font-weight: 700; }
+    .oee-info { font-size: 12px; color: var(--muted); line-height: 1.9; }
+
+    /* 指标条 */
+    .metric { margin-bottom: 12px; }
+    .metric .label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .track { height: 8px; background: #233045; border-radius: 4px; overflow: hidden; }
+    .fill  { height: 100%; background: linear-gradient(90deg, var(--brand), #6ee7b7);
+             border-radius: 4px; transition: width .4s; }
+
+    /* 柱状图 */
+    .bars { display: flex; align-items: flex-end; gap: 7px; height: 120px; }
+    .bar { flex: 1; min-height: 4px; background: linear-gradient(var(--brand), #2a7a5a);
+           border-radius: 4px 4px 0 0; cursor: pointer; transition: opacity .2s, outline .2s; }
+    .bar:hover { opacity: .75; }
+    .bar.active { outline: 2px solid #fff; outline-offset: 1px; }
+    .bar-labels { display: flex; gap: 7px; margin-top: 6px; }
+    .bar-labels span { flex: 1; text-align: center; font-size: 10px; color: var(--muted); }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
+  <div class="app">
+    <div id="scene"></div>
+    <aside id="dash">
+      <h2>车间实时看板</h2>
+      <div class="sub">数据每 2 秒刷新 · 点击柱子联动 3D</div>
+
+      <div class="card">
+        <h3>设备综合效率 OEE</h3>
+        <div class="oee-row">
+          <div class="ring" id="oeeRing" style="--pct: 0">
+            <div class="ring-inner" id="oeeText">--</div>
+          </div>
+          <div class="oee-info">
+            可用率 × 性能 × 良品率<br />
+            行业优秀线：<b style="color:var(--brand)">85%</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>关键指标</h3>
+        <div class="metric">
+          <div class="label"><span>稼动率</span><b id="avText">--</b></div>
+          <div class="track"><div class="fill" id="avFill" style="width:0"></div></div>
+        </div>
+        <div class="metric">
+          <div class="label"><span>良率</span><b id="qyText">--</b></div>
+          <div class="track"><div class="fill" id="qyFill" style="width:0"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>各设备产出（点击联动 3D）</h3>
+        <div class="bars" id="bars"></div>
+        <div class="bar-labels" id="barLabels"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // ===== 设备数据 =====
+  const devices = Array.from({ length: 6 }, (_, i) => ({
+    id: 'DEV-' + (i + 1),
+    name: '设备 ' + (i + 1),
+    output: 40 + Math.floor(Math.random() * 60)
+  }));
+
+  // ===== 3D 场景（注意：用容器的宽高，不是 innerWidth） =====
+  const container = document.getElementById('scene');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1117);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(11, 9, 14);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  container.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0.5, 0);
+  scene.add(new THREE.HemisphereLight(0xaaccff, 0x222233, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(6, 10, 5); sun.castShadow = true; scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.GridHelper(30, 30, 0x3b4a63, 0x27334a));
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 });
+  const meshes = [];
+  devices.forEach((d, i) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), bodyMat);
+    m.position.set((i - 2.5) * 2.6, 0.6, 0);
+    m.castShadow = true;
+    m.userData.id = d.id;
+    scene.add(m); meshes.push(m);
+  });
+
+  // 选中圈
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.05, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0x42b883 })
+  );
+  ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
+
+  // ===== 点击图表 → 联动 3D =====
+  const focus = { active: false, camTo: new THREE.Vector3(), targetTo: new THREE.Vector3() };
+  function selectDeviceIn3D(id) {
+    const i = devices.findIndex(d => d.id === id);
+    const m = meshes[i];
+    ring.position.set(m.position.x, 0.06, m.position.z);
+    ring.visible = true;
+    focus.camTo.set(m.position.x + 3, 3.2, m.position.z + 5);
+    focus.targetTo.copy(m.position);
+    focus.active = true;
+    controls.enabled = false;
+  }
+
+  // ===== 渲染柱状图（纯 DOM） =====
+  const barsEl = document.getElementById('bars');
+  const labelsEl = document.getElementById('barLabels');
+  function renderBars() {
+    barsEl.innerHTML = ''; labelsEl.innerHTML = '';
+    const max = Math.max(...devices.map(d => d.output), 1);
+    devices.forEach(d => {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.height = (d.output / max * 100) + '%';
+      bar.dataset.id = d.id;
+      bar.title = `${d.name}：${d.output} 件`;
+      bar.onclick = () => {
+        document.querySelectorAll('.bar').forEach(b => b.classList.remove('active'));
+        bar.classList.add('active');
+        selectDeviceIn3D(d.id);
+      };
+      barsEl.appendChild(bar);
+      const label = document.createElement('span');
+      label.textContent = d.id.slice(-1);
+      labelsEl.appendChild(label);
+    });
+  }
+  renderBars();
+
+  // ===== 更新 KPI =====
+  function updateKPI() {
+    const availability = 70 + Math.random() * 20; // 稼动率
+    const quality = 88 + Math.random() * 10;       // 良率
+    const performance = 85 + Math.random() * 10;   // 性能
+    const oee = Math.round(availability / 100 * performance / 100 * quality / 100 * 100);
+
+    const ring = document.getElementById('oeeRing');
+    ring.style.setProperty('--pct', oee);          // 改 CSS 变量 → 环形跟着变
+    document.getElementById('oeeText').textContent = oee + '%';
+    document.getElementById('avText').textContent = availability.toFixed(1) + '%';
+    document.getElementById('qyText').textContent = quality.toFixed(1) + '%';
+    document.getElementById('avFill').style.width = availability + '%';
+    document.getElementById('qyFill').style.width = quality + '%';
+
+    devices.forEach(d => { d.output = 40 + Math.floor(Math.random() * 60); });
+    renderBars();
+  }
+  updateKPI();
+  setInterval(updateKPI, 2000);
+
+  // ===== 容器自适应 =====
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  // ===== 动画循环 =====
+  const timer = new THREE.Timer();
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    if (focus.active) {
+      camera.position.lerp(focus.camTo, 0.06);
+      controls.target.lerp(focus.targetTo, 0.08);
+      if (camera.position.distanceTo(focus.camTo) < 0.05) {
+        camera.position.copy(focus.camTo);
+        focus.active = false;
+        controls.enabled = true;
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  });
+  </script>
 </body>
 </html>

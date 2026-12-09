@@ -1,94 +1,104 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <title>Three.js r187 WebGPU + TSL 示例</title>
-  <style>
-    body { margin: 0; overflow: hidden; background: #0f1020; }
-    #info {
-      position: fixed; top: 12px; left: 12px; color: #fff;
-      font: 14px/1.5 sans-serif; z-index: 10;
-      background: rgba(0,0,0,.45); padding: 8px 12px; border-radius: 8px;
-    }
-  </style>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js"
-    }
+<meta charset="UTF-8">
+<title>3D 立体文字</title>
+<style>body { margin: 0; overflow: hidden; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
   }
-  </script>
+}
+</script>
 </head>
 <body>
-  <div id="info">初始化中…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
-  <script type="module">
-    import * as THREE from 'three/webgpu';
-    import { Fn, uniform, positionLocal, color, sin, time, mix } from 'three/tsl';
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1420);
 
-    const info = document.getElementById('info');
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 16);
 
-    // 1. 创建 WebGPURenderer（不支持 WebGPU 时自动回退 WebGL2）
-    const renderer = new THREE.WebGPURenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    document.body.appendChild(renderer.domElement);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
 
-    // 2. 关键：等待异步初始化完成
-    await renderer.init();
-    const backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2（回退）';
-    info.textContent = `当前后端：${backend}（改变窗口大小试试）`;
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 2);
+key.position.set(5, 8, 10);
+scene.add(key);
+const rim = new THREE.PointLight(0x4488ff, 60);
+rim.position.set(-6, -3, 6);
+scene.add(rim);
 
-    // 3. 场景 + 相机
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f1020);
-    const camera = new THREE.PerspectiveCamera(
-      60, window.innerWidth / window.innerHeight, 0.1, 100
-    );
-    camera.position.z = 4;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
 
-    // 4. TSL 节点材质
-    const uColorA = uniform(color(0x42b883));
-    const uColorB = uniform(color(0xff7b54));
+// 字体文件不在 npm 包里！用 GitHub 源的 CDN（详见配套进阶篇）
+const FONT_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r187/examples/fonts/helvetiker_bold.typeface.json';
 
-    const material = new THREE.MeshBasicNodeMaterial();
-
-    // 顶点起伏：用 Fn 包住，因为里面有变量赋值
-    material.positionNode = Fn(() => {
-      const p = positionLocal.toVar();
-      const wave = sin(p.x.mul(4).add(time.mul(2)))
-        .mul(sin(p.z.mul(4).add(time.mul(2))))
-        .mul(0.3);
-      p.y.addAssign(wave);
-      return p;
-    })();
-
-    // 颜色随时间在两色间渐变
-    material.colorNode = mix(
-      uColorA,
-      uColorB,
-      sin(time.mul(0.8)).mul(0.5).add(0.5)
-    );
-
-    // 5. 球体（顶点数多一点，起伏才平滑）
-    const geometry = new THREE.SphereGeometry(1, 96, 96);
-    const sphere = new THREE.Mesh(geometry, material);
-    scene.add(sphere);
-
-    // 6. 响应窗口大小
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+new FontLoader().load(
+  FONT_URL,
+  (font) => {
+    const geometry = new TextGeometry('THREE.JS', {
+      font,
+      size: 2.2,
+      depth: 0.6,          // 挤出厚度，立体感的来源
+      curveSegments: 12,   // 曲面细分，越高越圆滑
+      bevelEnabled: true,  // 倒角：边缘的高光全靠它
+      bevelThickness: 0.08,
+      bevelSize: 0.05,
+      bevelSegments: 3
     });
 
-    // 7. 动画循环（time 是内置节点，会自动更新，无需手动赋值）
+    // 关键一步：把几何体居中，否则旋转时会绕左下角晃
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    geometry.translate(
+      -(box.max.x - box.min.x) / 2,
+      -(box.max.y - box.min.y) / 2,
+      -(box.max.z - box.min.z) / 2
+    );
+
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x8fd4ff,
+      metalness: 0.6,
+      roughness: 0.25
+    });
+    const text = new THREE.Mesh(geometry, material);
+    scene.add(text);
+
     renderer.setAnimationLoop(() => {
-      sphere.rotation.y += 0.005;
+      text.rotation.y = Math.sin(Date.now() * 0.0008) * 0.5;
+      text.rotation.x = Math.sin(Date.now() * 0.0005) * 0.12;
+      controls.update();
       renderer.render(scene, camera);
     });
-  </script>
+  },
+  undefined,
+  (err) => {
+    // 字体加载失败要给提示，否则页面一片空白很难排查
+    console.error('字体加载失败，检查 FONT_URL：', err);
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<p style="color:#fff;font:16px sans-serif;position:fixed;top:20px;left:20px">字体加载失败，请看控制台</p>'
+    );
+  }
+);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
 </body>
 </html>

@@ -2,15 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>后期处理 · 自定义 ShaderPass</title>
+<title>物理弹跳（自写引擎）</title>
 <style>
   body { margin: 0; overflow: hidden; }
-  #ui {
-    position: fixed; left: 16px; bottom: 16px; color: #fff;
-    font: 14px/1.8 sans-serif; background: rgba(0,0,0,.55);
-    padding: 10px 14px; border-radius: 8px;
+  #tip {
+    position: fixed; left: 16px; top: 16px; color: #fff;
+    font: 14px/1.7 sans-serif; background: rgba(0,0,0,.55);
+    padding: 10px 14px; border-radius: 8px; pointer-events: none;
   }
-  #ui input { vertical-align: middle; }
 </style>
 <script type="importmap">
 {
@@ -22,128 +21,145 @@
 </script>
 </head>
 <body>
-<div id="ui">故障强度 <input id="amt" type="range" min="0" max="2" step="0.01" value="1" width="180"></div>
+<div id="tip">点击任意小球把它弹起来 · 球会互相碰撞并逐渐停下</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const G = 18;            // 重力加速度
+const REST = 0.78;       // 恢复系数：1 = 完全弹，0 = 不弹
+const FRICTION = 0.985;  // 触地水平摩擦
+const BOUND = 8;         // 墙面范围（±BOUND）
+const SUB = 3;           // 每帧物理子步数
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05060c);
+scene.background = new THREE.Color(0x0f1320);
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 0, 6);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(12, 11, 15);
+camera.lookAt(0, 2, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 2));
-const light = new THREE.DirectionalLight(0xffffff, 2.5);
-light.position.set(4, 6, 5);
-scene.add(light);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(6, 14, 8);
+sun.castShadow = true;
+sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
+scene.add(sun);
 
-const knot = new THREE.Mesh(
-  new THREE.TorusKnotGeometry(1.2, 0.4, 160, 24),
-  new THREE.MeshStandardMaterial({ color: 0x4ecdc4, metalness: 0.7, roughness: 0.25 })
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.MeshStandardMaterial({ color: 0x1d2740, roughness: 0.9 })
 );
-scene.add(knot);
-const dotMat = new THREE.MeshStandardMaterial({
-  color: 0xff6b6b, emissive: 0xff3355, emissiveIntensity: 0.5
-});
-for (let i = 0; i < 5; i++) {
-  const a = i / 5 * Math.PI * 2;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), dotMat);
-  m.position.set(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0);
-  scene.add(m);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+scene.add(new THREE.GridHelper(30, 30, 0x445577, 0x2a3350));
+
+const palette = [0xff6b6b, 0x4ecdc4, 0xffd166, 0x8b7cf6, 0xef96c5, 0x6bcB77];
+const balls = [];
+for (let i = 0; i < 14; i++) {
+  const r = 0.45 + Math.random() * 0.5;
+  const c = palette[i % palette.length];
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 24, 24),
+    new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.15 })
+  );
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  balls.push({
+    mesh, r,
+    mass: r * r * r,                              // 质量 ∝ 体积
+    pos: new THREE.Vector3(
+      (Math.random() - 0.5) * 10, 4 + Math.random() * 7, (Math.random() - 0.5) * 10
+    ),
+    vel: new THREE.Vector3(
+      (Math.random() - 0.5) * 4, 0, (Math.random() - 0.5) * 4
+    )
+  });
 }
 
-// ---------- 自定义着色器：扫描线 + 故障条带 + RGB 色散 ----------
-const GlitchShader = {
-  uniforms: {
-    tDiffuse:  { value: null },   // ShaderPass 会自动把上一站画面塞进来
-    time:      { value: 0 },
-    intensity: { value: 1 }
-  },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+function step(dt) {
+  for (const b of balls) {
+    b.vel.y -= G * dt;
+    b.pos.addScaledVector(b.vel, dt);
+
+    // 地面
+    if (b.pos.y - b.r < 0) {
+      b.pos.y = b.r;
+      b.vel.y = Math.abs(b.vel.y) < 0.6 ? 0 : -b.vel.y * REST;
+      b.vel.x *= FRICTION; b.vel.z *= FRICTION;
     }
-  `,
-  fragmentShader: `
-    uniform sampler2D tDiffuse;
-    uniform float time;
-    uniform float intensity;
-    varying vec2 vUv;
-
-    float rand(vec2 co) {
-      return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+    // 四面墙
+    for (const axis of ['x', 'z']) {
+      if (b.pos[axis] + b.r > BOUND) { b.pos[axis] = BOUND - b.r; b.vel[axis] = -b.vel[axis] * REST; }
+      if (b.pos[axis] - b.r < -BOUND) { b.pos[axis] = -BOUND + b.r; b.vel[axis] = -b.vel[axis] * REST; }
     }
+  }
 
-    void main() {
-      vec2 uv = vUv;
-      // 把画面横切成 28 条，每条随机决定要不要错位
-      float band = floor(uv.y * 28.0);
-      float noise = rand(vec2(band, floor(time * 10.0)));
-      float glitch = step(0.88, noise) * intensity;
-      uv.x += (noise - 0.5) * 0.15 * glitch;
+  // 球与球：O(n²) 两两检测，14 个球完全够用
+  const n = new THREE.Vector3(), rel = new THREE.Vector3();
+  for (let i = 0; i < balls.length; i++) {
+    for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j];
+      n.subVectors(b.pos, a.pos);
+      const d = n.length(), minD = a.r + b.r;
+      if (d === 0 || d >= minD) continue;
+      n.divideScalar(d);                          // 单位法线：从 a 指向 b
+      const overlap = minD - d;
+      const total = a.mass + b.mass;
+      a.pos.addScaledVector(n, -overlap * b.mass / total);  // 重的球被推得少
+      b.pos.addScaledVector(n, overlap * a.mass / total);
 
-      // RGB 三通道分开采样 → 色散（红蓝边缘分离）
-      float sep = 0.008 * glitch + 0.0012 * intensity;
-      vec3 col;
-      col.r = texture2D(tDiffuse, uv + vec2(sep, 0.0)).r;
-      col.g = texture2D(tDiffuse, uv).g;
-      col.b = texture2D(tDiffuse, uv - vec2(sep, 0.0)).b;
-
-      // CRT 扫描线：按 y 高频正弦压暗
-      float scan = sin(uv.y * 900.0 + time * 8.0) * 0.035;
-      col -= scan;
-
-      // 暗角：边缘渐暗，更有屏幕味
-      float vig = 1.0 - smoothstep(0.25, 1.1, length(vUv - 0.5));
-      col *= vig;
-
-      gl_FragColor = vec4(col, 1.0);
+      rel.subVectors(b.vel, a.vel);
+      const vn = rel.dot(n);
+      if (vn >= 0) continue;                      // 正在分离就别再弹
+      const impulse = -(1 + REST) * vn / (1 / a.mass + 1 / b.mass);
+      a.vel.addScaledVector(n, -impulse / a.mass);
+      b.vel.addScaledVector(n, impulse / b.mass);
     }
-  `
-};
+  }
+}
 
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const glitchPass = new ShaderPass(GlitchShader);
-composer.addPass(glitchPass);
-composer.addPass(new OutputPass());             // r152+ 颜色管理，必须放最后
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(balls.map(b => b.mesh))[0];
+  if (!hit) return;
+  const ball = balls.find(b => b.mesh === hit.object);
+  ball.vel.y = 11;                               // 点击 → 向上冲量
+  ball.vel.x += (Math.random() - 0.5) * 3;
+});
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-document.getElementById('amt').addEventListener('input', e => {
-  glitchPass.uniforms.intensity.value = Number(e.target.value);
-});
 
 let last = performance.now();
 renderer.setAnimationLoop(() => {
   const now = performance.now();
-  const dt = Math.min((now - last) / 1000, 0.05);
+  const dt = Math.min((now - last) / 1000, 0.033);
   last = now;
-  knot.rotation.x += dt * 0.4;
-  knot.rotation.y += dt * 0.7;
-  glitchPass.uniforms.time.value = now / 1000;
+  for (let s = 0; s < SUB; s++) step(dt / SUB);
+  for (const b of balls) b.mesh.position.copy(b.pos);
   controls.update();
-  composer.render();                             // 用 composer 代替 renderer.render
+  renderer.render(scene, camera);
 });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
 });
 </script>
 </body>
-</html>
+</html>

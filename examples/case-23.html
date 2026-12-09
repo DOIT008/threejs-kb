@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>拖拽摆放物体</title>
+<title>加载 GLTF 模型并播放动画</title>
 <style>
-  body { margin: 0; overflow: hidden; cursor: grab; }
-  #tip {
+  body { margin: 0; overflow: hidden; }
+  #hud {
     position: fixed; left: 16px; top: 16px; color: #fff;
     font: 14px/1.7 sans-serif; background: rgba(0,0,0,.55);
     padding: 10px 14px; border-radius: 8px; pointer-events: none;
@@ -21,117 +21,106 @@
 </script>
 </head>
 <body>
-<div id="tip">拖动方块摆放 · 拖动空白处转视角</div>
+<div id="hud">模型加载中…</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe8edf5);
+scene.background = new THREE.Color(0x1a1a24);
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(7, 8, 10);
-camera.lookAt(0, 0, 0);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 1.6, 4);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;   // r187 推荐用这个阴影类型
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.position.set(5, 10, 6);
-sun.castShadow = true;
-scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 2));
+const key = new THREE.DirectionalLight(0xffffff, 2.5);
+key.position.set(3, 6, 4);
+key.castShadow = true;
+scene.add(key);
 
-// 地面 + 网格参考线
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshStandardMaterial({ color: 0xf4f6fa })
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(20, 20),
+  new THREE.MeshStandardMaterial({ color: 0x333344 })
 );
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-const grid = new THREE.GridHelper(40, 40, 0x8899aa, 0xc4ccda);
-grid.position.y = 0.01;
-scene.add(grid);
-
-// 几个可拖动的方块
-const colors = [0xff6b6b, 0x4ecdc4, 0xffd166, 0x8b7cf6];
-const boxes = colors.map((c, i) => {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: c })
-  );
-  m.position.set((i - 1.5) * 3, 0.5, (i % 2 ? 2 : -2));
-  m.castShadow = true;
-  m.userData.baseColor = c;
-  scene.add(m);
-  return m;
-});
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
 controls.enableDamping = true;
 
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); // y = 0 的地面
-const hit = new THREE.Vector3();
-const offset = new THREE.Vector3();
-let dragging = null;
-let hovered = null;
+let mixer = null;
+let actions = [];
+let names = [];
+let current = 0;
+const hud = document.getElementById('hud');
 
-function setPointer(e) {
-  pointer.x = (e.clientX / innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
+function showHud() {
+  hud.innerHTML = `当前动画：<b>${names[current]}</b><br>数字键 1~${names.length} 切换，空格暂停`;
 }
 
-renderer.domElement.addEventListener('pointerdown', e => {
-  setPointer(e);
-  const found = raycaster.intersectObjects(boxes)[0];
-  if (!found) return;
-  dragging = found.object;
-  controls.enabled = false;                 // 拖方块时先关掉转视角
-  document.body.style.cursor = 'grabbing';
-  // 记录「抓地点」与「方块中心」的差值，拖起来才不会瞬间跳到鼠标下
-  if (raycaster.ray.intersectPlane(plane, hit)) offset.copy(hit).sub(dragging.position);
-});
+new GLTFLoader().load(
+  'https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb',
+  gltf => {
+    const robot = gltf.scene;
+    robot.scale.setScalar(0.5);
+    robot.traverse(o => {
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+    });
+    scene.add(robot);
 
-renderer.domElement.addEventListener('pointermove', e => {
-  setPointer(e);
-  if (dragging) {
-    if (raycaster.ray.intersectPlane(plane, hit)) {
-      dragging.position.x = hit.x - offset.x;
-      dragging.position.z = hit.z - offset.z;
-      dragging.position.y = 1;              // 拖起来时抬高一截
+    // 只挑模型里确实存在的动画，避免找不到名字时报错
+    names = ['Idle', 'Walking', 'Dance', 'Wave']
+      .filter(n => gltf.animations.some(c => c.name === n));
+
+    mixer = new THREE.AnimationMixer(robot);
+    actions = names.map(n =>
+      mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, n))
+    );
+    actions[current].play();
+    showHud();
+  },
+  e => {
+    if (e.lengthComputable) {
+      hud.textContent = `加载中 ${Math.round(e.loaded / e.total * 100)}%`;
     }
-    return;
+  },
+  err => {
+    hud.textContent = '加载失败，请检查网络';
+    console.error(err);
   }
-  const found = raycaster.intersectObjects(boxes)[0];
-  const now = found ? found.object : null;
-  if (now !== hovered) {
-    if (hovered) hovered.material.color.setHex(hovered.userData.baseColor);
-    if (now) now.material.color.setHex(0xffffff);
-    hovered = now;
+);
+
+addEventListener('keydown', e => {
+  if (!actions.length) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= actions.length) {
+    const next = n - 1;
+    actions[current].fadeOut(0.3);
+    actions[next].reset().fadeIn(0.3).play();
+    current = next;
+    showHud();
+  }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    actions[current].paused = !actions[current].paused;
   }
 });
 
-function drop() {
-  if (!dragging) return;
-  const g = 1;                              // 网格大小
-  dragging.position.x = Math.round(dragging.position.x / g) * g;
-  dragging.position.z = Math.round(dragging.position.z / g) * g;
-  dragging.position.y = 0.5;                // 落回地面
-  dragging = null;
-  controls.enabled = true;
-  document.body.style.cursor = 'grab';
-}
-addEventListener('pointerup', drop);
-addEventListener('pointercancel', drop);
-
+let last = performance.now();
 renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  if (mixer) mixer.update(dt);
   controls.update();
   renderer.render(scene, camera);
 });
@@ -143,4 +132,4 @@ addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+</html>

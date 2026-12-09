@@ -237,7 +237,7 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 | GPU 压缩纹理 | `KTX2Loader`（推荐）或 `CompressedTextureLoader` |
 | HDR 环境图 | `HDRLoader` / `EXRLoader`（addons）→ `PMREMGenerator`（`RGBELoader` 已弃用） |
 | 音频 | `AudioLoader`（见 API 17） |
-| 字体 | `FontLoader`（addons，配合 TextGeometry） |
+| 字体 | `FontLoader`（addons，配合 TextGeometry；字体文件来源见 [3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)） |
 
 <!-- api-pairings -->
 
@@ -247,3 +247,13 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
 - `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)
+
+:::
+<!-- /backlinks -->

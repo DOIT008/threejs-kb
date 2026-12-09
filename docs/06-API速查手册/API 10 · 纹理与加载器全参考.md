@@ -186,6 +186,10 @@ loader.load(url, onLoad, onProgress, onError);
 | `STLLoader` | `three/addons/loaders/STLLoader.js` | STL 模型 |
 | `SVGLoader` | `three/addons/loaders/SVGLoader.js` | SVG 转几何体 |
 
+::: tip FontLoader 的坑
+字体文件**不在 npm 包里**，`three/addons/fonts/` 路径是 404。加载方式、中文方案与完整示例见 [3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)。
+:::
+
 ## 七、GLTFLoader 详解
 
 ```js
@@ -237,6 +241,7 @@ loader.load(url, (gltf) => {
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)
 - [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>)
 - [案例 13 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画>)
 

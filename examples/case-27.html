@@ -2,16 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>音频可视化</title>
+<title>分形粒子树</title>
 <style>
   body { margin: 0; overflow: hidden; }
-  #overlay {
-    position: fixed; inset: 0; display: flex; align-items: center;
-    justify-content: center; color: #fff; cursor: pointer;
-    font: 20px/1.7 sans-serif; background: rgba(8,10,18,.85);
-    flex-direction: column; gap: 8px;
+  #tip {
+    position: fixed; left: 16px; top: 16px; color: #fff;
+    font: 14px/1.7 sans-serif; background: rgba(0,0,0,.55);
+    padding: 10px 14px; border-radius: 8px; pointer-events: none;
   }
-  #overlay small { font-size: 13px; opacity: .7; }
 </style>
 <script type="importmap">
 {
@@ -23,118 +21,121 @@
 </script>
 </head>
 <body>
-<div id="overlay">点击开启声音<small>浏览器要求用户交互后才能播放音频 · 建议先调低音量</small></div>
+<div id="tip">分形树：递归 + InstancedMesh · 落叶粒子 · 拖拽转视角</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080a12);
-scene.fog = new THREE.Fog(0x080a12, 16, 34);
+scene.background = new THREE.Color(0x10141f);
+scene.fog = new THREE.Fog(0x10141f, 12, 30);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 9, 15);
-camera.lookAt(0, 1, 0);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(6, 5, 9);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 2));
-const light = new THREE.DirectionalLight(0xffffff, 1.6);
-light.position.set(5, 10, 4);
-scene.add(light);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 2.2));
+const sun = new THREE.DirectionalLight(0xffeecc, 2);
+sun.position.set(4, 9, 5);
+scene.add(sun);
 
-const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(9, 64),
-  new THREE.MeshStandardMaterial({ color: 0x111522, roughness: 1 })
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(7, 64),
+  new THREE.MeshStandardMaterial({ color: 0x1e2a22, roughness: 1 })
 );
-floor.rotation.x = -Math.PI / 2;
-scene.add(floor);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
 
-// 64 根柱子围成一圈，用 InstancedMesh 一次画完
-const NUM = 64, R = 5.2;
-const bars = new THREE.InstancedMesh(
-  new THREE.BoxGeometry(0.32, 1, 0.32),
-  new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }),
-  NUM
+// ---------- 1. 递归生成所有枝桠 ----------
+const branches = [];
+const UP = new THREE.Vector3(0, 1, 0);
+function grow(start, dir, len, radius, depth) {
+  const end = start.clone().addScaledVector(dir, len);
+  branches.push({ start, end, radius, depth });
+  if (depth === 0) return;                       // 递归终止条件，必须有！
+  for (let i = 0; i < 3; i++) {
+    const nd = dir.clone();
+    nd.applyAxisAngle(UP, (i - 1) * 0.8);         // 绕竖轴散开
+    nd.applyAxisAngle(new THREE.Vector3(1, 0, 0), 0.35 + Math.random() * 0.3); // 再向外倾
+    nd.normalize();
+    grow(end, nd, len * 0.72, radius * 0.68, depth - 1);
+  }
+}
+grow(new THREE.Vector3(0, 0, 0), UP.clone(), 2.2, 0.24, 5);
+
+// ---------- 2. 用 InstancedMesh 一次画完所有枝桠 ----------
+const tree = new THREE.InstancedMesh(
+  new THREE.CylinderGeometry(1, 1, 1, 8),
+  new THREE.MeshStandardMaterial({ roughness: 0.9 }),
+  branches.length
 );
 const dummy = new THREE.Object3D();
-const color = new THREE.Color();
-const angles = [];
-for (let i = 0; i < NUM; i++) {
-  const a = i / NUM * Math.PI * 2;
-  angles.push(a);
-  dummy.position.set(Math.cos(a) * R, 0.5, Math.sin(a) * R);
-  dummy.scale.set(1, 1, 1);
+const dir = new THREE.Vector3();
+const mid = new THREE.Vector3();
+const trunkColor = new THREE.Color(0x6b4a2f);
+const leafColor = new THREE.Color(0x7ddc6b);
+branches.forEach((b, i) => {
+  dir.subVectors(b.end, b.start);
+  const len = dir.length();
+  dir.normalize();
+  mid.addVectors(b.start, b.end).multiplyScalar(0.5);
+  dummy.position.copy(mid);
+  dummy.quaternion.setFromUnitVectors(UP, dir);   // 把圆柱的 Y 轴对齐到枝条方向
+  dummy.scale.set(b.radius, len, b.radius);
   dummy.updateMatrix();
-  bars.setMatrixAt(i, dummy.matrix);
-  bars.setColorAt(i, color.setHSL(i / NUM, 0.85, 0.55));
+  tree.setMatrixAt(i, dummy.matrix);
+  tree.setColorAt(i, trunkColor.clone().lerp(leafColor, (5 - b.depth) / 5));
+});
+tree.instanceMatrix.needsUpdate = true;
+tree.instanceColor.needsUpdate = true;
+const treeGroup = new THREE.Group();
+treeGroup.add(tree);
+scene.add(treeGroup);
+
+// ---------- 3. 飘落的叶子粒子 ----------
+const N = 900;
+const p = new Float32Array(N * 3);
+const speeds = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  p[i*3]   = (Math.random() - 0.5) * 9;
+  p[i*3+1] = Math.random() * 9;
+  p[i*3+2] = (Math.random() - 0.5) * 9;
+  speeds[i] = 0.6 + Math.random() * 1.2;
 }
-bars.instanceMatrix.needsUpdate = true;
-bars.instanceColor.needsUpdate = true;
-scene.add(bars);
+const pgeo = new THREE.BufferGeometry();
+pgeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+const leaves = new THREE.Points(pgeo, new THREE.PointsMaterial({
+  color: 0xffe06b, size: 0.09, transparent: true, opacity: 0.9,
+  depthWrite: false
+}));
+scene.add(leaves);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0, 1.5, 0);
+controls.target.set(0, 2.5, 0);
 
-// ---------- Web Audio：点击后才创建，符合浏览器自动播放策略 ----------
-let ctx, analyser, freqData, osc, filter;
-const notes = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
-let note = 0;
-
-document.getElementById('overlay').addEventListener('click', async () => {
-  if (ctx) { await ctx.resume(); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  await ctx.resume();
-
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 256;                       // → 128 个频段
-  analyser.smoothingTimeConstant = 0.78;        // 数值平滑，柱子不抽搐
-  freqData = new Uint8Array(analyser.frequencyBinCount);
-
-  osc = ctx.createOscillator();
-  osc.type = 'sawtooth';
-  osc.frequency.value = notes[0];
-  filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 1200;
-
-  const gain = ctx.createGain();
-  gain.gain.value = 0.05;                       // 音量调小，别吓到自己
-  osc.connect(filter);
-  filter.connect(analyser);
-  analyser.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start();
-
-  setInterval(() => {
-    note = (note + 1) % notes.length;
-    osc.frequency.setTargetAtTime(notes[note], ctx.currentTime, 0.03);
-    filter.frequency.setTargetAtTime(600 + Math.random() * 2600, ctx.currentTime, 0.05);
-  }, 220);
-  document.getElementById('overlay').style.display = 'none';
-});
-
+let last = performance.now();
 renderer.setAnimationLoop(() => {
-  if (analyser) {
-    analyser.getByteFrequencyData(freqData);
-    for (let i = 0; i < NUM; i++) {
-      // 幂函数映射：低频段占更多柱子，视觉上更均衡
-      const bin = Math.min(freqData.length - 1,
-        Math.floor(Math.pow(i / NUM, 1.6) * 110) + 1);
-      const h = 0.2 + freqData[bin] / 255 * 5;
-      const a = angles[i];
-      dummy.position.set(Math.cos(a) * R, h / 2, Math.sin(a) * R);
-      dummy.scale.set(1, h, 1);
-      dummy.updateMatrix();
-      bars.setMatrixAt(i, dummy.matrix);
-      bars.setColorAt(i, color.setHSL(i / NUM, 0.85, 0.35 + h / 18));
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  const t = now / 1000;
+  treeGroup.rotation.z = Math.sin(t * 0.8) * 0.03;   // 整棵树轻轻摇
+
+  for (let i = 0; i < N; i++) {
+    const o = i * 3;
+    p[o+1] -= speeds[i] * dt;
+    p[o]   += Math.sin(t * 1.5 + i) * 0.004;         // 左右微微飘
+    if (p[o+1] < 0) {                                // 落地 → 回到树顶
+      p[o+1] = 8 + Math.random() * 2;
+      p[o]   = (Math.random() - 0.5) * 9;
+      p[o+2] = (Math.random() - 0.5) * 9;
     }
-    bars.instanceMatrix.needsUpdate = true;
-    bars.instanceColor.needsUpdate = true;
   }
+  pgeo.attributes.position.needsUpdate = true;
   controls.update();
   renderer.render(scene, camera);
 });
@@ -146,4 +147,4 @@ addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+</html>

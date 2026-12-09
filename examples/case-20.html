@@ -2,50 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>数据看板与 3D 联动</title>
+  <title>报警与动画效果</title>
   <style>
-    :root {
-      --brand: #42b883; --bg: #0d1117; --panel: #161e2a;
-      --text: #e6edf3; --muted: #8b949e; --border: #2a3444; --danger: #ff4d4f;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: sans-serif; }
-    .app { display: flex; height: 100vh; }
-    #scene { flex: 1; position: relative; }
-
-    /* ===== 看板 ===== */
-    #dash { width: 340px; background: var(--panel); border-left: 1px solid var(--border);
-            padding: 18px; overflow-y: auto; }
-    #dash h2 { font-size: 17px; margin: 0 0 4px; color: var(--brand); }
-    #dash .sub { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
-    .card { background: #1d2736; border: 1px solid var(--border);
-            border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-    .card h3 { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 500; }
-
-    /* 环形 OEE */
-    .oee-row { display: flex; align-items: center; gap: 18px; }
-    .ring { width: 100px; height: 100px; border-radius: 50%; flex: none;
-            background: conic-gradient(var(--brand) calc(var(--pct) * 1%), #233045 0);
-            display: grid; place-items: center; }
-    .ring-inner { width: 76px; height: 76px; border-radius: 50%; background: #1d2736;
-                  display: grid; place-items: center; font-size: 20px; font-weight: 700; }
-    .oee-info { font-size: 12px; color: var(--muted); line-height: 1.9; }
-
-    /* 指标条 */
-    .metric { margin-bottom: 12px; }
-    .metric .label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-    .track { height: 8px; background: #233045; border-radius: 4px; overflow: hidden; }
-    .fill  { height: 100%; background: linear-gradient(90deg, var(--brand), #6ee7b7);
-             border-radius: 4px; transition: width .4s; }
-
-    /* 柱状图 */
-    .bars { display: flex; align-items: flex-end; gap: 7px; height: 120px; }
-    .bar { flex: 1; min-height: 4px; background: linear-gradient(var(--brand), #2a7a5a);
-           border-radius: 4px 4px 0 0; cursor: pointer; transition: opacity .2s, outline .2s; }
-    .bar:hover { opacity: .75; }
-    .bar.active { outline: 2px solid #fff; outline-offset: 1px; }
-    .bar-labels { display: flex; gap: 7px; margin-top: 6px; }
-    .bar-labels span { flex: 1; text-align: center; font-size: 10px; color: var(--muted); }
+    body { margin: 0; overflow: hidden; background: #0d1117; font-family: sans-serif; }
+    #flash { position: fixed; inset: 0; pointer-events: none;
+             box-shadow: inset 0 0 120px 30px rgba(255,40,40,0); }
+    #hud { position: fixed; left: 16px; top: 16px; color: #ffb4b4;
+           background: rgba(40,0,0,.55); padding: 10px 16px; border-radius: 8px;
+           font-size: 14px; line-height: 1.8; }
+    #hud button { margin-top: 6px; background: #ff4d4f; color: #fff;
+                  border: 0; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
   </style>
   <script type="importmap">
   {
@@ -57,67 +23,27 @@
   </script>
 </head>
 <body>
-  <div class="app">
-    <div id="scene"></div>
-    <aside id="dash">
-      <h2>车间实时看板</h2>
-      <div class="sub">数据每 2 秒刷新 · 点击柱子联动 3D</div>
-
-      <div class="card">
-        <h3>设备综合效率 OEE</h3>
-        <div class="oee-row">
-          <div class="ring" id="oeeRing" style="--pct: 0">
-            <div class="ring-inner" id="oeeText">--</div>
-          </div>
-          <div class="oee-info">
-            可用率 × 性能 × 良品率<br />
-            行业优秀线：<b style="color:var(--brand)">85%</b>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>关键指标</h3>
-        <div class="metric">
-          <div class="label"><span>稼动率</span><b id="avText">--</b></div>
-          <div class="track"><div class="fill" id="avFill" style="width:0"></div></div>
-        </div>
-        <div class="metric">
-          <div class="label"><span>良率</span><b id="qyText">--</b></div>
-          <div class="track"><div class="fill" id="qyFill" style="width:0"></div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>各设备产出（点击联动 3D）</h3>
-        <div class="bars" id="bars"></div>
-        <div class="bar-labels" id="barLabels"></div>
-      </div>
-    </aside>
+  <div id="flash"></div>
+  <div id="hud">
+    <div>⚠ 3# 设备：严重报警（温度超限）</div>
+    <div id="stateText">特效运行中…</div>
+    <button id="reset">模拟复位</button>
   </div>
 
   <script type="module">
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-  // ===== 设备数据 =====
-  const devices = Array.from({ length: 6 }, (_, i) => ({
-    id: 'DEV-' + (i + 1),
-    name: '设备 ' + (i + 1),
-    output: 40 + Math.floor(Math.random() * 60)
-  }));
-
-  // ===== 3D 场景（注意：用容器的宽高，不是 innerWidth） =====
-  const container = document.getElementById('scene');
+  // ===== 基础场景 =====
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1117);
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-  camera.position.set(11, 9, 14);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(10, 8, 13);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  container.appendChild(renderer.domElement);
+  document.body.appendChild(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.target.set(0, 0.5, 0);
@@ -129,107 +55,116 @@
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   scene.add(new THREE.GridHelper(30, 30, 0x3b4a63, 0x27334a));
 
+  // ===== 6 台设备 =====
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 });
-  const meshes = [];
-  devices.forEach((d, i) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), bodyMat);
-    m.position.set((i - 2.5) * 2.6, 0.6, 0);
-    m.castShadow = true;
-    m.userData.id = d.id;
-    scene.add(m); meshes.push(m);
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), bodyMat);
+    g.position.set((i - 2.5) * 2.6, 0.6, 0);
+    g.castShadow = true; scene.add(g);
+  }
+  const alarmX = 0; // 中间那台（索引2附近）作为报警设备
+
+  // ===== 特效 1：报警冒泡球 =====
+  const bubbleMat = new THREE.MeshStandardMaterial({
+    color: 0xff4d4f, emissive: 0xff4d4f, emissiveIntensity: 1, transparent: true, opacity: 0.9
   });
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 24), bubbleMat);
+  bubble.position.set(alarmX, 2.4, 0);
+  scene.add(bubble);
 
-  // 选中圈
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1.15, 0.05, 8, 48),
-    new THREE.MeshBasicMaterial({ color: 0x42b883 })
+  // ===== 特效 2：危险红区地面 =====
+  const danger = new THREE.Mesh(
+    new THREE.CircleGeometry(2.8, 48),
+    new THREE.MeshBasicMaterial({ color: 0xff2d2d, transparent: true, opacity: 0.25,
+      depthWrite: false, side: THREE.DoubleSide })
   );
-  ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
+  danger.rotation.x = -Math.PI / 2;
+  danger.position.set(alarmX, 0.02, 0);
+  scene.add(danger);
 
-  // ===== 点击图表 → 联动 3D =====
-  const focus = { active: false, camTo: new THREE.Vector3(), targetTo: new THREE.Vector3() };
-  function selectDeviceIn3D(id) {
-    const i = devices.findIndex(d => d.id === id);
-    const m = meshes[i];
-    ring.position.set(m.position.x, 0.06, m.position.z);
-    ring.visible = true;
-    focus.camTo.set(m.position.x + 3, 3.2, m.position.z + 5);
-    focus.targetTo.copy(m.position);
-    focus.active = true;
-    controls.enabled = false;
+  // ===== 特效 3：跑马灯（一圈依次亮灭的小球） =====
+  const bulbs = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const m = new THREE.MeshBasicMaterial({ color: 0x551111 });
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), m);
+    b.position.set(alarmX + Math.cos(a) * 2.8, 0.15, Math.sin(a) * 2.8);
+    scene.add(b); bulbs.push(m);
   }
 
-  // ===== 渲染柱状图（纯 DOM） =====
-  const barsEl = document.getElementById('bars');
-  const labelsEl = document.getElementById('barLabels');
-  function renderBars() {
-    barsEl.innerHTML = ''; labelsEl.innerHTML = '';
-    const max = Math.max(...devices.map(d => d.output), 1);
-    devices.forEach(d => {
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.style.height = (d.output / max * 100) + '%';
-      bar.dataset.id = d.id;
-      bar.title = `${d.name}：${d.output} 件`;
-      bar.onclick = () => {
-        document.querySelectorAll('.bar').forEach(b => b.classList.remove('active'));
-        bar.classList.add('active');
-        selectDeviceIn3D(d.id);
-      };
-      barsEl.appendChild(bar);
-      const label = document.createElement('span');
-      label.textContent = d.id.slice(-1);
-      labelsEl.appendChild(label);
-    });
+  // ===== 特效 4：告警粒子（向上冒的火星） =====
+  const N = 150;
+  const pos = new Float32Array(N * 3);
+  const speeds = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    pos[i*3]     = alarmX + (Math.random() - 0.5) * 1.8;
+    pos[i*3 + 1] = Math.random() * 3;
+    pos[i*3 + 2] = (Math.random() - 0.5) * 1.8;
+    speeds[i] = 0.015 + Math.random() * 0.03;
   }
-  renderBars();
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    color: 0xff6a3d, size: 0.13, transparent: true, opacity: 0.9, depthWrite: false
+  }));
+  scene.add(particles);
 
-  // ===== 更新 KPI =====
-  function updateKPI() {
-    const availability = 70 + Math.random() * 20; // 稼动率
-    const quality = 88 + Math.random() * 10;       // 良率
-    const performance = 85 + Math.random() * 10;   // 性能
-    const oee = Math.round(availability / 100 * performance / 100 * quality / 100 * 100);
-
-    const ring = document.getElementById('oeeRing');
-    ring.style.setProperty('--pct', oee);          // 改 CSS 变量 → 环形跟着变
-    document.getElementById('oeeText').textContent = oee + '%';
-    document.getElementById('avText').textContent = availability.toFixed(1) + '%';
-    document.getElementById('qyText').textContent = quality.toFixed(1) + '%';
-    document.getElementById('avFill').style.width = availability + '%';
-    document.getElementById('qyFill').style.width = quality + '%';
-
-    devices.forEach(d => { d.output = 40 + Math.floor(Math.random() * 60); });
-    renderBars();
-  }
-  updateKPI();
-  setInterval(updateKPI, 2000);
-
-  // ===== 容器自适应 =====
-  function resize() {
-    const w = container.clientWidth, h = container.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  }
-  new ResizeObserver(resize).observe(container);
-  resize();
+  // ===== 复位逻辑 =====
+  let alarming = true;
+  const flash = document.getElementById('flash');
+  const stateText = document.getElementById('stateText');
+  document.getElementById('reset').onclick = () => {
+    alarming = false;
+    stateText.textContent = '已复位，特效关闭';
+    bubble.visible = danger.visible = particles.visible = false;
+    bulbs.forEach(m => m.color.setHex(0x223344));
+    flash.style.boxShadow = 'inset 0 0 120px 30px rgba(255,40,40,0)';
+  };
 
   // ===== 动画循环 =====
   const timer = new THREE.Timer();
   renderer.setAnimationLoop(() => {
     timer.update();
-    if (focus.active) {
-      camera.position.lerp(focus.camTo, 0.06);
-      controls.target.lerp(focus.targetTo, 0.08);
-      if (camera.position.distanceTo(focus.camTo) < 0.05) {
-        camera.position.copy(focus.camTo);
-        focus.active = false;
-        controls.enabled = true;
+    const t = timer.getElapsed();
+
+    if (alarming) {
+      // 冒泡：浮动 + 缩放 + 脉冲
+      bubble.position.y = 2.4 + Math.sin(t * 2) * 0.18;
+      bubble.scale.setScalar(1 + Math.sin(t * 4) * 0.15);
+      bubbleMat.emissiveIntensity = 0.6 + Math.abs(Math.sin(t * 7)) * 1.6;
+
+      // 危险地面脉冲
+      danger.material.opacity = 0.15 + Math.abs(Math.sin(t * 3)) * 0.25;
+
+      // 跑马灯追逐
+      bulbs.forEach((m, i) => {
+        const v = Math.max(0, Math.sin(t * 5 - i * 0.5));
+        m.color.setRGB(0.25 + v * 0.75, 0.05 + v * 0.2, 0.05);
+      });
+
+      // 粒子上升
+      const attr = pGeo.attributes.position;
+      for (let i = 0; i < N; i++) {
+        let y = attr.getY(i) + speeds[i];
+        if (y > 3.2) y = 0;
+        attr.setY(i, y);
       }
+      attr.needsUpdate = true;
+
+      // 屏幕急闪
+      flash.style.boxShadow = (t % 0.6 < 0.3)
+        ? 'inset 0 0 120px 30px rgba(255,40,40,.5)'
+        : 'inset 0 0 120px 30px rgba(255,40,40,0)';
     }
+
     controls.update();
     renderer.render(scene, camera);
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
   });
   </script>
 </body>

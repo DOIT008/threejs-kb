@@ -17,6 +17,9 @@ const cases = manifest.filter((m) => m.selfContained)
 const THREE_BUILD_DIR = path.join(ROOT, 'node_modules', 'three', 'build')
 const THREE_EXAMPLES_DIR = path.join(ROOT, 'node_modules', 'three', 'examples', 'jsm')
 const hasLocalThree = fs.existsSync(THREE_BUILD_DIR)
+// typeface 字体不在 npm 包里，单独存了一份在 public/fonts；校验时把 CDN 请求映射到它
+const LOCAL_FONT = path.join(ROOT, 'docs', 'public', 'fonts', 'helvetiker_regular.typeface.json')
+const hasLocalFont = fs.existsSync(LOCAL_FONT)
 
 const CHROME_CANDIDATES = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -72,6 +75,15 @@ try {
           await route.continue()
         }
       })
+      if (hasLocalFont) {
+        await page.route(/\/typeface\.json(\?.*)?$/, async (route) => {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json; charset=utf-8',
+            body: fs.readFileSync(LOCAL_FONT)
+          })
+        })
+      }
     }
     const errors = []
     page.on('console', (msg) => {

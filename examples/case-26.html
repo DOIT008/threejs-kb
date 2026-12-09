@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>分形粒子树</title>
+<title>布料模拟 · Verlet</title>
 <style>
   body { margin: 0; overflow: hidden; }
   #tip {
@@ -21,121 +21,143 @@
 </script>
 </head>
 <body>
-<div id="tip">分形树：递归 + InstancedMesh · 落叶粒子 · 拖拽转视角</div>
+<div id="tip">布上按住鼠标可以揪住一角拖动 · 空白处拖动转视角</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x10141f);
-scene.fog = new THREE.Fog(0x10141f, 12, 30);
+scene.background = new THREE.Color(0x141824);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(6, 5, 9);
+camera.position.set(0, 0, 9);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 2.2));
-const sun = new THREE.DirectionalLight(0xffeecc, 2);
-sun.position.set(4, 9, 5);
-scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(3, 5, 6);
+scene.add(light);
 
-const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(7, 64),
-  new THREE.MeshStandardMaterial({ color: 0x1e2a22, roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
+const W = 6, H = 4, NX = 24, NY = 16;
+const geo = new THREE.PlaneGeometry(W, H, NX, NY);
+const pos = geo.attributes.position;
+const count = pos.count;
+const idx = (iy, ix) => iy * (NX + 1) + ix;
 
-// ---------- 1. 递归生成所有枝桠 ----------
-const branches = [];
-const UP = new THREE.Vector3(0, 1, 0);
-function grow(start, dir, len, radius, depth) {
-  const end = start.clone().addScaledVector(dir, len);
-  branches.push({ start, end, radius, depth });
-  if (depth === 0) return;                       // 递归终止条件，必须有！
-  for (let i = 0; i < 3; i++) {
-    const nd = dir.clone();
-    nd.applyAxisAngle(UP, (i - 1) * 0.8);         // 绕竖轴散开
-    nd.applyAxisAngle(new THREE.Vector3(1, 0, 0), 0.35 + Math.random() * 0.3); // 再向外倾
-    nd.normalize();
-    grow(end, nd, len * 0.72, radius * 0.68, depth - 1);
-  }
+// 记录每个粒子的「当前位置」和「上一帧位置」——Verlet 不存速度
+const cur = new Float32Array(count * 3);
+const prev = new Float32Array(count * 3);
+const pinned = new Uint8Array(count);
+const colors = new Float32Array(count * 3);
+for (let i = 0; i < count; i++) {
+  cur[i*3] = prev[i*3] = pos.getX(i);
+  cur[i*3+1] = prev[i*3+1] = pos.getY(i);
+  cur[i*3+2] = prev[i*3+2] = pos.getZ(i);
+  const iy = Math.floor(i / (NX + 1)), ix = i % (NX + 1);
+  const c = ((ix + iy) % 2) ? 0x4ecdc4 : 0xff6b6b;
+  const col = new THREE.Color(c);
+  colors[i*3] = col.r; colors[i*3+1] = col.g; colors[i*3+2] = col.b;
 }
-grow(new THREE.Vector3(0, 0, 0), UP.clone(), 2.2, 0.24, 5);
+geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+for (let ix = 0; ix <= NX; ix++) pinned[idx(0, ix)] = 1; // 顶边钉住
 
-// ---------- 2. 用 InstancedMesh 一次画完所有枝桠 ----------
-const tree = new THREE.InstancedMesh(
-  new THREE.CylinderGeometry(1, 1, 1, 8),
-  new THREE.MeshStandardMaterial({ roughness: 0.9 }),
-  branches.length
-);
-const dummy = new THREE.Object3D();
-const dir = new THREE.Vector3();
-const mid = new THREE.Vector3();
-const trunkColor = new THREE.Color(0x6b4a2f);
-const leafColor = new THREE.Color(0x7ddc6b);
-branches.forEach((b, i) => {
-  dir.subVectors(b.end, b.start);
-  const len = dir.length();
-  dir.normalize();
-  mid.addVectors(b.start, b.end).multiplyScalar(0.5);
-  dummy.position.copy(mid);
-  dummy.quaternion.setFromUnitVectors(UP, dir);   // 把圆柱的 Y 轴对齐到枝条方向
-  dummy.scale.set(b.radius, len, b.radius);
-  dummy.updateMatrix();
-  tree.setMatrixAt(i, dummy.matrix);
-  tree.setColorAt(i, trunkColor.clone().lerp(leafColor, (5 - b.depth) / 5));
-});
-tree.instanceMatrix.needsUpdate = true;
-tree.instanceColor.needsUpdate = true;
-const treeGroup = new THREE.Group();
-treeGroup.add(tree);
-scene.add(treeGroup);
+// 结构约束：相邻点之间保持原长（横 + 竖）
+const links = [];
+for (let iy = 0; iy <= NY; iy++) for (let ix = 0; ix < NX; ix++)
+  links.push([idx(iy, ix), idx(iy, ix + 1), W / NX]);
+for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix <= NX; ix++)
+  links.push([idx(iy, ix), idx(iy + 1, ix), H / NY]);
 
-// ---------- 3. 飘落的叶子粒子 ----------
-const N = 900;
-const p = new Float32Array(N * 3);
-const speeds = new Float32Array(N);
-for (let i = 0; i < N; i++) {
-  p[i*3]   = (Math.random() - 0.5) * 9;
-  p[i*3+1] = Math.random() * 9;
-  p[i*3+2] = (Math.random() - 0.5) * 9;
-  speeds[i] = 0.6 + Math.random() * 1.2;
-}
-const pgeo = new THREE.BufferGeometry();
-pgeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
-const leaves = new THREE.Points(pgeo, new THREE.PointsMaterial({
-  color: 0xffe06b, size: 0.09, transparent: true, opacity: 0.9,
-  depthWrite: false
+const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+  vertexColors: true, side: THREE.DoubleSide, roughness: 0.85
 }));
-scene.add(leaves);
+scene.add(cloth);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0, 2.5, 0);
 
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const hit = new THREE.Vector3();
+let grabbed = -1;
+
+function setPointer(e) {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+}
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!raycaster.ray.intersectPlane(dragPlane, hit)) return;
+  let best = -1, bestD = Infinity;
+  for (let i = 0; i < count; i++) {
+    if (pinned[i]) continue;
+    const dx = cur[i*3] - hit.x, dy = cur[i*3+1] - hit.y;
+    const d = dx*dx + dy*dy;
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (bestD > 0.6 * 0.6) return;           // 离布太远就当作点空白
+  grabbed = best;
+  controls.enabled = false;
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  if (grabbed < 0) return;
+  setPointer(e);
+  if (raycaster.ray.intersectPlane(dragPlane, hit)) {
+    cur[grabbed*3] = hit.x;
+    cur[grabbed*3+1] = hit.y;
+    cur[grabbed*3+2] = 0;
+    prev[grabbed*3] = hit.x;               // 同步上一帧，避免松手瞬间获得巨大速度
+    prev[grabbed*3+1] = hit.y;
+    prev[grabbed*3+2] = 0;
+  }
+});
+function release() { grabbed = -1; controls.enabled = true; }
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+const DT2 = (1 / 60) ** 2;                 // 固定时间步，布料模拟更稳定
 let last = performance.now();
 renderer.setAnimationLoop(() => {
   const now = performance.now();
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   const t = now / 1000;
-  treeGroup.rotation.z = Math.sin(t * 0.8) * 0.03;   // 整棵树轻轻摇
 
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < count; i++) {
+    if (pinned[i] || i === grabbed) continue;
     const o = i * 3;
-    p[o+1] -= speeds[i] * dt;
-    p[o]   += Math.sin(t * 1.5 + i) * 0.004;         // 左右微微飘
-    if (p[o+1] < 0) {                                // 落地 → 回到树顶
-      p[o+1] = 8 + Math.random() * 2;
-      p[o]   = (Math.random() - 0.5) * 9;
-      p[o+2] = (Math.random() - 0.5) * 9;
+    const x = cur[o], y = cur[o+1], z = cur[o+2];
+    const wind = Math.sin(t * 3 + x * 1.5 + y) * 14 + 6;
+    cur[o]   = x + (x - prev[o])   * 0.99;
+    cur[o+1] = y + (y - prev[o+1]) * 0.99 - 9.8 * DT2;   // 重力
+    cur[o+2] = z + (z - prev[o+2]) * 0.99 + wind * DT2;  // 风
+    prev[o] = x; prev[o+1] = y; prev[o+2] = z;
+  }
+
+  // 多迭代几次约束，布才「挺」；迭代 1~2 次会像丝绸一样软
+  for (let k = 0; k < 6; k++) {
+    for (const [a, b, rest] of links) {
+      const ao = a*3, bo = b*3;
+      const dx = cur[bo]-cur[ao], dy = cur[bo+1]-cur[ao+1], dz = cur[bo+2]-cur[ao+2];
+      const d = Math.hypot(dx, dy, dz) || 1e-6;
+      const f = (d - rest) / d * 0.5;
+      const ox = dx*f, oy = dy*f, oz = dz*f;
+      if (!pinned[a] && a !== grabbed) { cur[ao]+=ox; cur[ao+1]+=oy; cur[ao+2]+=oz; }
+      if (!pinned[b] && b !== grabbed) { cur[bo]-=ox; cur[bo+1]-=oy; cur[bo+2]-=oz; }
     }
   }
-  pgeo.attributes.position.needsUpdate = true;
+
+  for (let i = 0; i < count; i++) {
+    pos.setXYZ(i, cur[i*3], cur[i*3+1], cur[i*3+2]);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
   controls.update();
   renderer.render(scene, camera);
 });
@@ -147,4 +169,4 @@ addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+</html>

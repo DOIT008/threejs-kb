@@ -2,16 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>昼夜切换</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>多点触控手势</title>
 <style>
-  body { margin: 0; overflow: hidden; }
-  #ui {
-    position: fixed; left: 16px; bottom: 16px; color: #fff;
-    font: 14px/1.8 sans-serif; background: rgba(0,0,0,.5);
-    padding: 10px 14px; border-radius: 8px;
+  body { margin: 0; overflow: hidden; touch-action: none; }
+  canvas { display: block; touch-action: none; }
+  #hud {
+    position: fixed; left: 12px; top: 12px; color: #fff;
+    font: 13px/1.7 sans-serif; background: rgba(0,0,0,.55);
+    padding: 8px 12px; border-radius: 8px; pointer-events: none;
   }
-  #ui input { vertical-align: middle; width: 220px; }
-  #ui button { margin-left: 8px; cursor: pointer; }
 </style>
 <script type="importmap">
 {
@@ -23,150 +23,124 @@
 </script>
 </head>
 <body>
-<div id="ui">时间 <input id="time" type="range" min="0" max="1" step="0.001" value="0.28">
-  <span id="label">06:43</span> <button id="auto">自动：开</button></div>
+<div id="hud">单指旋转 · 双指缩放/转动 · 桌面：鼠标拖动 + 滚轮</div>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x87ceeb, 25, 70);
+scene.background = new THREE.Color(0x11151f);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
-camera.position.set(10, 7, 14);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 6);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 
-// 三套颜色：白天、黄昏、夜晚
-const SKY_DAY = new THREE.Color(0x87ceeb);
-const SKY_DUSK = new THREE.Color(0xff9251);
-const SKY_NIGHT = new THREE.Color(0x050a18);
-const GROUND_DAY = new THREE.Color(0x6ba85c);
-const GROUND_NIGHT = new THREE.Color(0x182028);
-const skyColor = new THREE.Color();
-const clamp = THREE.MathUtils.clamp;
-const smooth = THREE.MathUtils.smoothstep;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(4, 6, 5);
+scene.add(light);
 
-// 光源：太阳（暖白）、月亮（冷蓝）、环境补光
-const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
-sunLight.castShadow = true;
-scene.add(sunLight);
-const moonLight = new THREE.DirectionalLight(0x88aaff, 0);
-scene.add(moonLight);
-const hemi = new THREE.HemisphereLight(0xffffff, 0x556644, 2);
-scene.add(hemi);
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(80, 80),
-  new THREE.MeshStandardMaterial({ color: 0x6ba85c, roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const buildingMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.8 });
-for (let i = 0; i < 6; i++) {
-  const h = 2 + Math.random() * 4;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(2, h, 2), buildingMat);
-  b.position.set((i - 2.5) * 4, h / 2, -6 - (i % 2) * 3);
-  b.castShadow = true;
-  scene.add(b);
+// 要被手势操控的模型组
+const model = new THREE.Group();
+scene.add(model);
+model.add(new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.1, 0.36, 128, 20),
+  new THREE.MeshStandardMaterial({ color: 0x4ecdc4, roughness: 0.3, metalness: 0.4 })
+));
+const colors = [0xff6b6b, 0xffd166, 0x8b7cf6];
+for (let i = 0; i < 3; i++) {
+  const a = i / 3 * Math.PI * 2;
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 20, 20),
+    new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.35 })
+  );
+  m.position.set(Math.cos(a) * 2.2, Math.sin(a) * 2.2, 0);
+  model.add(m);
 }
 
-// 太阳 / 月亮的可视小球
-const sunBall = new THREE.Mesh(
-  new THREE.SphereGeometry(1.6, 24, 24),
-  new THREE.MeshBasicMaterial({ color: 0xffe08a })
-);
-const moonBall = new THREE.Mesh(
-  new THREE.SphereGeometry(1.1, 24, 24),
-  new THREE.MeshBasicMaterial({ color: 0xdce8ff })
-);
-scene.add(sunBall, moonBall);
-
-// 星空：一次性生成 1000 个点，靠透明度控制显隐
-const N = 1000;
-const sp = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) {
-  const a = Math.random() * Math.PI * 2;
-  const b = Math.random() * 0.9 + 0.08;      // 只在地平线以上
-  const r = 90;
-  sp[i*3]   = Math.cos(a) * Math.cos(b) * r;
-  sp[i*3+1] = Math.sin(b) * r;
-  sp[i*3+2] = Math.sin(a) * Math.cos(b) * r;
-}
-const sgeo = new THREE.BufferGeometry();
-sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-const starMat = new THREE.PointsMaterial({
-  color: 0xffffff, size: 0.5, transparent: true, opacity: 0, depthWrite: false
-});
-const stars = new THREE.Points(sgeo, starMat);
-scene.add(stars);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.target.set(0, 2, -3);
-
-const slider = document.getElementById('time');
-const label = document.getElementById('label');
-const btn = document.getElementById('auto');
-let auto = true;
-let time = 0.28;
-btn.addEventListener('click', () => {
-  auto = !auto;
-  btn.textContent = `自动：${auto ? '开' : '关'}`;
-});
-
-function applyTime(t) {
-  const angle = (t - 0.25) * Math.PI * 2;
-  const h = Math.sin(angle);                     // 太阳高度 -1 ~ +1
-  const day = smooth(h, -0.12, 0.2);             // 白天程度 0~1
-  const night = 1 - day;
-
-  // 天空：夜 → 昼插值，靠近地平线时再混一点黄昏橘
-  skyColor.copy(SKY_NIGHT).lerp(SKY_DAY, day);
-  skyColor.lerp(SKY_DUSK, clamp(1 - Math.abs(h) * 4, 0, 1) * 0.7);
-  scene.background = skyColor;
-  scene.fog.color.copy(skyColor);
-  ground.material.color.copy(GROUND_NIGHT).lerp(GROUND_DAY, day);
-
-  // 灯光：太阳升高时变白变亮，月亮反之
-  sunLight.position.set(Math.cos(angle) * 30, h * 30, 8);
-  sunLight.color.set(0xffb070).lerp(new THREE.Color(0xffffff), smooth(h, 0, 0.5));
-  sunLight.intensity = day * 2.5;
-  moonLight.position.set(-Math.cos(angle) * 30, -h * 30, -8);
-  moonLight.intensity = night * 0.7;
-  hemi.intensity = 0.15 + day * 1.9;
-
-  sunBall.position.copy(sunLight.position).multiplyScalar(1.6);
-  moonBall.position.copy(moonLight.position).multiplyScalar(1.6);
-  starMat.opacity = night;
-
-  const minutes = Math.floor(t * 24 * 60);
-  label.textContent = `${String(Math.floor(minutes / 60)).padStart(2,'0')}:${String(minutes % 60).padStart(2,'0')}`;
+// 工具：取所有手指坐标、两点距离、两点连线夹角
+const pts = e => Array.from(e.touches, t => ({ x: t.clientX, y: t.clientY }));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+const TAU = Math.PI * 2;
+function angleDiff(now, before) {
+  let d = now - before;
+  while (d > Math.PI) d -= TAU;              // 处理 +π / -π 的跳变
+  while (d < -Math.PI) d += TAU;
+  return d;
 }
 
-let last = performance.now();
-renderer.setAnimationLoop(() => {
-  const now = performance.now();
-  const dt = Math.min((now - last) / 1000, 0.05);
-  last = now;
-  if (auto) {
-    time = (time + dt * 0.02) % 1;              // 约 50 秒走完一天
-    slider.value = time;
-  } else {
-    time = Number(slider.value);
+let prev = [];
+let lastDist = 0, lastAngle = 0;
+const hud = document.getElementById('hud');
+function updateHud() {
+  hud.textContent = `缩放 ${model.scale.x.toFixed(2)}× · `
+    + `Y ${Math.round(model.rotation.y * 180 / Math.PI)}° · `
+    + `Z ${Math.round(model.rotation.z * 180 / Math.PI)}°`;
+}
+
+renderer.domElement.addEventListener('touchstart', e => {
+  e.preventDefault();                        // 阻止浏览器滚动/双击缩放
+  const now = pts(e);
+  if (now.length === 2) { lastDist = dist(now[0], now[1]); lastAngle = angle(now[0], now[1]); }
+  prev = now;
+}, { passive: false });
+
+renderer.domElement.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const now = pts(e);
+  if (now.length === 1 && prev.length === 1) {
+    model.rotation.y += (now[0].x - prev[0].x) * 0.01;
+    model.rotation.x += (now[0].y - prev[0].y) * 0.01;
+  } else if (now.length === 2 && prev.length === 2) {
+    const d = dist(now[0], now[1]);
+    const a = angle(now[0], now[1]);
+    if (lastDist > 0) {
+      const s = THREE.MathUtils.clamp(d / lastDist, 0.5, 2); // 单帧最多放大/缩小 2 倍
+      model.scale.multiplyScalar(s);
+      model.scale.clampScalar(0.4, 4);
+    }
+    model.rotation.z += angleDiff(a, lastAngle);
+    lastDist = d; lastAngle = a;
   }
-  applyTime(time);
-  stars.rotation.y += dt * 0.005;
-  controls.update();
+  prev = now;
+  updateHud();
+}, { passive: false });
+
+function endTouch(e) {
+  e.preventDefault();
+  prev = pts(e);                             // 剩几根手指就从几根继续
+  if (prev.length < 2) lastDist = 0;
+}
+renderer.domElement.addEventListener('touchend', endTouch, { passive: false });
+renderer.domElement.addEventListener('touchcancel', endTouch, { passive: false });
+
+// 桌面兜底：鼠标拖动旋转 + 滚轮缩放
+let dragging = false, mx = 0, my = 0;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') return;     // 触摸交给上面的 touch 事件
+  dragging = true; mx = e.clientX; my = e.clientY;
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  model.rotation.y += (e.clientX - mx) * 0.01;
+  model.rotation.x += (e.clientY - my) * 0.01;
+  mx = e.clientX; my = e.clientY;
+  updateHud();
+});
+addEventListener('pointerup', () => { dragging = false; });
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  model.scale.multiplyScalar(e.deltaY > 0 ? 0.92 : 1.08);
+  model.scale.clampScalar(0.4, 4);
+  updateHud();
+}, { passive: false });
+
+renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
-
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -174,4 +148,4 @@ addEventListener('resize', () => {
 });
 </script>
 </body>
-</html>
+</html>
