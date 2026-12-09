@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REVISION } from './version.mjs';
 
 const docs = 'docs';
 // 访问密码门：内联脚本（哈希校验，源码不含明文密码）
@@ -37,7 +38,7 @@ const base = rawBase.startsWith('/') ? rawBase : ('/' + String(rawBase).replace(
 export default defineConfig({
   base,
   title: 'Three.js 知识库',
-  description: '通俗易懂的 Three.js 学习手册 · 基于 r187',
+  description: '通俗易懂的 Three.js 学习手册 · 基于 ${REVISION}',
   lang: 'zh-CN',
   lastUpdated: true,
   cleanUrls: true,

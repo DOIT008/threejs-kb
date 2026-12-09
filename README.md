@@ -1,6 +1,6 @@
 # Three.js 知识库（r187）
 
-通俗易懂的 Three.js 学习手册，101 篇内容，从零基础到实战，每章都有「大白话」解释和可运行代码。含可交互的 3D 演示、数字孪生/数字工厂实战、生产级优化专题。
+通俗易懂的 Three.js 学习手册，102 篇内容，从零基础到实战，每章都有「大白话」解释和可运行代码。含可交互的 3D 演示、数字孪生/数字工厂实战、生产级优化专题。
 
 教程按**由浅入深**编排：每章内部结构统一为「是什么 → 怎么用 → 深一层（为什么）→ 踩坑与生产」；跨章节的四级阅读顺序见 [7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>) 的「由浅入深」一节。
 
@@ -19,7 +19,7 @@ npm run docs:dev      # 打开 http://localhost:5173
 
 ### 2. 纯 Markdown 文件
 
-`docs/` 下是 101 个内容篇（外加首页与目录索引 2 个 `.md`），按 13 个分组目录组织，可直接用任何 Markdown 编辑器打开。`docs/README.md` 是目录索引。
+`docs/` 下是 102 个内容篇（外加首页与目录索引 2 个 `.md`），按 13 个分组目录组织，可直接用任何 Markdown 编辑器打开。`docs/README.md` 是目录索引。
 
 ### 3. 线上访问（GitHub Pages）
 
@@ -98,11 +98,23 @@ node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这�
 node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
-node scripts/verify-api.mjs          # API 真实性校验：从 r187 源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache.json 可删，脚本会重建）
-node scripts/audit-deprecated.mjs    # 弃用 API 审计：扫描文档涉及的核心类与 addons，列出 r187 的 @deprecated 标记（报告在 deprecated-audit.json；升级版本时设 THREE_TAG=r188 即可复用）
+node scripts/verify-api.mjs          # API 真实性校验：从当前版本源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache-rNNN.json 按版本隔离，可删，脚本会重建）
+node scripts/audit-deprecated.mjs    # 弃用 API 审计：扫描文档涉及的核心类与 addons，列出当前版本的 @deprecated 标记（报告在 deprecated-audit.json；临时审计其他版本设 THREE_TAG=r188）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错；自动用本地 node_modules/three 拦截 CDN，避免网络抖动（本机需装 Chrome/Edge）
+node scripts/verify-version.mjs      # 版本漂移守卫：检查脚本硬编码、依赖一致性、缓存隔离、案例 CDN 版本（可进 CI）
 ```
+
+### Three.js 版本升级
+
+版本串集中在 `scripts/version.mjs`，升级一条命令搞定，无需手工全局替换：
+
+```bash
+node scripts/bump-version.mjs r188 --dry-run   # 预览改动 + 需人工判断的正文位置
+node scripts/bump-version.mjs r188             # 执行（要求工作区干净），生成 UPGRADE-TODO.md
+```
+
+脚本自动改 URL / 依赖 / CDN / 官方链接标记并删旧缓存；正文里的版本号叙述（如「r183 废弃 Clock」这类历史事实、章节名「动画循环（r187 新写法）」）**不自动改**，逐条列在 `UPGRADE-TODO.md` 供人工判断。完整流程见 [09 · Three.js 版本升级预案](</09-生产级专题/05 · Three.js 版本升级预案>)。
 
 ## 每篇文档的三维度
 
@@ -112,7 +124,7 @@ node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批�
 
 ## 15 篇精读专题
 
-从 101 篇内容中精选 15 篇“真正讲透”的专题：渲染闭环、三件套职责、几何体与材质、坐标变换、光照阴影、动画循环、射线拾取、纹理贴图、模型加载、后期处理、着色器、内存管理、glTF 优化、性能剖析、Vue3 响应式边界。每篇顶部有「精读专题 N / 15」路线标识，末尾有定制的「精读验收」区块：一句话本质、心智模型、最小验证实验、错误定位表、生产检查清单、不该这么做、串联阅读。
+从 102 篇内容中精选 15 篇“真正讲透”的专题：渲染闭环、三件套职责、几何体与材质、坐标变换、光照阴影、动画循环、射线拾取、纹理贴图、模型加载、后期处理、着色器、内存管理、glTF 优化、性能剖析、Vue3 响应式边界。每篇顶部有「精读专题 N / 15」路线标识，末尾有定制的「精读验收」区块：一句话本质、心智模型、最小验证实验、错误定位表、生产检查清单、不该这么做、串联阅读。
 
 内容维护在 `scripts/deep-dives.mjs`，调整文案后重跑该脚本即可幂等更新，不会重复插入。
 

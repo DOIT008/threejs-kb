@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
 import { chromium } from 'playwright-core'
+import { NPM_VERSION } from './version.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const EX_DIR = path.join(ROOT, 'examples')
@@ -57,7 +58,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } })
     const page = await ctx.newPage()
     if (hasLocalThree) {
-      await page.route('https://unpkg.com/three@0.187.0/**', async (route) => {
+      await page.route(`https://unpkg.com/three@${NPM_VERSION}/**`, async (route) => {
         const url = route.request().url()
         let local = null
         if (url.includes('/build/')) {
@@ -92,7 +93,7 @@ try {
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`))
     page.on('requestfailed', (req) => {
       const url = req.url()
-      if (/three@0\.187\.0/.test(url)) errors.push(`requestfailed: ${url} ${req.failure()?.errorText || ''}`)
+      if (url.includes(`three@${NPM_VERSION}`)) errors.push(`requestfailed: ${url} ${req.failure()?.errorText || ''}`)
     })
     let canvas = false
     let webgl = false

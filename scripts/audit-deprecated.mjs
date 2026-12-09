@@ -1,15 +1,17 @@
-// 弃用 API 审计：扫描文档实际涉及的 r187 源码文件，找出 @deprecated / console.warn(deprecated) 标记。
+// 弃用 API 审计：扫描文档实际涉及的当前版本源码文件，找出 @deprecated / console.warn(deprecated) 标记。
 // 用法：node scripts/audit-deprecated.mjs
 // 输出：控制台报告 + deprecated-audit.json（已加入 .gitignore）
-// 版本升级时改 RAW 里的 r187 即可复用；网络慢时可多跑几次，脚本只报抓到的文件。
+// 版本来自 scripts/version.mjs；可用 THREE_TAG 环境变量临时覆盖（如审计新版预览）。
+// 网络慢时可多跑几次，脚本只报抓到的文件。
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
+import { REVISION } from './version.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOCS = path.join(ROOT, 'docs')
-const RAW = process.env.THREE_TAG || 'r187'
+const RAW = process.env.THREE_TAG || REVISION
 const BASE = `https://raw.githubusercontent.com/mrdoob/three.js/${RAW}/`
 const PROXY = process.env.HTTPS_PROXY || process.env.https_proxy || ''
 

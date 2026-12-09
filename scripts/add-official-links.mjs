@@ -1,20 +1,22 @@
-// 为 06-API速查手册 的每篇文档插入 three.js r187 官方 API 出处链接。
+// 为 06-API速查手册 的每篇文档插入当前版本官方 API 出处链接。
 // 幂等：已插入过的文档会跳过，可重复运行。
 // 用法：node scripts/add-official-links.mjs
+// 版本来自 scripts/version.mjs；升级时 bump-version.mjs 会先替换旧 MARK 再调本脚本。
 import fs from 'node:fs'
 import path from 'node:path'
+import { REVISION } from './version.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DOC_DIR = path.join(ROOT, 'docs', '06-API速查手册')
 const BASE = 'https://threejs.org/docs/pages/'
-const MARK = '官方文档（r187）'
+const MARK = `官方文档（${REVISION}）`
 
 const map = {
   'API 01 · 全局约定与常量.md': [
     ['MathUtils', 'MathUtils'],
     ['Color', 'Color'],
     ['Object3D', 'Object3D'],
-    ['常量源码 constants.js（r187）', 'https://github.com/mrdoob/three.js/blob/r187/src/constants.js'],
+    [`常量源码 constants.js（${REVISION}）`, `https://github.com/mrdoob/three.js/blob/${REVISION}/src/constants.js`],
   ],
   'API 02 · Object3D 全参考.md': [
     ['Object3D', 'Object3D'],

@@ -179,6 +179,7 @@ export default defineConfig({
       { text: "02 · glTF 优化管线", link: "/09-生产级专题/02 · glTF 优化管线" },
       { text: "03 · 性能剖析与调优", link: "/09-生产级专题/03 · 性能剖析与调优" },
       { text: "04 · WebGPU 迁移实战", link: "/09-生产级专题/04 · WebGPU 迁移实战" },
+      { text: "05 · Three.js 版本升级预案", link: "/09-生产级专题/05 · Three.js 版本升级预案" },
     ]
   },
   {

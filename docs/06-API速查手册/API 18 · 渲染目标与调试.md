@@ -274,3 +274,14 @@ scene.add(new THREE.PolarGridHelper(10, 16));
 4. 加 `AxesHelper` 确认坐标系和相机位置
 5. 检查 `camera.position` 和 `mesh.position` 的距离
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [API 04 · 相机全参考](</06-API速查手册/API 04 · 相机全参考>)
+- [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>)
+
+:::
+<!-- /backlinks -->

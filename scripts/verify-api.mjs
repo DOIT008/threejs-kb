@@ -1,14 +1,16 @@
-// API 真实性校验：从 r187 源码抽取每个类的真实方法清单，
+// API 真实性校验：从当前版本源码抽取每个类的真实方法清单，
 // 扫描 21 篇 API 手册里所有声称的 API，逐条比对，输出可疑清单。
 // 用法：node scripts/verify-api.mjs
+// 版本来自 scripts/version.mjs（升级时改那里即可）
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { RAW, REVISION } from './version.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_DIR = path.join(ROOT, 'docs', '06-API速查手册')
-const RAW = 'https://raw.githubusercontent.com/mrdoob/three.js/r187/src/'
-const CACHE = path.join(ROOT, 'api-methods-cache.json')
+// 缓存按版本隔离：升级到 r188 后不会误用 r187 的方法清单
+const CACHE = path.join(ROOT, `api-methods-cache-${REVISION}.json`)
 
 // 1) 从 Three.Core.js 拿 class→source 路径映射（离线时用缓存重建）
 const coreUrl = RAW + 'Three.Core.js'

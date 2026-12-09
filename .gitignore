@@ -10,6 +10,8 @@ Thumbs.db
 .vscode/
 
 # API 校验缓存与报告（verify-api.mjs / audit-deprecated.mjs 生成）
-api-methods-cache.json
+# 缓存按版本隔离：api-methods-cache-rNNN.json，升级时旧的会被 bump-version.mjs 删除
+api-methods-cache-*.json
 api-verify-report.json
 deprecated-audit.json
+UPGRADE-TODO.md
