@@ -15,7 +15,7 @@ npm install
 npm run docs:dev      # 打开 http://localhost:5173
 ```
 
-> 前提：`npm config get omit` 不能是 `dev`。本项目已把 vitepress 放进 `dependencies` 规避该问题。字体实验室用到 `troika-three-text`（SDF 文字），也已列入 `dependencies`。
+> 前提：`npm config get omit` 不能是 `dev`。本项目已把 vitepress 放进 `dependencies` 规避该问题。3D 文字全部走 Three.js 原生方案（TextGeometry + FontLoader + CSS2DRenderer），无额外依赖。
 
 ### 2. 纯 Markdown 文件
 

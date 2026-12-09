@@ -77,8 +77,8 @@ let lastDist = 0, lastAngle = 0;
 const hud = document.getElementById('hud');
 function updateHud() {
   hud.textContent = `缩放 ${model.scale.x.toFixed(2)}× · `
-    + `Y ${Math.round(model.rotation.y * 180 / Math.PI)}° · `
-    + `Z ${Math.round(model.rotation.z * 180 / Math.PI)}°`;
+    + `Y ${Math.round(THREE.MathUtils.radToDeg(model.rotation.y))}° · `
+    + `Z ${Math.round(THREE.MathUtils.radToDeg(model.rotation.z))}°`;
 }
 
 renderer.domElement.addEventListener('touchstart', e => {

@@ -1,16 +1,14 @@
 <script setup>
 /**
- * 字体实验室：同一段文字，三种实现路线切换对比。
+ * 字体实验室：同一段文字，两条实现路线切换对比。
  * 1) TextGeometry —— 真几何体，挤出厚度，实时调参数
  * 2) CSS2DRenderer —— HTML 标签贴到 3D 坐标（支持中文）
- * 3) troika-three-text —— SDF 字形，任意 Unicode（支持中文）
  */
 import { ref, watch, onBeforeUnmount } from 'vue'
 import { useThreeStage } from '../composables/useThreeStage.js'
 import { FontLoader } from 'three/addons/loaders/FontLoader.js'
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js'
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
-import { Text as TroikaText } from 'troika-three-text'
 
 const el = ref(null)
 const mode = ref('geometry')
@@ -38,7 +36,6 @@ let font = null
 let textMesh = null
 let labelRenderer = null
 let labelObj = null
-let troikaText = null
 let renderCleanup = null
 
 function disposeText() {
@@ -53,17 +50,6 @@ function disposeText() {
     labelObj.element.remove()
     labelObj = null
   }
-  if (troikaText) {
-    troikaText.removeFromParent()
-    troikaText.dispose()
-    troikaText = null
-  }
-}
-
-function centerGeometry(geo) {
-  geo.computeBoundingBox()
-  const b = geo.boundingBox
-  geo.translate(-(b.max.x + b.min.x) / 2, -(b.max.y + b.min.y) / 2, -(b.max.z + b.min.z) / 2)
 }
 
 function buildGeometry() {
@@ -79,7 +65,7 @@ function buildGeometry() {
     bevelSize: bevel.value ? 0.02 : 0,
     bevelSegments: 3,
   })
-  centerGeometry(geo)
+  geo.center() // 内置居中，省去手算包围盒
   textMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
     color: 0x8fd4ff, metalness: 0.55, roughness: 0.25,
   }))
@@ -107,26 +93,10 @@ function buildCSS2D() {
   status.value = 'CSS2D：普通 HTML 元素，永远正对相机'
 }
 
-function buildTroika() {
-  disposeText()
-  troikaText = new TroikaText()
-  troikaText.text = label.value || '你好 3D'
-  troikaText.fontSize = 1
-  troikaText.color = 0x42b883
-  troikaText.anchorX = 'center'
-  troikaText.anchorY = 'middle'
-  troikaText.fillOpacity = 1
-  troikaText.outlineWidth = 0.012
-  troikaText.outlineColor = 0x0a2a1a
-  getWorld().add(troikaText)
-  troikaText.sync(() => { status.value = 'troika：SDF 字形，无需 typeface 字体' })
-}
-
 function rebuild() {
   if (!ready.value) return
   if (mode.value === 'geometry') buildGeometry()
-  else if (mode.value === 'css2d') buildCSS2D()
-  else buildTroika()
+  else buildCSS2D()
 }
 
 watch(ready, (v) => {
@@ -143,20 +113,19 @@ watch(ready, (v) => {
       textMesh.rotation.y = Math.sin(elapsed * 0.7) * 0.45
       textMesh.rotation.x = Math.sin(elapsed * 0.4) * 0.1
     }
-    if (troikaText) troikaText.rotation.y = Math.sin(elapsed * 0.7) * 0.45
   })
   // 字体按需加载：只有几何体模式才真正需要
   new FontLoader().load(
     FONT_URL,
     (f) => { font = f; if (mode.value === 'geometry') rebuild() },
     undefined,
-    () => { status.value = '字体加载失败，试试切到另两条路' }
+    () => { status.value = '字体加载失败，试试切到 CSS2D' }
   )
   rebuild()
 })
 
 watch(mode, rebuild)
-// 文字内容在三条路里都要同步；尺寸/倒角只在几何体模式有意义
+// 文字内容在两条路里都要同步；尺寸/倒角只在几何体模式有意义
 watch(label, rebuild)
 watch([size, depth, bevel], () => { if (mode.value === 'geometry') rebuild() })
 
@@ -175,13 +144,12 @@ onBeforeUnmount(() => {
   <div class="demo-box">
     <div ref="el" class="demo-canvas"></div>
     <div class="demo-panel">
-      <div class="demo-panel-title">字体实验室 · 三条路</div>
-      <p class="demo-panel-hint">同一段文字，三种实现方式。切换看「几何体 / HTML 标签 / SDF」的本质差别。</p>
+      <div class="demo-panel-title">字体实验室 · 两条路</div>
+      <p class="demo-panel-hint">同一段文字，两种实现方式。切换看「几何体 / HTML 标签」的本质差别。</p>
       <label>实现路线
         <select v-model="mode">
           <option value="geometry">① TextGeometry（真 3D 几何体）</option>
           <option value="css2d">② CSS2DRenderer（HTML 标签）</option>
-          <option value="troika">③ troika（SDF，支持中文）</option>
         </select>
       </label>
       <label>文字内容 <input v-model="label" type="text" maxlength="20" /></label>
@@ -191,8 +159,7 @@ onBeforeUnmount(() => {
         <label class="font-lab-check"><input v-model="bevel" type="checkbox" /> 开启倒角 bevel</label>
       </template>
       <p class="demo-panel-hint">{{ status }}</p>
-      <p class="demo-panel-hint" v-if="mode === 'css2d'">试试输入中文——HTML 标签天然支持。但它是平面的，永远正对相机，不会被 3D 物体遮挡。</p>
-      <p class="demo-panel-hint" v-if="mode === 'troika'">troika 用 SDF 渲染，任意 Unicode 都能显示。拖动可旋转场景，文字始终清晰不锯齿。</p>
+      <p class="demo-panel-hint" v-if="mode === 'css2d'">试试输入中文——HTML 标签天然支持。但它是平面的，永远正对相机，不会被 3D 物体遮挡。想做中文立体字，用 facetype.js 转字体 + TextGeometry。</p>
     </div>
   </div>
 </template>

@@ -437,6 +437,26 @@ new THREE.Sphere(center, radius)
 camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 ```
 
+### 别手写，用内置
+
+这些运算 Three.js 都有现成 API，手写既啰嗦又容易错（尤其边界和帧率问题）：
+
+| 手写代码 | 直接用内置 | 备注 |
+|---|---|---|
+| `geometry.computeBoundingBox()` + 反向 `translate()` | `geometry.center()` | 几何体居中，TextGeometry 必用 |
+| `Math.max(min, Math.min(max, v))` | `MathUtils.clamp(v, min, max)` | 限制范围，边界更清晰 |
+| `d * Math.PI / 180` | `MathUtils.degToRad(d)` | 度转弧度 |
+| `r * 180 / Math.PI` | `MathUtils.radToDeg(r)` | 弧度转度 |
+| `a + (b - a) * t` | `MathUtils.lerp(a, b, t)` | 线性插值 |
+| 固定 `t` 的 lerp 平滑跟随 | `MathUtils.damp(a, b, lambda, delta)` | 帧率无关，手感一致 |
+| `lo + Math.random() * (hi - lo)` | `MathUtils.randFloat(lo, hi)` | 随机浮点；整数用 `randInt` |
+| `Math.sqrt(a.x² + a.y² + ...)` | `vector.length()` / `a.distanceTo(b)` | 向量长度与距离 |
+| 循环遍历所有子物体 | `object.traverse(fn)` | 深度优先遍历整棵子树 |
+
+::: tip 不是所有手写都该替换
+教学场景手写是为了讲清原理（比如缓动实验室里 `startX + (endX - startX) * k` 展示插值公式），这种保留手写有意义。真正该换的是**实用代码里重复造轮子**的情况。
+:::
+
 <!-- api-pairings -->
 
 ## 常见搭配
@@ -454,6 +474,7 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
 - [Vue3-09 · 响应式避坑专章](</08-Vue3集成案例/Vue3-09 · 响应式避坑专章>)
 - [Vue3-10 · 完整实战 3D 产品配置器](</08-Vue3集成案例/Vue3-10 · 完整实战 3D 产品配置器>)
+- [03 · 设备状态与实时数据驱动](</10-数字孪生与数字工厂/03 · 设备状态与实时数据驱动>)
 - [05 · 动画缓动实验室](</11-交互实验室/05 · 动画缓动实验室>)
 - [案例 14 · 拖拽摆放物体](</12-更多实战案例/案例 14 · 拖拽摆放物体>)
 - [案例 15 · 第一人称漫游](</12-更多实战案例/案例 15 · 第一人称漫游>)
@@ -462,7 +483,7 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 - [案例 18 · 音频可视化](</12-更多实战案例/案例 18 · 音频可视化>)
 - [案例 19 · 多点触控手势](</12-更多实战案例/案例 19 · 多点触控手势>)
 - [案例 20 · 昼夜切换](</12-更多实战案例/案例 20 · 昼夜切换>)
-- [案例 21 · 物理弹跳](</12-更多实战案例/案例 21 · 物理弹跳>)
+- 另有 1 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
 <!-- /backlinks -->

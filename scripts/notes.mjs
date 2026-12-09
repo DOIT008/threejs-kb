@@ -92,8 +92,8 @@ export const notes = {
   },
   '04-进阶特性/17 · 3D 文字与字体.md': {
     when: '要在场景里放立体字、给物体挂中文标签，或者发现 TextGeometry 显示不出中文、字体文件 404 时。',
-    why: '3D 文字不是一种 API，而是三条不同的路：TextGeometry 做真立体字、CSS2DRenderer 做标签、troika 做中文与批量。它们的本质和边界完全不同，选错了会白忙。',
-    how: '先用「三条路」那张表按需求选型：片头立体字走 TextGeometry（先跑案例 13），场景标签走 CSS2DRenderer，中文 3D 走 troika。踩坑时查「性能与踩坑清单」。',
+    why: '3D 文字不是一种 API，而是两条不同的路：TextGeometry 做真立体字（中文用 facetype.js 自制字体）、CSS2DRenderer 做标签。它们的本质和边界完全不同，选错了会白忙。',
+    how: '先用「两条路」那张表按需求选型：片头立体字走 TextGeometry（先跑案例 13），中文 3D 字用 facetype.js 把 TTF 转成 typeface JSON，场景标签走 CSS2DRenderer。踩坑时查「性能与踩坑清单」。',
   },
 
   // 05 实战与排错：17/18/19 是实操、排错与资源索引，直接进正文，不加三维度块。

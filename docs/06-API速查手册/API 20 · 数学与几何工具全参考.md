@@ -165,7 +165,7 @@ tri.containsPoint(new THREE.Vector3(0.2, 0.2, 0))  // true
 const offset = camera.position.clone().sub(target)
 const sph = new THREE.Spherical().setFromVector3(offset)
 sph.theta += 0.01          // 水平环绕
-sph.phi = Math.max(0.1, Math.min(Math.PI - 0.1, sph.phi)) // 限制俯仰
+sph.phi = THREE.MathUtils.clamp(sph.phi, 0.1, Math.PI - 0.1) // 限制俯仰，用内置 clamp
 camera.position.copy(new THREE.Vector3().setFromSpherical(sph).add(target))
 camera.lookAt(target)
 ```

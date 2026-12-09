@@ -60,13 +60,8 @@ new FontLoader().load(
     });
 
     // 关键一步：把几何体居中，否则旋转时会绕左下角晃
-    geometry.computeBoundingBox();
-    const box = geometry.boundingBox;
-    geometry.translate(
-      -(box.max.x - box.min.x) / 2,
-      -(box.max.y - box.min.y) / 2,
-      -(box.max.z - box.min.z) / 2
-    );
+    // BufferGeometry 内置 center()，一行搞定（内部就是算包围盒再平移）
+    geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
       color: 0x8fd4ff,
