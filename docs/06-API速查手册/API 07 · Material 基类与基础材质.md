@@ -269,7 +269,7 @@ const material = new THREE.MeshMatcapMaterial({ matcap });
 
 ### 场景
 
-模型快速预览、 sculpture 展示、插画/速写渲染风、移动端省性能——凡是「不需要动态光照、又要好看」的场合。
+模型快速预览、雕塑展示、插画/速写渲染风、移动端省性能——凡是「不需要动态光照、又要好看」的场合。
 
 ## 六、MeshToonMaterial（卡通材质）
 
