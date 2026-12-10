@@ -225,7 +225,7 @@ scene.add(probe);
 | 属性 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `mapSize` | `Vector2` | `(512,512)` | 阴影贴图分辨率，越大越清晰越吃性能 |
-| `camera` | `Camera` | 正交/透视 | 阴影相机 |
+| `camera` | `Camera` | 见下方（每盏灯不同） | 阴影相机，由灯自带，**不能替换**，只能改它内部的参数 |
 | `bias` | `number` | `0` | 深度偏移，消除 shadow acne（常用 `-0.0001`） |
 | `normalBias` | `number` | `0` | 法线方向偏移，更推荐（常用 `0.02`） |
 | `radius` | `number` | `1` | 阴影模糊半径（PCF 下有效） |
@@ -242,16 +242,30 @@ scene.add(probe);
 
 ### 各灯的 shadow.camera
 
-| 灯 | 相机类型 | 需要调整的参数 |
-|---|---|---|
-| DirectionalLight | `OrthographicCamera` | `left/right/top/bottom`（阴影覆盖范围） |
-| SpotLight | `PerspectiveCamera` | `fov` 自动由 angle 算，可调 `near/far` |
-| PointLight | `PerspectiveCamera` ×6 | `near/far` |
+每盏灯的 `shadow.camera` 是**灯自带的**，类型由灯决定，不能自己 `new` 一个替换。相机类型不同，能调的参数也不同：
+
+| 灯 | 相机类型 | 覆盖范围怎么定 | 可调参数 |
+|---|---|---|---|
+| DirectionalLight | `OrthographicCamera` | `left/right/top/bottom`（默认 ±5） | `left/right/top/bottom`、`near/far`、`zoom` |
+| SpotLight | `PerspectiveCamera` | `fov` 由灯的 `angle` × `shadow.focus` 自动算 | `near/far`；`fov` 别直接改（会被覆盖），改 `angle` 或 `shadow.focus` |
+| PointLight | `PerspectiveCamera` ×6 | `fov` 固定 90°（立方体六面） | `near/far` |
+
+::: warning 常见误解：透视相机没有 left/right
+`left/right/top/bottom` 是**正交相机专属**的参数——只有平行光（DirectionalLight）的阴影相机才有。SpotLight、PointLight 用的是透视相机，**根本没有这四个属性**，写了也不生效。
+
+聚光灯想改阴影覆盖范围，正确做法是调灯的 `angle`（光锥张角）或 `shadow.focus`（阴影相机 fov 占 angle 的比例，0~1），而不是去找 `left/right`。源码里 `updateMatrices()` 每帧会用 `2 × angle × focus` 重算 `fov`，所以直接改 `camera.fov` 会被覆盖。
+:::
 
 ::: tip 大白话时间
-平行光的阴影相机默认范围只有 ±5 单位。场景大了，远处物体就没影子——必须扩大 `shadow.camera.left/right/top/bottom`。
+平行光的影子范围像**一块固定大小的方板**（正交相机），场景大了板子盖不住，要把 `left/right/top/bottom` 撑开。
+
+聚光灯的影子范围像**手电筒的光锥**（透视相机），锥角多大由 `angle` 决定，没有"方板的四条边"可调——这就是它没有 left/right 的原因。
 
 `bias` 和 `normalBias` 用来消除物体表面的条纹（shadow acne）。优先调 `normalBias`（从 0.02 开始），它比 bias 更不容易让影子「脱节」。
+:::
+
+::: warning 改完相机参数要刷新投影矩阵
+改了 `shadow.camera` 的 `left/right/top/bottom`、`fov`、`near`、`far` 或 `zoom` 之后，必须调一次 `light.shadow.camera.updateProjectionMatrix()`，否则改动不会生效（阴影范围还是旧的）。`mapSize` 则不需要。
 :::
 
 ### 阴影配置完整示例
@@ -321,6 +335,7 @@ shadowHelper.update();  // CameraHelper 也要更新
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
+- [07 · 光照与阴影](</02-核心概念/07 · 光照与阴影>)
 - [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>)
 - [Vue3-10 · 完整实战 3D 产品配置器](</08-Vue3集成案例/Vue3-10 · 完整实战 3D 产品配置器>)
 - [02 · 光照实验室](</11-交互实验室/02 · 光照实验室>)
