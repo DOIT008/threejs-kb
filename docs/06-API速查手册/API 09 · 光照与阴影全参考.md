@@ -250,6 +250,41 @@ scene.add(probe);
 | SpotLight | `PerspectiveCamera` | `fov` 由灯的 `angle` × `shadow.focus` 自动算 | `near/far`；`fov` 别直接改（会被覆盖），改 `angle` 或 `shadow.focus` |
 | PointLight | `PerspectiveCamera` ×6 | `fov` 固定 90°（立方体六面） | `near/far` |
 
+相机类型不同，阴影覆盖的形状也不同——这是理解「谁能调 left/right」的关键：
+
+<svg viewBox="0 0 680 270" width="100%" style="max-width:680px;display:block;margin:16px auto" xmlns="http://www.w3.org/2000/svg">
+  <text x="340" y="18" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="12">三种灯的阴影相机覆盖范围</text>
+
+  <text x="115" y="46" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="13" font-weight="600">平行光 · 正交方板</text>
+  <line x1="55" y1="70" x2="100" y2="130" stroke="var(--vp-c-text-2)" stroke-width="1.5"/>
+  <line x1="95" y1="70" x2="140" y2="130" stroke="var(--vp-c-text-2)" stroke-width="1.5"/>
+  <line x1="135" y1="70" x2="180" y2="130" stroke="var(--vp-c-text-2)" stroke-width="1.5"/>
+  <rect x="40" y="132" width="150" height="62" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <text x="115" y="166" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">left/right/top/bottom</text>
+  <text x="115" y="220" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">固定大小的方板</text>
+  <text x="115" y="240" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">场景大了要撑开四条边</text>
+
+  <text x="340" y="46" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="13" font-weight="600">聚光灯 · 透视光锥</text>
+  <circle cx="340" cy="72" r="5" fill="var(--vp-c-brand-1)"/>
+  <line x1="340" y1="77" x2="285" y2="185" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <line x1="340" y1="77" x2="395" y2="185" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <path d="M285 185 Q340 205 395 185" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5"/>
+  <text x="340" y="140" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">fov 由 angle 决定</text>
+  <text x="340" y="220" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">锥形，没有 left/right</text>
+  <text x="340" y="240" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">锥角靠 angle / focus 调</text>
+
+  <text x="565" y="46" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="13" font-weight="600">点光源 · 立方体六面</text>
+  <rect x="525" y="95" width="80" height="80" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <rect x="543" y="113" width="80" height="80" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5"/>
+  <line x1="525" y1="95" x2="543" y2="113" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <line x1="605" y1="95" x2="623" y2="113" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <line x1="525" y1="175" x2="543" y2="193" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <line x1="605" y1="175" x2="623" y2="193" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <circle cx="565" cy="135" r="4" fill="var(--vp-c-brand-1)"/>
+  <text x="565" y="220" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">6 个 90° 透视相机</text>
+  <text x="565" y="240" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">全方位，只能调 near/far</text>
+</svg>
+
 ::: warning 常见误解：透视相机没有 left/right
 `left/right/top/bottom` 是**正交相机专属**的参数——只有平行光（DirectionalLight）的阴影相机才有。SpotLight、PointLight 用的是透视相机，**根本没有这四个属性**，写了也不生效。
 

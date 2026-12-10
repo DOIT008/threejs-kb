@@ -143,6 +143,43 @@ mesh.getWorldPosition(p); // p 现在是世界坐标
 | `worldToLocal(vector)` | `Vector3` | `Vector3` | 世界坐标 → 局部坐标（原地修改向量） |
 | `localToWorld(vector)` | `Vector3` | `Vector3` | 局部坐标 → 世界坐标 |
 
+一个顶点要从「自己坐标系里的数」变成「屏幕上的像素」，得经过一条变换链。`position / rotation / scale` 只是起点，中间要经过局部矩阵、世界矩阵、相机矩阵、投影矩阵——每一步都对应一个 `matrix*`：
+
+<svg viewBox="0 0 680 225" width="100%" style="max-width:680px;display:block;margin:16px auto" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="coordArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <text x="340" y="18" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="12">一个顶点从局部到屏幕，依次乘上这些矩阵</text>
+
+  <rect x="24" y="60" width="126" height="52" rx="7" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <text x="87" y="80" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">局部坐标</text>
+  <text x="87" y="98" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">position 等属性</text>
+
+  <rect x="184" y="60" width="126" height="52" rx="7" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <text x="247" y="80" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">局部 → 父</text>
+  <text x="247" y="98" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">matrix</text>
+
+  <rect x="344" y="60" width="126" height="52" rx="7" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <text x="407" y="80" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">世界坐标</text>
+  <text x="407" y="98" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">matrixWorld</text>
+
+  <rect x="504" y="60" width="152" height="52" rx="7" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <text x="580" y="80" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="12">相机 → 屏幕</text>
+  <text x="580" y="98" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">matrixWorldInverse + projection</text>
+
+  <line x1="152" y1="86" x2="181" y2="86" stroke="var(--vp-c-brand-1)" stroke-width="1.5" marker-end="url(#coordArrow)"/>
+  <line x1="312" y1="86" x2="341" y2="86" stroke="var(--vp-c-brand-1)" stroke-width="1.5" marker-end="url(#coordArrow)"/>
+  <line x1="472" y1="86" x2="501" y2="86" stroke="var(--vp-c-brand-1)" stroke-width="1.5" marker-end="url(#coordArrow)"/>
+
+  <text x="407" y="140" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="12">localToWorld() / worldToLocal() 就是在这两端之间换算</text>
+  <line x1="87" y1="160" x2="580" y2="160" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <text x="87" y="182" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">自身坐标系</text>
+  <text x="580" y="182" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">世界坐标系</text>
+  <text x="340" y="210" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="11">父对象再多层，也只是把 matrixWorld 一层层乘上去</text>
+</svg>
+
 ### 朝向与移动
 
 | 方法 | 参数 | 说明 |

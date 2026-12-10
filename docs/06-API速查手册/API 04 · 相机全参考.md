@@ -240,6 +240,39 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 
 ## 六、相机选择速查
 
+两种相机的视锥形状不同，直接决定了「近大远小」的有无——看图就明白为什么产品展示用透视、图纸用正交：
+
+<svg viewBox="0 0 680 275" width="100%" style="max-width:680px;display:block;margin:16px auto" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="frustumArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <text x="175" y="20" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="13" font-weight="600">透视相机 · PerspectiveCamera</text>
+  <text x="505" y="20" text-anchor="middle" fill="var(--vp-c-text-1)" font-size="13" font-weight="600">正交相机 · OrthographicCamera</text>
+
+  <polygon points="60,145 285,65 285,225" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <line x1="125" y1="122" x2="125" y2="168" stroke="var(--vp-c-divider)" stroke-width="1.5"/>
+  <circle cx="60" cy="145" r="4" fill="var(--vp-c-brand-1)"/>
+  <rect x="145" y="140" width="10" height="10" fill="var(--vp-c-text-2)"/>
+  <rect x="248" y="130" width="30" height="30" fill="var(--vp-c-text-2)"/>
+  <text x="120" y="116" fill="var(--vp-c-text-2)" font-size="12">near</text>
+  <text x="272" y="58" fill="var(--vp-c-text-2)" font-size="12">far</text>
+  <text x="78" y="128" fill="var(--vp-c-text-1)" font-size="12">fov</text>
+  <text x="172" y="256" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="12">边缘发散 → 物体近大远小</text>
+
+  <rect x="390" y="72" width="250" height="146" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-brand-1)" stroke-width="1.5"/>
+  <line x1="455" y1="72" x2="455" y2="218" stroke="var(--vp-c-divider)" stroke-width="1.5"/>
+  <line x1="595" y1="72" x2="595" y2="218" stroke="var(--vp-c-divider)" stroke-width="1.5"/>
+  <rect x="468" y="129" width="28" height="28" fill="var(--vp-c-text-2)"/>
+  <rect x="578" y="129" width="28" height="28" fill="var(--vp-c-text-2)"/>
+  <text x="450" y="66" fill="var(--vp-c-text-2)" font-size="12">near</text>
+  <text x="590" y="66" fill="var(--vp-c-text-2)" font-size="12">far</text>
+  <text x="378" y="78" text-anchor="end" fill="var(--vp-c-text-2)" font-size="12">top</text>
+  <text x="378" y="216" text-anchor="end" fill="var(--vp-c-text-2)" font-size="12">bottom</text>
+  <text x="515" y="256" text-anchor="middle" fill="var(--vp-c-text-2)" font-size="12">边缘平行 → 远近一样大</text>
+</svg>
+
 | 需求 | 用哪个 |
 |---|---|
 | 常规 3D 场景、产品展示 | PerspectiveCamera |
