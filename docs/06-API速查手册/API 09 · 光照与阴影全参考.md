@@ -268,24 +268,80 @@ scene.add(probe);
 改了 `shadow.camera` 的 `left/right/top/bottom`、`fov`、`near`、`far` 或 `zoom` 之后，必须调一次 `light.shadow.camera.updateProjectionMatrix()`，否则改动不会生效（阴影范围还是旧的）。`mapSize` 则不需要。
 :::
 
-### 阴影配置完整示例
+### 按灯抄：三种投影灯的阴影配置
+
+能投影的只有三种灯。下面按灯给出「开箱即用」的数值——直接抄，再按场景微调：
+
+| 灯 | `mapSize` 常用 | 相机关键设置 | 特有坑 |
+|---|---|---|---|
+| **DirectionalLight**（太阳） | 2048 | 正交范围撑开盖住场景 `left/right/top/bottom` | `target` 必须 `scene.add`，否则方向算不出来 |
+| **SpotLight**（舞台灯） | 1024 | `angle` 定光锥、`near/far` 定深度 | `penumbra` 只柔化**光照**边缘，不柔化**阴影**边缘 |
+| **PointLight**（灯泡） | 1024（×6 面） | `near` 别太小、`far` 定范围 | 6 个面 = 渲染 6 遍，最贵；移动端慎用 |
+
+**① 平行光（DirectionalLight）—— 最常用**
 
 ```js
 const sun = new THREE.DirectionalLight(0xffffff, 3);
 sun.position.set(10, 15, 10);
+sun.target.position.set(0, 0, 0);
+scene.add(sun, sun.target);            // target 一定要加进场景！
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 0.5;
-sun.shadow.camera.far = 50;
-sun.shadow.camera.left = -15;
+sun.shadow.camera.left = -15;          // 正交范围要盖住整个场景
 sun.shadow.camera.right = 15;
 sun.shadow.camera.top = 15;
 sun.shadow.camera.bottom = -15;
-sun.shadow.bias = -0.0001;
-sun.shadow.normalBias = 0.02;
-sun.shadow.radius = 2;
+sun.shadow.camera.near = 0.5;
+sun.shadow.camera.far = 50;
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.normalBias = 0.02;          // 消条纹，比 bias 温和
 scene.add(sun);
 ```
+
+::: warning 平行光的头号坑：target 忘了 add
+`sun.target` 不在场景里时，它的世界矩阵不会更新，灯光方向会算错或不生效。记得 `scene.add(sun, sun.target)` 一起加。
+:::
+
+**② 聚光灯（SpotLight）—— 舞台/手电**
+
+```js
+const spot = new THREE.SpotLight(0xffffff, 100, 0, Math.PI / 6, 0.4, 2);
+spot.position.set(0, 10, 0);
+spot.target.position.set(0, 0, 0);
+scene.add(spot, spot.target);          // 同平行光，target 要进场景
+spot.castShadow = true;
+spot.shadow.mapSize.set(1024, 1024);
+spot.shadow.camera.near = 0.5;
+spot.shadow.camera.far = 30;
+spot.shadow.focus = 1;                 // 阴影 fov 占 angle 的比例
+spot.shadow.radius = 3;                // 想柔化「阴影」边缘靠它，不是 penumbra
+```
+
+::: warning 聚光灯的两个坑
+- **`penumbra` 不管阴影**：构造参数里的 `penumbra` 柔化的是**光照锥的明暗过渡**，影子边缘的软硬由 `shadow.radius`（PCF）或 `blurSamples`（VSM）决定。想让影子边缘变软，调后者。
+- **`far` 可能被 `distance` 接管**：源码里 `shadow.camera.far = light.distance || camera.far`——灯的 `distance` 设了非 0 值时，会覆盖你设的 `shadow.camera.far`。想让影子更远，改灯的 `distance` 才有效。
+:::
+
+**③ 点光源（PointLight）—— 最贵**
+
+```js
+const bulb = new THREE.PointLight(0xffffff, 50, 0, 2);
+bulb.position.set(0, 5, 0);
+bulb.castShadow = true;
+bulb.shadow.mapSize.set(1024, 1024);   // 每一面都是 1024²，共 6 张
+bulb.shadow.camera.near = 0.5;         // 别设太小：fov 90° 下近处深度精度掉得快
+bulb.shadow.camera.far = 30;
+bulb.shadow.bias = -0.0001;
+scene.add(bulb);
+```
+
+::: warning 点光源的坑：近裁剪面别贪小
+点光源相机 `fov` 固定 90°（立方体六面），`near` 设得太小（比如 0.01）会让深度精度急剧下降，影子边缘出现锯齿和漏光。默认 `0.5` 通常够用。更重要的是**它渲染 6 遍场景**，移动端尽量别用它投影，改用平行光或聚光灯模拟。
+:::
+
+::: tip 三者的共同套路
+不管哪种灯，起手都是四件事：`castShadow = true` → 设 `shadow.mapSize` → 调 `shadow.camera`（范围/near/far）→ 调 `normalBias`/`bias` 消条纹。区别只在相机类型和特有坑上——平行光要撑开正交范围、聚光灯要小心 `penumbra` 与 `distance`、点光源要控制代价。
+:::
 
 ## 十、灯光性能排序
 
