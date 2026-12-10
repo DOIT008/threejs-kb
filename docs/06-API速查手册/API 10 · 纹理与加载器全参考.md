@@ -93,6 +93,13 @@ new THREE.Texture(image, mapping, wrapS, wrapT, magFilter, minFilter, format, ty
 | `toJSON(meta)` | 序列化 |
 | `updateMatrix()` | 手动更新 UV 矩阵 |
 
+::: tip 这几个什么时候用
+- **`needsUpdate = true`**：最高频。凡是**运行时改了纹理内容**——给 `DataTexture` 填了新数组、用 canvas 画了新图案、`VideoTexture` 之外的动态更新——都必须置 `true`，否则改了不生效。初始化时也要置一次。
+- **`clone()`**：一张图想用出不同效果（比如同一个贴图一个平铺、一个拉伸）时克隆它，**共享 image 数据但参数独立**——比重新加载省显存。改克隆体的 `repeat`/`offset` 不影响原图。
+- **`dispose()`**：纹理不用时释放显存，切场景、换贴图时记得调。
+- **`offset` / `repeat` / `rotation`**（属性，非方法）+ `updateMatrix()`：做 UV 平铺、滚动（如流动的岩浆、传送带）时调这些参数。设了 `wrapS/wrapT = RepeatWrapping` 后改 `repeat` 就能平铺；一般 Three.js 会自动更新矩阵，只有手动接管时才调 `updateMatrix()`。
+:::
+
 ### 像素格式 format
 
 `AlphaFormat`、`RGBFormat`、`RGBAFormat`（默认）、`LuminanceFormat`、`RedFormat`、`RGFormat`、`RedIntegerFormat`、`DepthFormat`、`DepthStencilFormat`

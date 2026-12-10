@@ -121,6 +121,35 @@ material.onBeforeCompile = (shader) => {
 `transparent` 和 `opacity` 必须**一起用**。只设 `opacity: 0.5` 而不设 `transparent: true`，物体还是完全不透明——这是超高频的新手坑。
 :::
 
+### 贴图配套属性速查（r187）
+
+挂贴图只是第一步——大多数贴图还要配一个「开关 / 强度 / 颜色空间」才生效。只挂不配，轻则没效果，重则颜色发灰。这张表覆盖 90% 的日常用法：
+
+| 贴图 | 必须配套设置 | 读取通道 | 颜色空间 | 高频坑 |
+|---|---|---|---|---|
+| `map` 颜色 | `color` 保持默认白（白×贴图=原色）；贴图设 `SRGBColorSpace` | RGB | **sRGB** | 忘记设 sRGB → 画面发灰发暗 |
+| `normalMap` 法线 | `normalScale`（默认 1,1，太强调小到 0.5）；几何体要有 `uv` | RGB | 线性 | 凹凸方向反了 → `normalScale.y = -1` |
+| `roughnessMap` 粗糙度 | `roughness` 作乘数（默认 1）；要有 `uv` | **G** | 线性 | 和金属度共用一张图时只读 G |
+| `metalnessMap` 金属度 | `metalness` 作乘数；非金属模型这项设 0 更准 | **B** | 线性 | 与粗糙共用一张图时只读 B |
+| `aoMap` 环境遮蔽 | `aoMapIntensity`；**还要第二套 UV**（`channel = 1` → `uv1`，见 [API 06](</06-API速查手册/API 06 · 几何体全参考>)） | **R** | 线性 | 不配 UV → 完全没效果，最高频坑 |
+| `emissiveMap` 自发光 | `emissive` **必须设成非黑**（默认黑会把发光吃掉）+ `emissiveIntensity`；贴图设 sRGB | RGB | **sRGB** | 只挂图不设 `emissive` → 一片黑 |
+| `displacementMap` 位移 | `displacementScale` / `displacementBias`；几何体**分段数要够** | R（`.x`） | 线性 | 分段少 → 位移出棱角或没变化 |
+| `alphaMap` 透明度 | `transparent: true` 或 `alphaTest`；`opacity` 作乘数 | **G** | 线性 | 不设 `transparent` → 完全不透明 |
+
+**一个省显存技巧**：`aoMap`(R)、`roughnessMap`(G)、`metalnessMap`(B) 读的是同一张图的不同通道，所以业界把它们打包成一张 **ORM / ARM 图**：
+
+```js
+const orm = loader.load('/textures/wood_orm.jpg'); // 线性，别设 sRGB
+material.aoMap = orm;          // 读 R
+material.roughnessMap = orm;   // 读 G
+material.metalnessMap = orm;   // 读 B
+// 三张贴图 → 一个文件、一次采样
+```
+
+::: warning 颜色贴图 vs 数据贴图
+只有颜色类（`map`、`emissiveMap`）设 `THREE.SRGBColorSpace`；法线 / 粗糙 / 金属 / AO / 位移 / 透明都是**数据**，保持默认线性。设错了颜色会偏亮或偏暗。
+:::
+
 ## 二、MeshBasicMaterial（基础材质）
 
 不受光照影响的纯色/纯贴图材质。相当于「自带颜色、不吃饭」——再黑的房间它也照常显示，所以调试和 UI 最爱用它。

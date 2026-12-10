@@ -94,6 +94,16 @@ const geometry = new THREE.BufferGeometry();
 | `toJSON()` | — | 序列化 |
 | `dispose()` | — | **释放 GPU 显存** |
 
+::: tip 这几个什么时候用
+- **`computeVertexNormals()`**：自己用 `setAttribute('position', ...)` 手搓几何体后，必须调它算法线，否则光照全是黑的。
+- **`computeBoundingBox()` / `computeBoundingSphere()`**：改过顶点位置后调一次，更新包围盒/球。做射线拾取、视锥剔除、碰撞检测时 Three.js 靠它判断，不更新会「明明看得见却被剔掉」。
+- **`computeTangents()`**：用**法线贴图**前要调（且几何体必须有 `uv` 和 `normal`），否则法线贴图算不出正确的切线空间。
+- **`center()`**：模型导入后不在原点、想让它居中，一行 `geometry.center()` 搞定，不用手算包围盒再平移。
+- **`translate() / rotateX() / applyMatrix4()`**：**直接改顶点数据**（永久生效），和 `mesh.position`（改物体变换、不动顶点）是两回事。要合并几何体、烘焙变换时用前者。
+- **`setDrawRange()`**：只画几何体的一部分顶点/索引，做进度揭示、分段绘制时用。
+- **`dispose()`**：几何体不再用时释放显存。删物体时 `scene.remove()` 不够，必须补上它，否则切几次场景就泄漏。
+:::
+
 ### 内置属性名
 
 | 名称 | 分量数 | 说明 |
@@ -104,6 +114,25 @@ const geometry = new THREE.BufferGeometry();
 | `uv1` / `uv2` / `uv3` | 2 | 多套 UV（aoMap 用 uv1） |
 | `color` | 3 或 4 | 顶点颜色 |
 | `tangent` | 4 | 切线（法线贴图） |
+
+::: warning uv2 的老写法在 r187 会失效
+很多老教程这么写，想给 AO 贴图准备第二套 UV：
+
+```js
+// ❌ 老写法：r187 下 aoMap 默认走 channel 0（uv），这份 uv2 用不上
+geometry.setAttribute('uv2', new THREE.Float32BufferAttribute(geometry.attributes.uv.array, 2))
+```
+
+r187 用 `texture.channel` 决定贴图读哪套 UV（`0→uv`、`1→uv1`、`2→uv2`），且「第二套」标准名已改成 **`uv1`**。正确写法是给贴图显式指定通道：
+
+```js
+// ✅ 新写法
+geometry.setAttribute('uv1', new THREE.Float32BufferAttribute(geometry.attributes.uv.array, 2))
+aoTexture.channel = 1;  // 告诉 AO 贴图去读 uv1
+```
+:::
+
+**参考**：[材质贴图配套属性](</06-API速查手册/API 07 · Material 基类与基础材质>)
 
 ### 自定义几何体模板
 

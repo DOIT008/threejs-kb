@@ -116,6 +116,27 @@ const renderer = new THREE.WebGLRenderer({
 | `setScissor(x, y, width, height)` | 4 个数字 | 设置裁剪区域 |
 | `setScissorTest(boolean)` | `boolean` | 开关裁剪测试 |
 
+::: tip 这几个什么时候用
+平时单画面渲染，这三个都用不上。它们是为**一个 canvas 画多个画面**准备的：
+
+- **分屏**（双人游戏左右各一台相机）：`setViewport` 指定画到哪块，`render` 两次各画一半。
+- **小地图**：主画面画完，用 `setViewport` + `setScissor` 把小地图画到角落。
+- **`setScissorTest`** 是剪裁开关，设了 scissor 必须先 `setScissorTest(true)` 才生效，画完记得关掉。
+
+```js
+renderer.setScissorTest(true);
+renderer.setViewport(0, 0, w / 2, h);   // 左半屏
+renderer.setScissor(0, 0, w / 2, h);
+renderer.render(scene, cameraL);
+renderer.setViewport(w / 2, 0, w / 2, h); // 右半屏
+renderer.setScissor(w / 2, 0, w / 2, h);
+renderer.render(scene, cameraR);
+renderer.setScissorTest(false);
+```
+
+`getDrawingBufferSize()` 拿的是**乘过像素比的实际像素尺寸**（比如 CSS 800×600、pixelRatio=2 → 1600×1200），做截图、读像素时用它，别用 `getSize()`。
+:::
+
 ### 渲染
 
 | 方法 | 参数 | 说明 |
@@ -135,6 +156,13 @@ const renderer = new THREE.WebGLRenderer({
 | `copyTextureToTexture(...)` | 多参数 | 纹理间复制 |
 | `readRenderTargetPixels(rt, x, y, w, h, buffer, activeCubeFaceIndex)` | 多参数 | 读取渲染目标像素 |
 
+::: tip 这几个什么时候用
+- **`compile()` / `compileAsync()`**：解决**首帧卡顿**。模型或场景第一次出现时，GPU 要现编译 shader，会卡一下。进场景前先 `await renderer.compileAsync(scene, camera)` 把 shader 提前编译好，玩家就感觉不到。做加载进度条时尤其有用。
+- **`setAnimationLoop()` vs `requestAnimationFrame()`**：日常写动画两者都行，但**做 VR/XR 必须用 `setAnimationLoop()`**——它能拿到头显的刷新节奏。另外要停止直接传 `null`，比 `cancelAnimationFrame` 好管理。
+- **`setClearColor()` / `clear()`**：一般不用管，渲染器每帧自动清屏。只有**自己控制多遍渲染**（离屏、后期处理）时才手动设清屏色和清缓冲。
+- **`setRenderTarget()`**：切换到离屏渲染目标，镜面反射、后期处理、把画面当贴图都用得上，详见 [API 18](</06-API速查手册/API 18 · 渲染目标与调试>)。别忘了渲染完切回 `null`。
+:::
+
 ### 生命周期
 
 | 方法 | 说明 |
@@ -144,6 +172,11 @@ const renderer = new THREE.WebGLRenderer({
 | `forceContextRestore()` | 恢复上下文 |
 | `getContext()` | 返回底层 WebGL 上下文 |
 | `getContextAttributes()` | 返回上下文属性 |
+
+::: tip 这几个什么时候用
+- **`dispose()`**：组件卸载、离开页面时调，释放 GPU 资源。Vue/React 里在 `onUnmounted` 调它，配合 [路由切换与资源清理](</08-Vue3集成案例/Vue3-08 · 路由切换与资源清理>)。
+- **`forceContextLoss()`**：**平时别用**。它是主动丢弃 WebGL 上下文，专门用来测试「资源到底释放干净没有」——调用后如果显存没降，说明有泄漏。正常业务代码不碰。
+:::
 
 ## 四、info 渲染统计
 

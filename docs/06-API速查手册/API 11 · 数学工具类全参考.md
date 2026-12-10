@@ -131,6 +131,14 @@ const screen = v.clone().project(camera); // 转屏幕坐标
 `applyMatrix4` 用于**位置**变换（含平移旋转缩放），`transformDirection` 用于**方向**变换（只旋转缩放，不平移）。法线向量用后者。
 :::
 
+::: tip 这几个什么时候用
+- **`project(camera)` / `unproject(camera)`**：3D 坐标 ↔ 屏幕坐标的桥梁。想把一个 3D 物体的位置转成屏幕像素（做 HTML 标签跟随、UI 指向 3D 物体）用 `project`；反过来从屏幕点还原到 3D 空间用 `unproject`（射线拾取的底层原理）。
+- **`applyQuaternion(q)`**：把一个点/方向按物体的旋转转过去。比如算「物体local空间某个偏移点在世界哪」时用它。
+- **`setFromMatrixPosition(m)` / `setFromMatrixScale(m)`**：从变换矩阵里单独提取位置或缩放，做矩阵分解、动画插值时用。
+- **`cross()` / `crossVectors()`**：求两个向量的叉积，得到垂直于它们的法线。算平面法线、判断左右方向时用。
+- **`lerp(v, alpha)`**：两向量间插值，`alpha` 0→1。做平滑跟随、相机缓动的基础。
+:::
+
 ## 三、Vector4
 
 四维向量 `(x, y, z, w)`，比 Vector3 多一个 `w` 分量。
