@@ -174,6 +174,50 @@ new THREE.BufferAttribute(array, itemSize, normalized)
 | `clone()` / `copy()` | 克隆 / 复制 |
 | `array` | 只读访问底层数组 |
 
+### 先搞懂 Float32Array：顶点数据为什么不用普通数组
+
+新手写自定义几何体，第一个撞上的就是 `new Float32Array([...])`——明明用普通数组 `[1, 2, 3]` 更顺手，为什么非要套一层？这是整个 BufferGeometry 体系的地基，值得先讲透。
+
+::: tip 大白话时间
+`Float32Array` 是 JavaScript 的**类型化数组（TypedArray）**：一段连续内存里的 32 位浮点数。普通数组 `[1, 2, 3]` 是 JS 对象，元素东一块西一块存着，还带各种额外信息；`Float32Array` 则像一排紧挨着的格子，每个格子固定 4 字节，里面只有数字。
+
+GPU 要的就是这种「整齐、连续、纯数字」的内存块——它能整块拷过去，不用逐个拆 JS 对象。所以 Three.js 的顶点数据全都用它。
+:::
+
+**三个为什么**：
+
+1. **为什么不用普通数组**：GPU 和 JS 是两套内存。上传数据时，普通 JS 数组得先逐个转换再拷贝，慢；`Float32Array` 的内存布局和 GPU 要求的一致，可以整块传输。
+2. **为什么是 32 位（float32）不是 64 位**：显卡着色器原生算 32 位单精度浮点。用 JS 默认的 64 位双精度（Number）反而要降级转换，还多占一倍显存。float32 精度约 7 位有效数字，做 3D 坐标够用。
+3. **为什么长度是 `count * 3`**：位置是三维向量，每个顶点 3 个数，第 i 个顶点的数据就在 `array[i*3]`、`array[i*3+1]`、`array[i*3+2]`。这就是构造时 `itemSize=3` 的含义——Three.js 按它把一维数组切成一组组顶点。
+
+**各种 TypedArray 分别用在哪**（不是所有属性都用 Float32Array）：
+
+| 数组类型 | 典型用途 | 说明 |
+|---|---|---|
+| `Float32Array` | 顶点位置、法线、UV、颜色 | 默认选择，浮点属性几乎都用它 |
+| `Uint16Array` | 顶点索引（`setIndex`） | 顶点数 < 65535 时够用，省显存；传普通数组时 Three.js 会自动选 |
+| `Uint32Array` | 顶点索引 | 索引值 ≥ 65535（大网格）时 Three.js 自动升级到它 |
+| `Uint8Array` + `normalized: true` | 颜色、UV 等 | 整数 0~255 自动映射成着色器里的 0~1，比 float32 省 4 倍显存 |
+| `Float32BufferAttribute` | 上面所有浮点场景 | **便捷类**，直接传普通数组即可，内部自动 `new Float32Array(...)` |
+
+所以前面的自定义模板可以简化——不必手动 `new Float32Array`：
+
+```js
+// 等价写法：便捷类帮你转成 TypedArray
+geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+  -1,-1,0,  1,-1,0,  0,1,0
+], 3));
+// 索引传普通数组，Three.js 自动挑 Uint16/Uint32
+geometry.setIndex([0, 1, 2]);
+```
+
+::: warning 高频坑
+- **长度必须是 `itemSize` 的整数倍**：position 用 `itemSize=3`，数组长度就得是 3 的倍数，否则最后几个数凑不成顶点，渲染错位。
+- **定长，不能 `push` / `splice`**：TypedArray 建好长度就固定了。粒子系统想"加粒子"得预先开够空间，用重置代替增删（见 [粒子系统的粒子池](</04-进阶特性/15 · 粒子系统>)）。
+- **大坐标精度会抖**：float32 只有约 7 位有效数字，场景坐标到几十万时相邻位置会并到同一个值、物体抖动。超大模型要「相机相对原点」（把场景移到相机附近再渲染），别硬扛大坐标。
+- **`normalized` 只对整数类型有意义**：给 `Float32Array` 设 `normalized: true` 不起作用；它是把 `Uint8Array` 的 0~255 映射到 0~1 用的。
+:::
+
 ## 三、内置几何体完整参数
 
 ### BoxGeometry（立方体）
