@@ -39,7 +39,7 @@
 ### 怎么用这篇
 
 照「鼠标坐标转 NDC」那节把像素换算写对，再调 setFromCamera 和 intersectObjects。物体多到卡时再看 BVH 那节做加速。
-## 一、Raycaster（射线投射器）
+## 一、Raycaster（射线投射器） {#raycaster}
 
 ```js
 new THREE.Raycaster(origin, direction, near, far)
