@@ -47,8 +47,8 @@ https://DOIT008.github.io/threejs-kb/
 | 目录 | 内容 | 篇数 |
 |---|---|---|
 | `docs/` | Markdown 源文件（VitePress 用） | 106（含 README、首页与知识关系图） |
-| `docs/.vitepress/theme/components/` | 11 个交互组件源码（材质/几何体/变换/Playground/光照/相机/拾取/缓动/粒子/辉光/字体） | 11 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/弃用审计/案例抽取/浏览器校验等） | 23 |
+| `docs/.vitepress/theme/components/` | 13 个交互组件源码（材质/几何体/变换/Playground/案例Playground/光照/相机/拾取/缓动/粒子/辉光/字体/主题切换） | 13 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/弃用审计/案例抽取/案例Playground 数据与注入/浏览器校验等） | 26 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 32 |
 
@@ -104,6 +104,9 @@ node scripts/verify-api.mjs          # API 真实性校验：从当前版本源�
 node scripts/audit-deprecated.mjs    # 弃用 API 审计：扫描文档涉及的核心类与 addons，列出当前版本的 @deprecated 标记（报告在 deprecated-audit.json；临时审计其他版本设 THREE_TAG=r188）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错；自动用本地 node_modules/three 拦截 CDN，避免网络抖动（本机需装 Chrome/Edge）
+node scripts/gen-case-playground-data.mjs  # 从案例 md 提取 html 代码块，生成 CasePlayground 数据源 JSON（案例源码变动后重跑）
+node scripts/inject-case-playground.mjs    # 给案例页顶部注入 <CasePlayground case-id="..." />（幂等；新增案例后重跑）
+node scripts/verify-playground.mjs   # 浏览器实测案例 Playground：iframe 真实渲染 + 源码编辑/实时刷新/记忆/恢复（先起 serve-dist.mjs）
 node scripts/verify-version.mjs      # 版本漂移守卫：检查脚本硬编码、依赖一致性、缓存隔离、案例 CDN 版本（可进 CI）
 ```
 
