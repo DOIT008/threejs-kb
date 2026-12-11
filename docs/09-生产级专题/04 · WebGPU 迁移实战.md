@@ -308,6 +308,55 @@ TSL 里 `uniform` 是「旋钮」，改 `uniform.value` 就能实时改效果，
 不用急着把所有项目一夜之间迁到 WebGPU。**新项目直接用**，**老项目慢慢迁**。反正有自动回退，就算用户暂时走的是 WebGL2，你的代码也是面向未来的——哪天浏览器都支持 WebGPU 了，用户什么都不用做就自动提速了。
 :::
 
+## 精读验收：这一篇到底讲透了什么
+
+::: tip 一句话本质
+WebGPURenderer 能自动回退 WebGL2，迁移主要是改导入和渲染器创建（异步 `init()`）；真正的工作量在把自定义 GLSL 着色器改成 TSL 节点材质。
+:::
+
+### 心智模型
+
+- WebGLRenderer 与 WebGPURenderer 是两套渲染器，但场景、相机、物体的写法基本不变——变的是渲染器创建（要 `await renderer.init()`）和材质系统。
+- 内置材质（MeshStandardMaterial 等）迁移几乎零成本；**只有自定义 ShaderMaterial 才需要改写**成 TSL 节点。
+- 自动回退是默认行为：不支持 WebGPU 的浏览器自动走 WebGL2，所以迁移后代码能覆盖全部用户。
+
+### 最小验证实验
+
+```js
+// 先只改渲染器，验证最小迁移能否跑起来
+import * as THREE from 'three/webgpu'
+const renderer = new THREE.WebGPURenderer({ antialias: true })
+await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
+// 其余 scene / camera / Mesh 代码一行不用改
+```
+
+### 出错时怎么定位
+
+| 症状 | 先查什么 |
+|---|---|
+| 画面空白、渲染器没工作 | 漏了 `await renderer.init()` |
+| 自定义材质洋红/失效 | ShaderMaterial 在 WebGPU 下不生效，要换 TSL 节点材质 |
+| 想强制走 WebGL 对比 | 构造时传 `forceWebGL: true` |
+| 旧设备不支持 | 确认自动回退是否开启，别主动禁用 |
+
+### 生产检查清单
+
+- [ ] 渲染器创建改成 `await renderer.init()`
+- [ ] 自定义 ShaderMaterial 全部改为 TSL 节点材质
+- [ ] 在不支持 WebGPU 的设备上验证过自动回退
+- [ ] 用 `forceWebGL: true` 对比过两种渲染的结果一致性
+- [ ] 兼容性清单里的项目逐条核对过
+
+### 什么时候不该这么做
+
+项目大量依赖 `onBeforeCompile` 改内置 shader、或用了一堆第三方后处理特效时，迁移成本高、收益不确定——这类项目先留在 WebGLRenderer，等生态跟上再说。新项目才优先考虑直接上 WebGPU。
+
+### 串联阅读
+
+- [着色器入门](</04-进阶特性/14 · 着色器入门>) —— Node Material / TSL 的入口
+- [性能优化](</04-进阶特性/16 · 性能优化>) —— 迁移后的性能对比基线
+- [后期处理全参考](</06-API速查手册/API 16 · 后期处理全参考>) —— 后处理的 WebGPU 兼容情况
+
 <!-- backlinks -->
 
 ::: info 被这些文档引用
