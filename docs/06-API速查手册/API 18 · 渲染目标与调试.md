@@ -280,8 +280,11 @@ scene.add(new THREE.PolarGridHelper(10, 16));
 ::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
+- [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [API 04 · 相机全参考](</06-API速查手册/API 04 · 相机全参考>)
+- [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>)
 - [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>)
+- [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
 
 :::
 <!-- /backlinks -->

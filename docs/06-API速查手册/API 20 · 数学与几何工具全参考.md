@@ -279,3 +279,13 @@ path.closePath()
 const shapes = path.toShapes()          // 带洞的轮廓会正确拆成 Shape + holes
 const geo = new THREE.ExtrudeGeometry(shapes, { depth: 1 })
 ```
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+:::
+<!-- /backlinks -->

@@ -133,7 +133,7 @@
         '<button id="kb-gate-ok" class="kb-gate-btn">进入知识库' +
           '<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>' +
         '</button>' +
-        '<div class="kb-gate-foot">🔒 受密码保护的内容</div>' +
+        '<div class="kb-gate-foot">🔒 受密码保护的内容 · 密码请向知识库作者索取（本地运行 docs:dev 无需密码）</div>' +
       '</div>';
     (document.body || document.documentElement).appendChild(box);
 

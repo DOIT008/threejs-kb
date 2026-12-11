@@ -212,3 +212,13 @@ clock.start() / stop() / reset();
 - 先定义 `CatmullRomCurve3` 路径，再喂给 `TubeGeometry` 生成管道，比手写顶点省事。
 - `curve.getPoints(n)` 采样出一串点，交给 `Points` 就能把路径可视化出来。
 :::
+
+<!-- backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+:::
+<!-- /backlinks -->

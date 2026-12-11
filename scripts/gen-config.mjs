@@ -18,7 +18,11 @@ let sidebar = '[\n';
 for (const g of groups) {
   const label = g.replace(/^\d+-/, '');
   const files = fs.readdirSync(path.join(docs, g)).filter(f => f.endsWith('.md')).sort();
-  sidebar += `  {\n    text: ${JSON.stringify(label)},\n    collapsed: false,\n    items: [\n`;
+  // 前四个入门分组默认展开（新手路径清晰），其余折叠，避免侧栏过长
+  const groupIndex = groups.indexOf(g);
+  const collapsed = groupIndex >= 4 ? 'true' : 'false';
+  sidebar += `  {\n    text: ${JSON.stringify(label)},\n    collapsed: ${collapsed},\n    items: [\n`;
+
   for (const f of files) {
     const name = f.replace(/\.md$/, '');
     sidebar += `      { text: ${JSON.stringify(name)}, link: ${JSON.stringify('/' + g + '/' + name)} },\n`;

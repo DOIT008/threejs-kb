@@ -1,11 +1,24 @@
 /* 等宽字体：优先使用本机安装的 JetBrains Maple Mono Regular；
-   未安装时回退到网页字体 JetBrains Mono + Maple Mono，保证线上一致可读。 */
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/400.css');
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.3.0/400.css');
-
+   未安装时回退到站点内置的本地字体文件（不依赖外部 CDN，国内可稳定加载）。 */
 @font-face {
   font-family: 'JetBrains Maple Mono';
   src: local('JetBrains Maple Mono Regular'), local('JetBrains Maple Mono');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Local';
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Maple Mono Local';
+  src: url('/fonts/maple-mono-latin-400-normal.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -208,7 +221,7 @@ html:root {
 
 /* 用更高优先级覆盖 VitePress 默认的 :root 等宽字体变量 */
 html:root {
-  --vp-font-family-mono: 'JetBrains Maple Mono', 'JetBrains Mono', 'Maple Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --vp-font-family-mono: 'JetBrains Maple Mono', 'JetBrains Mono Local', 'Maple Mono Local', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 
 /* 兜底：确保所有代码相关元素都走同一套等宽字体 */
