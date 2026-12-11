@@ -174,7 +174,7 @@ new THREE.BufferAttribute(array, itemSize, normalized)
 | `clone()` / `copy()` | 克隆 / 复制 |
 | `array` | 只读访问底层数组 |
 
-### 先搞懂 Float32Array：顶点数据为什么不用普通数组
+### 先搞懂 Float32Array：顶点数据为什么不用普通数组 {#float-array}
 
 新手写自定义几何体，第一个撞上的就是 `new Float32Array([...])`——明明用普通数组 `[1, 2, 3]` 更顺手，为什么非要套一层？这是整个 BufferGeometry 体系的地基，值得先讲透。
 
