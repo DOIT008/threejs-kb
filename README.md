@@ -95,6 +95,7 @@ node scripts/when-why-how.mjs        # 补齐「适用场景/设计初衷/上手
 node scripts/add-case-api-links.mjs   # 给案例集加「常用 API」链接（幂等，只标重点 API）
 node scripts/add-api-pairings.mjs    # 重点 API 手册加「常见搭配」，案例块升级为「相关 API · 常见搭配」（幂等，数据在 api-pairings.mjs）
 node scripts/deep-dives.mjs          # 为 15 篇精读专题注入路线标识与验收区块（幂等）
+node scripts/add-study-path.mjs      # 给 15 篇精读专题页首注入「精读路线 第N/15站」前后导航（幂等；依赖 deep-dive-guide 编号）
 node scripts/scan-links.mjs          # 公共模块：扫描全站 Markdown 内链，构建正反向引用图（供下面两个脚本复用）
 node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建）
 node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链

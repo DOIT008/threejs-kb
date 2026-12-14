@@ -10,14 +10,11 @@ hero:
     alt: Three.js
   actions:
     - theme: brand
-      text: 快速开始
-      link: /01-基础入门/01 · Three.js 是个啥
+      text: 7 天速成路线
+      link: /00-学习路径/01 · 7 天学习路线图
     - theme: alt
-      text: 浏览案例
-      link: /07-实战案例集/案例 00 · 怎么用这些例子
-    - theme: alt
-      text: 知识关系图
-      link: /00-学习路径/05 · 知识关系图
+      text: 从第一个场景开始
+      link: /01-基础入门/03 · 第一个 3D 场景
 
 features:
   - icon: 🌱
@@ -31,7 +28,7 @@ features:
     details: 动画循环、鼠标控制器、射线拾取，让你的场景「活」起来。
   - icon: 📖
     title: API 速查手册
-    details: 22 章逐类列出每个类、每个参数的类型与默认值，写代码时随手查。
+    details: 24 章逐类列出每个类、每个参数的类型与默认值，写代码时随手查。
   - icon: 🎯
     title: 24 个实战案例
     details: 每个都是完整可运行的 HTML：星空、弹跳球、烟花、霓虹城市、水晶球、第一人称漫游……可复制即用。
@@ -47,10 +44,4 @@ features:
   - icon: 🚀
     title: 生产级专题
     details: 内存泄漏排查、glTF 优化管线、性能剖析、WebGPU 迁移——从 demo 到上线。
-  - icon: 🗺️
-    title: 学习路径与速查
-    details: 7 天路线图、15 篇精读专题、API 总表、官网 API 全索引、常见错误速查、术语表——新手不再迷路。
-  - icon: 🔗
-    title: 知识关系图
-    details: API 与知识双向可达：查一个 API 能看到它用在哪些教程，看一篇教程能顺着跳到相关知识。
 ---
