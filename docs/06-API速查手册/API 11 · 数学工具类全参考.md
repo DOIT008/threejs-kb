@@ -191,7 +191,7 @@ new THREE.Color(r, g, b)  // 或 0xRRGGBB、'#rrggbb'、'rgb()'、颜色名
 
 | 方法 | 说明 |
 |---|---|
-| `set(value)` | 万能设置（数字/字符串/Color） |
+| `set(value)` / `set(r,g,b)` | 万能设置，入参规则见下方速查表 |
 | `setHex(hex, colorSpace)` | 十六进制 |
 | `setRGB(r,g,b, colorSpace)` | RGB 浮点 |
 | `setHSL(h,s,l, colorSpace)` | HSL |
@@ -214,6 +214,26 @@ const c = new THREE.Color(0x42b883);
 c.offsetHSL(0, 0, 0.1);      // 亮 10%
 const hex = c.getHexString(); // '42b883'
 ```
+
+### `set()` 入参速查（高频坑）
+
+`material.color.set(value)` 是改颜色的主入口——`material.color` 本身就是一个 `THREE.Color` 对象。`set()` 是**按入参个数和类型自动分流**的，源码里就是三个 if：
+
+| 你传什么 | 走哪条分支 | 颜色空间 | 例子 |
+|---|---|---|---|
+| 另一个 `Color` | `copy()` 复制分量 | 原样继承 | `c.set(otherColor)` |
+| 数字 | `setHex()` | **按 sRGB 输入** | `c.set(0xff0000)` |
+| 字符串 | `setStyle()` | **按 sRGB 输入** | `c.set('#f00')`、`c.set('red')`、`c.set('rgb(255,0,0)')` |
+| 三个数字 | `setRGB(r,g,b)` | **按线性输入**（默认） | `c.set(1, 0, 0)` |
+
+::: warning 两个高频坑
+1. **传错类型会静默失效**：`set()` 只认 Color / 数字 / 字符串。传 `undefined`、`null`、对象、数组等，源码三个 if 都不命中——**不报错、也不改色**，排查时极容易懵。数据来源不确定时先判空或转类型。
+2. **颜色空间不一致**：`.set(0x808080)` 和 `.setRGB(0.5,0.5,0.5)` 视觉上**不一样**——前者按 sRGB 输入（转成线性约 0.216），后者直接当线性 0.5，明显更亮。想让浮点也按 sRGB 输入，补第四参 `.setRGB(r,g,b,THREE.SRGBColorSpace)`。这套规则在 [API 01 · 颜色空间](</06-API速查手册/API 01 · 全局约定与常量>) 和 [11 · 纹理贴图](</04-进阶特性/11 · 纹理贴图>) 也有讲。
+:::
+
+::: tip 改完颜色不用 `needsUpdate = true`
+颜色是 uniform，每帧都会上传，`.set()` 完直接生效。只有**换贴图 / 改 defines / 重编译 shader** 那类操作才需要 `material.needsUpdate = true`（例外：`InstancedMesh` 的 `instanceColor.needsUpdate`，见 [API 15](</06-API速查手册/API 15 · 物体类型全参考>)）。另外 `set()` 是原地改同一个对象，想留原色先 `.clone()`。
+:::
 
 ## 五、Euler（欧拉角）
 
@@ -243,6 +263,10 @@ new THREE.Euler(x, y, z, order)
 
 ::: tip 大白话时间
 旋转顺序很重要：先绕 X 转再绕 Y，和反过来结果不同。做第一人称相机用 `'YXZ'`（先左右后上下），能避免万向节死锁导致的怪异翻转。
+:::
+
+::: warning `set(x,y,z,order)` 省略 order 会保留原顺序
+源码里是 `order = this._order`——**不传第 4 个参数时，沿用该 Euler 当前的 order，不会重置成默认 `'XYZ'`**。比如相机设过 `camera.rotation.order = 'YXZ'`，之后再调 `camera.rotation.set(0, 0, 0)`，order 仍是 `'YXZ'`。想连顺序一起重置就显式传第 4 参。另外三个角都是**弧度**，填度数前先 `degToRad()`。
 :::
 
 ## 六、Quaternion（四元数）
@@ -278,6 +302,10 @@ new THREE.Quaternion(x, y, z, w)
 // 平滑转向目标
 mesh.quaternion.slerp(targetQuaternion, 0.1);
 ```
+
+::: warning `set(x,y,z,w)` 直接写四元数分量很危险
+分量顺序是 **(x, y, z, w)**——**w 在最后**（和数学教材常见写法相反），而且 `set()` 只原样赋值、**不自动归一化**。手填的分量模长不是 1，旋转就会缩放、拉伸模型。日常几乎不要直接 `set()`，改用 `setFromAxisAngle()`、`setFromEuler()`、`setFromUnitVectors()` 这些会自动算对的方法。
+:::
 
 ## 七、Matrix4（4×4 矩阵）
 
