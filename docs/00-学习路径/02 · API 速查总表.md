@@ -83,7 +83,7 @@
 | `Euler` | 欧拉角，用三个角表示旋转 | `(x, y, z, order)` | `.set()` `.reorder()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Quaternion` | 四元数，另一种旋转表示，不万向锁 | `(x, y, z, w)` | `.setFromAxisAngle()` `.slerp()` `.multiply()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Matrix4` | 4×4 矩阵，变换的底层表示 | `(...)` 或 `()` | `.makeRotationY()` `.multiply()` `.invert()` `.compose()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
-| `Color` | 颜色 | `(r, g, b)` 或 `0xff0000` 或 `'#f00'` | `.setHex()` `.setRGB()` `.lerp()` | [API 01](</06-API速查手册/API 01 · 全局约定与常量>) |
+| `Color` | 颜色 | `(r, g, b)` 或 `0xff0000` 或 `'#f00'` | `.set()` `.setHex()` `.setRGB()` `.lerp()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Box3` | 包围盒，算物体占的空间范围 | `(min, max)` | `.setFromObject()` `.intersectsBox()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Sphere` | 包围球 | `(center, radius)` | `.intersectsSphere()` | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 

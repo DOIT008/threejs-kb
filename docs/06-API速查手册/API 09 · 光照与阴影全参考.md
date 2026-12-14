@@ -416,7 +416,7 @@ shadowHelper.update();  // CameraHelper 也要更新
 ::: warning 三个必踩的坑
 1. **移动灯后要 `helper.update()`**：Helper 只在创建时画一次快照，之后你改 `light.position` 或 `target.position`，画面里的辅助线不会自己跟——必须手动调，否则会误以为灯没动。
 2. **`RectAreaLightHelper` 在 addons 里，且要挂到灯上**：`import { RectAreaLightHelper } from 'three/addons/helpers/RectAreaLightHelper.js'`，然后 `light.add(new RectAreaLightHelper(light))`——它跟随灯的变换，加在 scene 上会错位。它是唯一没有 `update()` 的灯 Helper，灯变了它自动跟。
-3. **Helper 只用于调试，发布前删掉**：它们是实打实的 draw call 和几何体，`scene.remove(helper)` 后记得 `helper.dispose()` 释放资源。完整的 Helper 家族（坐标轴、网格、法线、包围盒等）见 [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)。
+3. **Helper 只用于调试，发布前删掉**：它们是实打实的 draw call 和几何体，`scene.remove(helper)` 后记得 `helper.dispose()` 释放资源。完整的 Helper 家族（坐标轴、网格、法线、包围盒等）见 [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)；渲染调试相关的辅助工具另见 [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)。
 :::
 
 <!-- backlinks -->
@@ -428,8 +428,6 @@ shadowHelper.update();  // CameraHelper 也要更新
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [07 · 光照与阴影](</02-核心概念/07 · 光照与阴影>)
-- [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>)
-- [Vue3-10 · 完整实战 3D 产品配置器](</08-Vue3集成案例/Vue3-10 · 完整实战 3D 产品配置器>)
 - [02 · 光照实验室](</11-交互实验室/02 · 光照实验室>)
 - [案例 13 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 13 · 加载 GLTF 模型并播放动画>)
 - [案例 20 · 昼夜切换](</12-更多实战案例/案例 20 · 昼夜切换>)

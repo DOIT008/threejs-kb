@@ -29,6 +29,37 @@ export function collectDocs() {
   return out.sort()
 }
 
+// 剥离一段由成对标记包裹的「非正文」块（如 backlinks）。
+function stripPairedBlock(text, mark) {
+  const start = `<!-- ${mark} -->`
+  const end = `<!-- /${mark} -->`
+  const i = text.indexOf(start)
+  if (i === -1) return text
+  const j = text.indexOf(end, i + start.length)
+  return j === -1 ? text.slice(0, i) : text.slice(0, i) + text.slice(j + end.length)
+}
+
+// 剥离案例页脚的注入块：标记（可能连续多个）+ 紧随其后的一个 ::: 容器。
+// 结构示例：<!-- case-api-links -->\n<!-- case-api-pairings -->\n\n::: tip 相关 API\n...\n:::
+function stripInjectedTip(text) {
+  // 从任一注入标记起，向后找到第一个 ::: tip 容器的起始与它对应的收尾 :::
+  const markRe = /<!--\s*case-(?:api-links|api-pairings)\s*-->/
+  const first = text.search(markRe)
+  if (first === -1) return text
+  // 跳过所有连续的注入标记和空白，定位到容器 :::
+  const afterMarks = text.slice(first).replace(/(?:<!--\s*case-(?:api-links|api-pairings)\s*-->\s*)+/, '')
+  const tipIdx = afterMarks.indexOf(':::')
+  if (tipIdx === -1) return text.slice(0, first)
+  const bodyStart = first + (text.slice(first).length - afterMarks.length) + tipIdx
+  // 容器的收尾：从容器起始后找第一个独立成行的 :::
+  const body = text.slice(bodyStart + 3)
+  const closeRel = body.search(/\r?\n:::\s*(?:\r?\n|$)/)
+  const stop = closeRel === -1
+    ? text.length
+    : bodyStart + 3 + closeRel + body[closeRel].length + 3
+  return text.slice(0, first) + text.slice(stop)
+}
+
 // 从正文中解析站内链接目标，返回去掉 .md、去掉锚点的相对路由
 export function parseLinks(text) {
   const targets = []
@@ -68,8 +99,13 @@ export function buildGraph() {
     if (EXCLUDE_SOURCES.has(rel)) continue
 
     let text = fs.readFileSync(path.join(DOC_ROOT, rel), 'utf8')
-    // 剥离反向引用块：它本身是链接汇总，若不排除会自我繁殖（A 列 B → B 又列 A）
-    text = text.replace(/<!-- backlinks -->[\s\S]*?<!-- \/backlinks -->/g, '')
+    // 剥离「非正文」的链接汇总块，避免它们污染引用权重：
+    // 1) 反向引用块：本身是链接汇总，不排除会自我繁殖（A 列 B → B 又列 A）
+    text = stripPairedBlock(text, 'backlinks')
+    // 2) 案例页脚的「常用 API / 常见搭配」块：由脚本批量注入，
+    //    每篇都列同样的 API 05/06/03/08，会把这几个手册的「被引用」灌到 30+，
+    //    使「高频节点 = 核心概念」的排名失真。它是模板产物，不算作者正文引用。
+    text = stripInjectedTip(text)
     const links = parseLinks(text)
     for (const targetRoute of links) {
       const targetRel = byRoute.get(targetRoute)
