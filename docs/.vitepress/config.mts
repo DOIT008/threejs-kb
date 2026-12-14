@@ -97,6 +97,7 @@ export default defineConfig({
       { text: "15 · 粒子系统", link: "/04-进阶特性/15 · 粒子系统" },
       { text: "16 · 性能优化", link: "/04-进阶特性/16 · 性能优化" },
       { text: "17 · 3D 文字与字体", link: "/04-进阶特性/17 · 3D 文字与字体" },
+      { text: "18 · 物理引擎集成", link: "/04-进阶特性/18 · 物理引擎集成" },
     ]
   },
   {
@@ -134,6 +135,8 @@ export default defineConfig({
       { text: "API 20 · 数学与几何工具全参考", link: "/06-API速查手册/API 20 · 数学与几何工具全参考" },
       { text: "API 21 · 加载器与资源工具全参考", link: "/06-API速查手册/API 21 · 加载器与资源工具全参考" },
       { text: "API 22 · 辅助器与场景增强", link: "/06-API速查手册/API 22 · 辅助器与场景增强" },
+      { text: "API 23 · 导出器全参考", link: "/06-API速查手册/API 23 · 导出器全参考" },
+      { text: "API 24 · WebGPU 与 TSL 节点体系", link: "/06-API速查手册/API 24 · WebGPU 与 TSL 节点体系" },
     ]
   },
   {

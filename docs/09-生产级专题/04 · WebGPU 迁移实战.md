@@ -366,6 +366,7 @@ await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [14 · 着色器入门](</04-进阶特性/14 · 着色器入门>)
+- [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
 
 :::
 <!-- /backlinks -->

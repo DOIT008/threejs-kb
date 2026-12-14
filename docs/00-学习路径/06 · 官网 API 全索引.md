@@ -12,7 +12,8 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 
 - 想找某个**核心类**（如 `Vector3`、`SpotLight`）→ 在下面「核心 API」按分类找，点「本库」列跳到详解
 - 想找某个**扩展模块**（如 `OrbitControls`、`GLTFLoader`、`EffectComposer`）→ 看「官方 Addons」段
-- 表里标「官网专属」的，是本库正文未展开、但官网有的类——多数是极小众或 WebGPU/TSL 节点类，点官网链接即可
+- 表里标「官网专属」的，是本库正文未展开、但官网有的类——多数是极小众类型，点官网链接即可
+- WebGPU / TSL 那一大批节点类本库不逐个展开，用[API 24 体系地图](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)按类目定位
 - 全库站内搜索（右上「搜索文档」）也能直接搜类名
 
 ## 一、核心 API（Core）
@@ -194,7 +195,7 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 
 ## 十四、官方 Addons（examples/jsm）
 
-官网把大量扩展功能放在 Addons 里，用 `three/addons/...` 导入。下面是**本库有讲解的常用模块**；官网还有 40+ 种小众格式加载器（FBX/OBJ/STL 等）、TSL/WebGPU 节点类，用到时查官网即可。
+官网把大量扩展功能放在 Addons 里，用 `three/addons/...` 导入。下面是**本库有讲解的常用模块**；官网还有 40+ 种小众格式加载器（FBX/OBJ/STL 等）、TSL/WebGPU 节点类，用到时查官网即可。导出器、物理引擎、WebGPU/TSL 体系详见本节表格末尾及第十五节。
 
 | 分类 | 常用模块 | 本库 |
 |---|---|---|
@@ -209,6 +210,20 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 | 宽线 | `Line2` / `LineMaterial` / `LineGeometry` | [API 15](</06-API速查手册/API 15 · 物体类型全参考>) |
 | 天空盒生成 | `PMREMGenerator` | [API 21](</06-API速查手册/API 21 · 加载器与资源工具全参考>) |
 | GPGPU | `GPUComputationRenderer` | [粒子系统篇](</04-进阶特性/15 · 粒子系统>) 提及 |
+| **导出器** | `GLTFExporter` / `OBJExporter` / `STLExporter` / `PLYExporter` / `USDZExporter` / `DRACOExporter` / `EXRExporter` / `KTX2Exporter` | [API 23](</06-API速查手册/API 23 · 导出器全参考>) |
+| **物理引擎** | `RapierPhysics` / `JoltPhysics` / `AmmoPhysics` | [物理引擎集成](</04-进阶特性/18 · 物理引擎集成>) |
+
+## 十五、WebGPU 与 TSL 节点体系（r187 新增）
+
+官网把新一代图形接口单列成一大块：Renderers 里的 `WebGPURenderer` 及管线类、Materials 里的 16 个 `*NodeMaterial`、独立的 Nodes（147 类）与 TSL（800+ 函数）命名空间。这批 API 数量庞大且演进快，本库不逐个展开，而是给一张体系地图。
+
+| 分组 | 代表 | 本库 |
+|---|---|---|
+| 渲染器 | `WebGPURenderer` / `Renderer` / `RenderPipeline` / `PostProcessing` | [API 24 体系地图](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)、[迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>) |
+| 节点材质 | `MeshStandardNodeMaterial` 等 16 个 `*NodeMaterial` | [API 24 第三节](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>) |
+| TSL 语言 | `Fn` / `uniform` / `attribute` / `positionLocal` 等 | [API 24 第四节](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>) |
+| 计算着色器 | `ComputeNode` / `StorageBufferAttribute` / `compute()` | [API 24 第五节](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>) |
+| TSL 特效节点 | `BloomNode` / `GTAONode` / `SSGINode` 等 | [API 24 第六节](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>) |
 
 ::: tip 没找到的类怎么办
 1. 先用右上「搜索文档」搜类名——全库正文和代码都会被搜到。
@@ -222,6 +237,7 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
+- [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
 
 :::
 <!-- /backlinks -->
