@@ -10,10 +10,7 @@ hero:
     alt: Three.js
   actions:
     - theme: brand
-      text: 7 天速成路线
-      link: /00-学习路径/01 · 7 天学习路线图
-    - theme: alt
-      text: 从第一个场景开始
+      text: 从精读第 1 站开始
       link: /01-基础入门/03 · 第一个 3D 场景
 
 features:

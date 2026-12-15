@@ -14,28 +14,13 @@ const { Layout } = DefaultTheme
     <template #home-features-before>
       <div class="route-guide">
         <div class="route-guide-head">
-          <span class="route-guide-title">第一次来，还是回来查？</span>
-          <span class="route-guide-sub">选一条路，别在目录里迷路</span>
+          <span class="route-guide-title">主线之外，按需直达</span>
+          <span class="route-guide-sub">15 站精读主线在左侧栏最上面，按顺序走完；不想系统学，就直接搜或查下面</span>
         </div>
-        <div class="route-guide-grid">
-          <div class="route-guide-card route-guide-start">
-            <div class="route-guide-badge">新手入口</div>
-            <p class="route-guide-desc">想系统学会——按顺序读，第一篇就能跑起来</p>
-            <div class="route-guide-links">
-              <a :href="withBase('/00-学习路径/01 · 7 天学习路线图')">7 天速成路线 <span>→</span></a>
-              <a :href="withBase('/01-基础入门/03 · 第一个 3D 场景')">从第一个场景开始 <span>→</span></a>
-            </div>
-          </div>
-          <div class="route-guide-card route-guide-lookup">
-            <div class="route-guide-badge">回头查</div>
-            <p class="route-guide-desc">已经会写，只想快速定位某个 API 或踩坑解法</p>
-            <div class="route-guide-links">
-              <a :href="withBase('/00-学习路径/02 · API 速查总表')">API 速查总表 <span>→</span></a>
-              <a :href="withBase('/00-学习路径/03 · 常见错误速查')">常见错误速查 <span>→</span></a>
-              <a :href="withBase('/00-学习路径/04 · 术语表')">术语表 <span>→</span></a>
-              <a :href="withBase('/00-学习路径/05 · 知识关系图')">知识关系图 <span>→</span></a>
-            </div>
-          </div>
+        <div class="route-guide-links">
+          <a :href="withBase('/06-API速查手册/API 01 · 全局约定与常量')">API 手册 <span>24 章 · 随手查 →</span></a>
+          <a :href="withBase('/07-实战案例集/案例 00 · 怎么用这些例子')">实战案例 <span>可运行 Playground →</span></a>
+          <a :href="withBase('/00-学习路径/05 · 知识关系图')">知识关系图 <span>看概念怎么连起来 →</span></a>
         </div>
       </div>
     </template>
