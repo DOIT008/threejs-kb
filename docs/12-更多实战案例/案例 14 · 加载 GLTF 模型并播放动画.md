@@ -216,6 +216,16 @@ glTF 是「3D 模型界的 JPEG」，`.glb` 是把几何体、材质、贴图、
 | `WebGLRenderer.shadowMap` / `PCFShadowMap` | 开启阴影并设置阴影类型 | [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>) |
 | `DirectionalLight` / `HemisphereLight` | 主光与补光，并投射阴影 | [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>) |
 
+## 前置知识
+
+- [加载外部模型](</04-进阶特性/12 · 加载外部模型>) —— 会用 GLTFLoader 加载模型并拿到 scene / animations
+- [API 13 · 动画系统全参考](</06-API速查手册/API 13 · 动画系统全参考>) —— 会创建 AnimationMixer 并播放单个动画片段
+
+## 下一站
+
+- [案例 15 · 拖拽摆放物体](</12-更多实战案例/案例 15 · 拖拽摆放物体>)
+- [glTF 优化管线](</09-生产级专题/02 · glTF 优化管线>)
+
 ::: details 附录：相关 API 与延伸阅读
 
 **相关 API · 常见搭配**

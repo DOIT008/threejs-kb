@@ -225,6 +225,16 @@ addEventListener('resize', () => {
 | `MeshStandardMaterial` / `metalness` / `emissive` | 金属主体与自发光小球 | [API 08 · PBR 与特殊材质](</06-API速查手册/API 08 · PBR 与特殊材质>) |
 | `OrbitControls` | 拖拽观察（与主渲染共用相机） | [API 14 · 控制器全参考](</06-API速查手册/API 14 · 控制器全参考>) |
 
+## 前置知识
+
+- [后期处理](</04-进阶特性/13 · 后期处理>) —— 会搭 EffectComposer 与自定义 Pass
+- [着色器入门](</04-进阶特性/14 · 着色器入门>) —— 会写 fragment shader 与 uniform
+
+## 下一站
+
+- [性能剖析与调优](</09-生产级专题/03 · 性能剖析与调优>) —— 效果跑通后回来检查 Pass 与填充率开销
+- [API 16 · 后期处理全参考](</06-API速查手册/API 16 · 后期处理全参考>)
+
 ::: details 附录：相关 API 与延伸阅读
 
 **相关 API · 常见搭配**

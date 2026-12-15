@@ -161,6 +161,15 @@ function addCube(ctx) {
 - 加 `useThree()` 的 TS 版本：给返回值标注类型，配合 `shallowRef<THREE.Scene | null>`，开发体验更好。
 :::
 
+## 前置知识
+
+- [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)
+- 知道 Vue3 composable（useXxx 函数）的基本写法
+
+## 下一站
+
+- [Vue3-05 · 点击拾取联动 UI](</08-Vue3集成案例/Vue3-05 · 点击拾取联动 UI>)
+
 ::: details 附录：相关 API 与延伸阅读
 
 **相关 API · 常见搭配**

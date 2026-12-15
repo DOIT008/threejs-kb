@@ -186,6 +186,15 @@ onUnmounted(() => {
 Pinia 也支持组合式写法：`defineStore('scene', () => { const color = ref('#42b883'); const speed = ref(1); return { color, speed } })`。习惯了 Vue3 组合式 API 会觉得这种更顺手，两种写法功能等价。
 :::
 
+## 前置知识
+
+- [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)
+- 了解 Pinia 基本用法（defineStore / storeToRefs）
+
+## 下一站
+
+- [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>)
+
 ::: details 附录：相关 API 与延伸阅读
 
 **相关 API · 常见搭配**

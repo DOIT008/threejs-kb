@@ -159,6 +159,15 @@ loader.load 后面那三个回调别嫌多：头一个"货到了"，把模型塞
 如果项目里多处加载模型，可以把上面的逻辑抽成 `useGLTF(url)` composable，返回 `{ scene, progress, error }`。调用方 `const { scene, progress } = useGLTF('/models/robot.glb')` 即可，加载状态直接绑到模板。
 :::
 
+## 前置知识
+
+- [加载外部模型](</04-进阶特性/12 · 加载外部模型>)
+- [Vue3-01 · 组件里的第一个 3D 场景](</08-Vue3集成案例/Vue3-01 · 组件里的第一个 3D 场景>)
+
+## 下一站
+
+- [Vue3-08 · 路由切换与资源清理](</08-Vue3集成案例/Vue3-08 · 路由切换与资源清理>)
+
 ::: details 附录：相关 API 与延伸阅读
 
 **相关 API · 常见搭配**
