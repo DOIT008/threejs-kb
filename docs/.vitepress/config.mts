@@ -6,6 +6,38 @@ import { defineConfig } from 'vitepress'
 const rawBase = process.env.VITE_BASE_PATH || '/'
 const base = rawBase.startsWith('/') ? rawBase : ('/' + String(rawBase).replace(/^.*[\/]([^\/]+)[\/]?$/, '$1') + '/')
 
+// —— 本地搜索增强 ——
+// 1) 中文 bigram 分词：MiniSearch 默认把连续中文当成一个整词，词只要不在句首就搜不到。
+//    英文/数字标识符保持整词；函数自包含（会被序列化到客户端，不能引用外部变量）。
+const searchTokenize = (text: string): string[] => {
+  const tokens: string[] = []
+  if (!text) return tokens
+  const re = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+|[A-Za-z_$][A-Za-z0-9_$]*|\d+(?:\.\d+)?/g
+  let match: RegExpExecArray | null
+  while ((match = re.exec(String(text)))) {
+    const part = match[0]
+    if (/^[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(part)) {
+      if (part.length === 1) tokens.push(part)
+      else for (let i = 0; i < part.length - 1; i++) tokens.push(part.slice(i, i + 2))
+    } else {
+      tokens.push(part)
+    }
+  }
+  return tokens
+}
+
+// 2) 索引去噪：自动注入的导航块只服务于页面阅读，不该进搜索索引。
+//    只在构建索引时剥离（_render 仅影响搜索索引，不影响页面渲染结果）。
+const stripAutoBlocks = (src: string): string => {
+  let s = src
+  s = s.replace(/<!--\s*backlinks\s*-->[\s\S]*?<!--\s*\/backlinks\s*-->\r?\n?/g, '')
+  s = s.replace(/<!--\s*study-path\s*-->[\s\S]*?<!--\s*\/study-path\s*-->\r?\n?/g, '')
+  s = s.replace(/<!--\s*deep-dive-guide:start\s*-->[\s\S]*?<!--\s*deep-dive-guide:end\s*-->\r?\n?/g, '')
+  s = s.replace(/<!--\s*case-api-links\s*-->[\s\S]*?\r?\n:::\r?\n?/g, '')
+  s = s.replace(/<!--\s*api-pairings\s*-->[\s\S]*?\r?\n:::\r?\n?/g, '')
+  return s
+}
+
 export default defineConfig({
   base,
   title: 'Three.js 知识库',
@@ -242,7 +274,32 @@ export default defineConfig({
     lightModeSwitchTitle: '切换到浅色模式',
     darkModeSwitchTitle: '切换到深色模式',
 
-    search: { provider: 'local', options: { translations: { button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' }, modal: { noResultsText: '没有找到结果', displayNoResults: '没有找到结果', footer: { selectText: '选择', navigateText: '切换', closeText: '关闭', upText: '上', downText: '下' } } } } },
+    search: {
+      provider: 'local',
+      options: {
+        // 仅构建搜索索引时生效：先剥离自动注入块再渲染，页面展示不受影响
+        _render(mdSrc: string, env: any, md: any) {
+          const html = md.render(stripAutoBlocks(mdSrc), env)
+          return env.frontmatter?.search === false ? '' : html
+        },
+        miniSearch: {
+          options: { tokenize: searchTokenize },
+          searchOptions: {
+            fuzzy: 0.2,
+            prefix: true,
+            boost: { title: 4, text: 2, titles: 1 }
+          }
+        },
+        translations: {
+          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+          modal: {
+            noResultsText: '没有找到结果',
+            displayNoResults: '没有找到结果',
+            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭', upText: '上', downText: '下' }
+          }
+        }
+      }
+    },
 
     socialLinks: [{ icon: 'github', link: 'https://github.com/mrdoob/three.js' }]
   }
