@@ -2,27 +2,14 @@
 type: guide
 description: 从 WebGLRenderer 渐进迁移到 WebGPURenderer 的步骤与兼容清单。
 level: 进阶
+template: manual
 ---
 
 # WebGPU 迁移实战
 
-<!-- when-why-how -->
-
-## 适用场景 · 设计初衷 · 上手路径
-
-**什么时候用**：项目要上更现代的渲染后端、想用 compute shader，或者想为未来性能做准备但担心兼容性和迁移成本时。
-
-**为什么用**：WebGPURenderer 在 r187 已经成熟，并且能自动回退 WebGL2——这意味着可以渐进迁移，不用等所有浏览器都支持。TSL 也让跨后端着色器写法统一了。
-
-**怎么用**：照「最小迁移步骤」改导入和渲染器初始化，重点别漏 await renderer.init()。先用回退模式验证画面一致，再逐步把关键材质换成 TSL 节点材质。
-
-WebGPU 是浏览器的新一代图形接口，比 WebGL 更快、更现代，还能跑**计算着色器（compute shader）**。在 r187 里，Three.js 的 WebGPU 支持已经相对成熟——`WebGPURenderer` 不再是实验品，新项目可以认真考虑了。
-
-最爽的一点是：**它会自动回退到 WebGL2**。也就是说，你写一套 WebGPU 代码，在没有 WebGPU 的浏览器上依然能跑（走 WebGL2 后端）。迁移成本没想象中高。
-
-::: tip 大白话时间
-WebGPU 就像给显卡换了一条**更宽、更智能的高速公路**。WebGL 是老路，车多就堵；WebGPU 路更宽还能让 GPU 帮忙干更多活。而 Three.js 的「自动回退」相当于：新路不通时自动导航走老路——用户完全无感。
-:::
+> **解决什么问题**：从 WebGLRenderer 渐进迁移到 WebGPURenderer 的步骤与兼容清单。
+>
+> **什么时候看**：准备从 WebGLRenderer 迁到 WebGPURenderer，或想先了解 TSL 节点材质时 ｜ **什么时候跳过**：项目还在 WebGL 阶段、用不到新渲染器——先看 [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
 
 ## 一、WebGLRenderer vs WebGPURenderer
 
@@ -314,11 +301,25 @@ TSL 里 `uniform` 是「旋钮」，改 `uniform.value` 就能实时改效果，
 不用急着把所有项目一夜之间迁到 WebGPU。**新项目直接用**，**老项目慢慢迁**。反正有自动回退，就算用户暂时走的是 WebGL2，你的代码也是面向未来的——哪天浏览器都支持 WebGPU 了，用户什么都不用做就自动提速了。
 :::
 
-## 精读验收：这一篇到底讲透了什么
+::: details 附录：大白话、设计意图与验收
 
-::: tip 一句话本质
+**什么时候用**：项目要上更现代的渲染后端、想用 compute shader，或者想为未来性能做准备但担心兼容性和迁移成本时。
+
+**为什么用**：WebGPURenderer 在 r187 已经成熟，并且能自动回退 WebGL2——这意味着可以渐进迁移，不用等所有浏览器都支持。TSL 也让跨后端着色器写法统一了。
+
+**怎么用**：照「最小迁移步骤」改导入和渲染器初始化，重点别漏 await renderer.init()。先用回退模式验证画面一致，再逐步把关键材质换成 TSL 节点材质。
+
+WebGPU 是浏览器的新一代图形接口，比 WebGL 更快、更现代，还能跑**计算着色器（compute shader）**。在 r187 里，Three.js 的 WebGPU 支持已经相对成熟——`WebGPURenderer` 不再是实验品，新项目可以认真考虑了。
+
+最爽的一点是：**它会自动回退到 WebGL2**。也就是说，你写一套 WebGPU 代码，在没有 WebGPU 的浏览器上依然能跑（走 WebGL2 后端）。迁移成本没想象中高。
+
+**大白话**
+
+WebGPU 就像给显卡换了一条**更宽、更智能的高速公路**。WebGL 是老路，车多就堵；WebGPU 路更宽还能让 GPU 帮忙干更多活。而 Three.js 的「自动回退」相当于：新路不通时自动导航走老路——用户完全无感。
+
+**一句话本质**
+
 WebGPURenderer 能自动回退 WebGL2，迁移主要是改导入和渲染器创建（异步 `init()`）；真正的工作量在把自定义 GLSL 着色器改成 TSL 节点材质。
-:::
 
 ### 心智模型
 
@@ -363,9 +364,8 @@ await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
 - [性能优化](</04-进阶特性/16 · 性能优化>) —— 迁移后的性能对比基线
 - [后期处理全参考](</06-API速查手册/API 16 · 后期处理全参考>) —— 后处理的 WebGPU 兼容情况
 
-<!-- backlinks -->
+### 被这些文档引用
 
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -375,4 +375,3 @@ await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
 - [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
 
 :::
-<!-- /backlinks -->
