@@ -2,15 +2,18 @@
 type: tutorial
 description: 加载带骨骼动画的 GLTF 模型，用 AnimationMixer 切换与暂停动作。
 level: 进阶
+template: manual
 ---
 
 # 案例 14 · 加载 GLTF 模型并播放动画
 
+> **这篇做出什么**：加载带骨骼动画的 GLTF 模型，用 AnimationMixer 切换与暂停动作。
+>
+> **什么时候看**：想加载带骨骼动画的 GLB 模型，并用 AnimationMixer 切换、暂停动作时 ｜ **什么时候跳过**：还没加载过模型——先看 [12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>)
 
 <!-- case-pg-start -->
 <CasePlayground case-id="c12-14" />
 <!-- case-pg-end -->
-
 
 ## 一、效果长啥样
 
@@ -179,23 +182,6 @@ addEventListener('resize', () => {
 glTF 是「3D 模型界的 JPEG」，`.glb` 是把几何体、材质、贴图、骨骼、动画统统打包进一个二进制文件的格式。加载完以后你会拿到两个宝贝：`gltf.scene` 是能直接塞进场景的模型本体，`gltf.animations` 是模型自带的一段段动画（专业叫法叫 AnimationClip，动画片段）。接下来就轮到 `AnimationMixer` 出场——你可以把它理解成一台**录像机**：Clip 是录像带，Mixer 负责转，而 `AnimationAction` 是「按下播放键后的那一次播放」，能单独暂停、淡入淡出。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
-
-常见搭配：
-- `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
-- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
-:::
-
-
 ::: tip 为什么每帧要 mixer.update(dt)
 动画本质上是「按时间查表」：第 0.5 秒手臂抬到哪、第 0.6 秒抬到哪，都写在 Clip 的关键帧里。`mixer.update(dt)` 就是告诉录像机「时间又往前走了 dt 秒，请把所有骨骼摆到对应的姿势」。这里 `dt` 必须用**真实经过的秒数**（`performance.now()` 差值除以 1000），写死 `0.016` 在卡顿或切到后台再回来时动画就会和现实时间脱节。顺手用 `Math.min(..., 0.1)` 封顶，防止切回标签页那一帧 dt 巨大导致跳帧。
 :::
@@ -229,3 +215,20 @@ glTF 是「3D 模型界的 JPEG」，`.glb` 是把几何体、材质、贴图、
 | `OrbitControls` | 鼠标拖拽环绕观察 | [API 14 · 控制器全参考](</06-API速查手册/API 14 · 控制器全参考>) |
 | `WebGLRenderer.shadowMap` / `PCFShadowMap` | 开启阴影并设置阴影类型 | [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>) |
 | `DirectionalLight` / `HemisphereLight` | 主光与补光，并投射阴影 | [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>) |
+
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
+
+常见搭配：
+- `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
+- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+
+:::

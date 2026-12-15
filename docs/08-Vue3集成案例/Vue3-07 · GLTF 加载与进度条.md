@@ -2,10 +2,14 @@
 type: tutorial
 description: GLTFLoader 加载模型并接入加载进度条。
 level: 进阶
+template: manual
 ---
 
 # Vue3-07：GLTF 模型加载 + 进度条
 
+> **这篇做出什么**：GLTFLoader 加载模型并接入加载进度条。
+>
+> **什么时候看**：要在 Vue 组件里加载 GLB / glTF 模型，并把加载进度显示到进度条上时 ｜ **什么时候跳过**：还没加载过外部模型——先看 [12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>)
 
 ## 准备模型文件
 
@@ -139,22 +143,6 @@ onUnmounted(() => {
 loader.load 后面那三个回调别嫌多：头一个"货到了"，把模型塞进场景、收起进度条；第二个"走到哪了"，算个百分比喂给进度条；第三个"货丢了"，弹出错误。它们干的其实是同一件事——把 3D 世界的进度翻译成 Vue 能显示的字。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 09 · 光照与阴影全参考](/06-API速查手册/API%2009%20%C2%B7%20%E5%85%89%E7%85%A7%E4%B8%8E%E9%98%B4%E5%BD%B1%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 10 · 纹理与加载器全参考](/06-API速查手册/API%2010%20%C2%B7%20%E7%BA%B9%E7%90%86%E4%B8%8E%E5%8A%A0%E8%BD%BD%E5%99%A8%E5%85%A8%E5%8F%82%E8%80%83)
-
-常见搭配：
-- 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
-:::
-
-
 ::: tip 模型自动居中与缩放
 不同来源的模型大小、原点位置千差万别：有的高 0.01，有的高 1000；有的原点在脚底，有的在中心。用 `Box3.setFromObject(model)` 拿到包围盒，算出高度统一缩放到 2 个单位，再把底部对齐到 y=0。这样不管什么模型都能稳稳站在画面中央。
 :::
@@ -169,4 +157,20 @@ loader.load 后面那三个回调别嫌多：头一个"货到了"，把模型塞
 
 ::: tip 用 useGLTF 风格的 composable 封装
 如果项目里多处加载模型，可以把上面的逻辑抽成 `useGLTF(url)` composable，返回 `{ scene, progress, error }`。调用方 `const { scene, progress } = useGLTF('/models/robot.glb')` 即可，加载状态直接绑到模板。
+:::
+
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 09 · 光照与阴影全参考](/06-API速查手册/API%2009%20%C2%B7%20%E5%85%89%E7%85%A7%E4%B8%8E%E9%98%B4%E5%BD%B1%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 10 · 纹理与加载器全参考](/06-API速查手册/API%2010%20%C2%B7%20%E7%BA%B9%E7%90%86%E4%B8%8E%E5%8A%A0%E8%BD%BD%E5%99%A8%E5%85%A8%E5%8F%82%E8%80%83)
+
+常见搭配：
+- 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
+
 :::

@@ -287,21 +287,21 @@ renderer.setAnimationLoop(() => {
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 后期处理像一条「照片流水线」：`EffectComposer` 是传送带，`RenderPass` 是第一步"把 3D 场景拍成底片"，`UnrealBloomPass` 是给亮部加辉光的滤镜，`ShaderPass` 是你自己调的滤镜，`OutputPass` 是最后一步"冲印成照片"（sRGB 转换 + 色调映射）。Pass 的先后顺序就是工序顺序，不能乱排。
 
 这一节的两个类和 `EffectComposer` **不是一套东西**。它们属于 `three/addons/effects/`，直接包住 `renderer`，用 `effect.render(scene, camera)` 替代 `renderer.render(scene, camera)`。想做 VR / 3D 眼镜效果时找它们，别往 Pass 链里塞。
 
-### 为什么这么设计
+**为什么这么设计**
 
 后期处理通过串联多个 Pass 实现泛光、色调、抗锯齿等整体效果。理解 EffectComposer 的合成流程和 Pass 的先后顺序，才能叠加效果而不出怪画面。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先用 RenderPass + OutputPass 搭最小链路，再按需插入 UnrealBloomPass 等效果。StereoEffect、AnaglyphEffect 是做立体视觉时才用的，走的是另一条渲染路径。
 
-### 常见搭配
+**常见搭配**
 
 - 后期处理链第一棒通常是 `RenderPass`，它把场景先画进 composer 的渲染目标。
 - `UnrealBloomPass` 要接在 `RenderPass` 之后，负责把亮部溢出成辉光。

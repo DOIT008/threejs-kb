@@ -285,19 +285,19 @@ drag.addEventListener('dragend',   () => orbit.enabled = true);
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 选控制器像选「相机怎么架」：`OrbitControls` 是把相机架在云台上绕一个点转（产品展示）；`MapControls` 是同一套云台但对调左右键，专门看地图；`PointerLockControls` 是戴上头显把鼠标锁死，第一人称走路；`FlyControls` 是开飞机自由飞。而 `TransformControls` 不动相机，是伸手去拖场景里的物体（编辑器手柄）。
 
-### 为什么这么设计
+**为什么这么设计**
 
 控制器把鼠标/触摸输入翻译成相机运动。OrbitControls 覆盖 80% 的场景，但做地图、飞行、拖拽物体时各有专用控制器，选错交互会很别扭。
 
-### 怎么用这篇
+**怎么用这篇**
 
 默认用 OrbitControls，需要平移地图换成 MapControls，做漫游用 PointerLockControls。同时启用多个控制器时注意用 enabled 互斥，别让它们抢事件。
 
-### 常见搭配
+**常见搭配**
 
 - `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
 - 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。

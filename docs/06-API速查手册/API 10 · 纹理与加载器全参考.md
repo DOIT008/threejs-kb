@@ -249,19 +249,19 @@ loader.load(url, (gltf) => {
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `HDRLoader`（老教程里的 `RGBELoader` 已弃用）。
 
-### 为什么这么设计
+**为什么这么设计**
 
 纹理的细节（重复、过滤、色彩空间）和加载器的用法，决定了贴图能不能正确显示。这类问题报错不明显，往往是「贴上去颜色不对」或「加载了但看不见」。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先用 TextureLoader 加载一张图跑通，再按属性表调 wrapS/wrapT、colorSpace 等。加载多个资源时用 LoadingManager 统一管进度。
 
-### 常见搭配
+**常见搭配**
 
 - `TextureLoader` 拿到纹理 → `MeshStandardMaterial.map` 贴到物体上；颜色贴图记着设 `colorSpace = SRGBColorSpace`。
 - `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。

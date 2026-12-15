@@ -266,19 +266,19 @@ mesh.bind(skeleton);
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 挑物体类型像「画画选工具」：`Mesh` 是实心模型（立方体、人物），`Line` 是铅笔画的线（网格、轨迹），`Points` 是撒出去的星星点（粒子），`Sprite` 是永远正对你的便利贴（标签、火焰）。`InstancedMesh` 像印章——一次盖出成千上万个一模一样的（草、树）；`BatchedMesh` 是高级印章——一次能盖不同图案（一座城的各种建筑）。
 
-### 为什么这么设计
+**为什么这么设计**
 
 除了最常见的 Mesh，Three.js 还有 Points、Line、Sprite、InstancedMesh 等不同物体类型，各自对应不同渲染方式。知道有哪些、各自适合什么，才能选对工具。
 
-### 怎么用这篇
+**怎么用这篇**
 
 按需求查表：普通模型用 Mesh，大量相同物体用 InstancedMesh，粒子用 Points，始终面向相机的标签用 Sprite。骨骼和 LOD 是进阶功能，按需深入。
 
-### 常见搭配
+**常见搭配**
 
 - 用一个临时 `Object3D` 当 dummy 算变换矩阵，再 `setMatrixAt(i, dummy.matrix)`，比直接写矩阵直观得多。
 - 每个实例的位姿都存进 `InstancedMesh.instanceMatrix`，改完必须设 `needsUpdate = true`。

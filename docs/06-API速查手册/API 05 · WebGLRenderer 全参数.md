@@ -232,19 +232,19 @@ WebGPURenderer **只支持 Node Material**——传统 `ShaderMaterial` 和 `onB
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把 WebGLRenderer 想成「照片冲洗店」——你拍好的场景和相机交给它，它负责输出画面。`antialias`、`setPixelRatio`、`shadowMap`、`toneMapping` 就是冲洗时选的画质档位、分辨率、要不要加阴影、调色风格，档位越高越好看也越费性能。
 
-### 为什么这么设计
+**为什么这么设计**
 
 渲染器是把 3D 场景算成 2D 画面的最后一环，也是性能开关最集中的地方。antialias、pixelRatio、shadowMap、toneMapping 各自影响画质或帧率，不了解就会在「糊」和「卡」之间反复横跳。
 
-### 怎么用这篇
+**怎么用这篇**
 
 从构造参数表挑需要的开，重点掌握 setSize、setPixelRatio、shadowMap 三项。想截图才开 preserveDrawingBuffer，平时别开——它会常驻显存拖慢渲染。
 
-### 常见搭配
+**常见搭配**
 
 - 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
 - `setAnimationLoop()` 负责持续出帧，`Clock.getDelta()` 负责拿到与帧率无关的时间步长，动画才不会忽快忽慢。

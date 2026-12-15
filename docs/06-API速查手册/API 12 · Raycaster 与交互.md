@@ -137,7 +137,7 @@ geometry.computeBoundsTree(); // 建 BVH
 
 ::: details 附录：选型速查、其他交互与关联
 
-### 选型速查：需求 → 用哪个
+**选型速查：需求 → 用哪个**
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ geometry.computeBoundsTree(); // 建 BVH
 | 百万面模型拾取卡顿 | 装 `three-mesh-bvh`，`geometry.computeBoundsTree()` + 覆盖 `Mesh.prototype.raycast` | 别靠降面数硬扛——BVH 才是数量级加速，还能保留精度 |
 | 角色贴地、测两点距离 | 从脚底 `raycaster.set(origin, new THREE.Vector3(0,-1,0))`，取 `hits[0].point` | 别用包围盒猜地面高度——遇到斜面、台阶会算错 |
 
-### 射线应用速查
+**射线应用速查**
 
 | 用途 | 做法 |
 |---|---|
@@ -159,7 +159,7 @@ geometry.computeBoundsTree(); // 建 BVH
 | 测量距离 | 点两次取 point 算距离 |
 | 拖拽物体 | DragControls 或手动更新位置 |
 
-### PointerLockControls（第一人称）
+**PointerLockControls（第一人称）**
 
 ```js
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
@@ -183,13 +183,13 @@ controls.moveRight(distance);
 | `minPolarAngle` / `maxPolarAngle` | 上下视角限制 |
 | `pointerSpeed` | 鼠标灵敏度 |
 
-### 为什么这么设计 / 怎么用这篇
+**为什么这么设计 / 怎么用这篇**
 
 射线拾取是 3D 交互的地基，但坐标换算和递归设置是两大高频坑——用错 `clientX` 直接点不准，Group 不传 `recursive` 就捡不到子物体。
 
 照上面「鼠标坐标转 NDC」把像素换算写对，再调 `setFromCamera` 和 `intersectObjects`；物体多到卡时再看 BVH 那节做加速。
 
-### 常见搭配
+**常见搭配**
 
 - 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
 - `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。

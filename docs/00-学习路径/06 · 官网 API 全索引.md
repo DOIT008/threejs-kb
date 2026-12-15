@@ -1,9 +1,14 @@
 ---
 type: reference
 description: 按官网分类列出核心类与常用 Addons，并标注本库对应讲解篇章。
+template: manual
 ---
 
 # 官网 API 全索引
+
+> **查什么**：按官网分类列出核心类与常用 Addons，并标注本库对应讲解篇章。
+>
+> **什么时候看**：想找某个类在官网文档的位置，或从 Addons 大全里看本库讲了哪些时 ｜ **什么时候跳过**：只查用法——直接用 [API 速查总表](</00-学习路径/02 · API 速查总表>)
 
 ::: info 这篇解决什么问题
 Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights / Materials / Math / Objects / Textures / Addons 等分类，有几百个类。这篇把**官网能查到的核心类与常用 Addons 全部列出**，并标注本库在哪一篇讲了它——做到「官网有的，这里能查到；想深挖，一点就到详解」。基于 **r187** 官方文档分类整理。
@@ -236,13 +241,13 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 3. 如果你希望本库补上某个类的详解，欢迎反馈——这张索引会持续维护。
 :::
 
-<!-- backlinks -->
+::: details 附录：被引用与延伸阅读
 
-::: info 被这些文档引用
+**被这些文档引用**
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
 - [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
 
 :::
-<!-- /backlinks -->

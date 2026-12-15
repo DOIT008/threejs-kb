@@ -255,7 +255,7 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 选相机就像选镜头：透视相机（PerspectiveCamera）是普通相机，有近大远小，适合游戏和现实场景；正交相机（OrthographicCamera）像工程制图仪的平行投影，1 米和 10 米的球一样大，适合建筑图纸和等距游戏。CubeCamera 则是「六面同时拍照的球」，专门用来生成环境反射贴图。
 
@@ -267,15 +267,15 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 
 适合做：建筑图纸、等距视角游戏、2.5D 场景、UI 叠加层。
 
-### 为什么这么设计
+**为什么这么设计**
 
 相机决定了观众从哪看、看到多少。透视相机的四个参数和正交相机的区别，直接影响画面观感；选错相机类型会让所有后续调整都事倍功半。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先用 PerspectiveCamera 做常规 3D 视图，做工程图或等距视角时才换 OrthographicCamera。改完 fov/aspect/near/far 记得调 updateProjectionMatrix，否则不生效。
 
-### 常见搭配
+**常见搭配**
 
 - `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
 - 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。

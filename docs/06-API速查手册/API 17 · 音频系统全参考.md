@@ -203,19 +203,19 @@ explosionMesh.add(sfx);
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 音频系统像一场「现场广播」：`AudioListener` 是听众的耳朵（挂在相机上，全场只要一个），`Audio` 是喇叭里循环的背景音乐（音量恒定、不分方向），`PositionalAudio` 是场景里某个会发声的物体（离得近声大、能听出左右），`AudioAnalyser` 是频谱仪，把声音变成随节拍跳动的柱子。
 
-### 为什么这么设计
+**为什么这么设计**
 
 Three.js 基于 Web Audio 封装了 3D 音频，PositionalAudio 能随距离和方位变化音量。做沉浸式场景、游戏、虚拟展厅时这一步能把氛围感拉满。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先创建 AudioListener 挂到相机上，再用 Audio 播放背景音、PositionalAudio 给具体物体定位声源。注意浏览器要求用户交互后才能启动音频。
 
-### 常见搭配
+**常见搭配**
 
 - 声音要被听见，必须有 `AudioListener` 加入场景（通常挂在相机上），再 `listener.context.resume()`。
 - `PositionalAudio` 挂在具体物体上才有空间感，但仍需要 `AudioListener` 提供听觉上下文。

@@ -315,7 +315,7 @@ Sprite 是 WebGL 里的图，会被物体遮挡、有透视缩放；CSS2DRendere
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把 Standard 想成「日常通用漆」——调 `roughness`（粗糙度）和 `metalness`（金属度）就能调出塑料、木头、金属。Physical 则是「高级定制漆」，多了清漆（车漆）、透射（玻璃）、虹彩（肥皂泡）这些特殊工艺。普通物体用通用漆就够，只有要玻璃、车漆时才升级。剩下的都是「专用工具」：Normal 查法线、Depth/Distance 做深度与阴影、Shader 自己写着色器、Points/Sprite/Line 画粒子和线。
 
@@ -331,15 +331,15 @@ Sprite 是 WebGL 里的图，会被物体遮挡、有透视缩放；CSS2DRendere
 
 记住一条：**非金属 metalness 永远是 0，金属永远是 1，中间值只用于过渡（比如带锈的铁）。**
 
-### 为什么这么设计
+**为什么这么设计**
 
 PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画面的主力。搞懂 metalness 和 roughness 两个参数，就能调出绝大多数写实材质。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。调试看 Normal/Depth，自定义效果用 Shader，粒子/标签/线用对应的专用材质。
 
-### 常见搭配
+**常见搭配**
 
 - `MeshStandardMaterial` 是受光材质，至少要有一盏灯或环境贴图；只有环境光时配合方向光才有明暗层次。
 - 想让金属/光泽材质有真实反射，给 `scene.environment` 或材质 `envMap` 配 PMREM 处理过的环境贴图。

@@ -2,10 +2,14 @@
 type: tutorial
 description: 组件化拆分场景画布与场景内容，用 provide/inject 共享 Three 对象。
 level: 进阶
+template: manual
 ---
 
 # Vue3-03：组件化拆分与 provide/inject
 
+> **这篇做出什么**：组件化拆分场景画布与场景内容，用 provide/inject 共享 Three 对象。
+>
+> **什么时候看**：场景开始变大，想把画布和场景内容拆成组件并用 provide/inject 共享 Three 对象时 ｜ **什么时候跳过**：还只在一个组件里——先看 [Vue3-01 · 组件里的第一个 3D 场景](</08-Vue3集成案例/Vue3-01 · 组件里的第一个 3D 场景>)
 
 ## 文件 1：`src/components/SceneCanvas.vue`（父·搭台）
 
@@ -145,23 +149,6 @@ onUnmounted(() => {
 别让每个物体都自己开一部渲染循环——那就像一屋子人同时抢一个麦克风，画面打架还费显卡。物体只管登记"我每帧要转一下"，由搭台的那位统一喊"开拍"，一次把全体画完。全场永远只有一部摄影机在转。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
-
-常见搭配：
-- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
-- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
-:::
-
-
 ## 关键点拆解
 
 ::: tip provide/inject 是「直达电梯」
@@ -183,4 +170,21 @@ props 传数据是"一层层往下递纸条"，隔了三层就得递三回，中
 ::: tip 什么时候用组件化
 - 场景简单（就几个物体）：全塞一个组件里反而省事，别过度设计。
 - 物体多、逻辑复杂、需要复用（比如几十个可交互零件）：拆组件 + provide/inject，代码清晰得多。
+:::
+
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
+
+常见搭配：
+- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
+- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
+
 :::

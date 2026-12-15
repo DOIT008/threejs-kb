@@ -472,7 +472,7 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把几何体想成「积木的形状模具」——BufferGeometry 是能自己捏泥巴的散装零件（`position`、`normal`、`uv` 属性），内置几何体是现成的标准积木（盒子、球、圆柱），拿来即用。要重复摆一千个相同积木时，改用 InstancedMesh 一次提交，而不是造一千个 Mesh。
 
@@ -480,15 +480,15 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 
 GPU 要的就是这种「整齐、连续、纯数字」的内存块——它能整块拷过去，不用逐个拆 JS 对象。所以 Three.js 的顶点数据全都用它。
 
-### 为什么这么设计
+**为什么这么设计**
 
 几何体决定了物体的形状。内置几何体覆盖大多数常见形状，BufferGeometry 则是自定义形状的入口。搞清楚参数表和顶点数据结构，才知道该用现成的还是自己造。
 
-### 怎么用这篇
+**怎么用这篇**
 
 先从内置几何体表里找有没有现成形状，有的话直接传参用。没有再往下看 BufferGeometry 和 BufferAttribute，自己写顶点时务必注意索引和 needsUpdate。
 
-### 常见搭配
+**常见搭配**
 
 - 自定义几何体靠 `setAttribute()` 挂 `BufferAttribute`，position/normal/uv 都是这样喂给 GPU 的。
 - 几何体只管形状，必须和材质一起 `new Mesh(geometry, material)` 才能进场景渲染。

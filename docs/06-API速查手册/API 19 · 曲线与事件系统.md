@@ -184,21 +184,21 @@ clock.start() / stop() / reset();
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 `Curve` 像「在地图上画一条路线」：`CatmullRomCurve3` 是顺着几个路标连成顺滑曲线（最常用），`getPoint(t)` 按"路标序号的进度"取点（t=0.5 是第 1 段走到第 2 段的中点，**不是**全程一半），`getPointAt(u)` 才按"实际路程的百分比"取点（匀速不忽快忽慢）。`CurvePath` 把几段路拼起来，`Shape` 画一个带洞的平面轮廓再挤出成 3D。而 `EventDispatcher` 像「对讲机」——`addEventListener` 调到一个频道，`dispatchEvent` 按住说话。
 
 Three.js 的事件系统和 DOM 事件几乎一样——`addEventListener` 注册，`dispatchEvent` 触发。区别是它不依赖 DOM，纯 JavaScript 对象也能用。
 
-### 为什么这么设计
+**为什么这么设计**
 
 曲线用来生成路径——相机运动轨迹、管道形状、动画插值都靠它。EventDispatcher 则是 Three.js 对象间通信的通用机制，理解它才能看懂各类 addEventListener。
 
-### 怎么用这篇
+**怎么用这篇**
 
 需要平滑路径时用 CatmullRomCurve3 取点，做贝塞尔动画用 CubicBezierCurve3。事件系统知道 on/off/dispatchEvent 三件套即可，具体事件查对应类。
 
-### 常见搭配
+**常见搭配**
 
 - 先定义 `CatmullRomCurve3` 路径，再喂给 `TubeGeometry` 生成管道，比手写顶点省事。
 - `curve.getPoints(n)` 采样出一串点，交给 `Points` 就能把路径可视化出来。

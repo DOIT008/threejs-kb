@@ -461,7 +461,7 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把搭 3D 场景想成量房装修：`Vector3` 是量位置的卷尺，`Euler` 是量角度的量角器（但会"万向节死锁"卡住），`Quaternion` 是飞船用的陀螺仪、转起来不打结，`Matrix4` 把平移+旋转+缩放打包成一张货运单一次算完；`Box3` 和 `Sphere` 是给家具套的纸箱和气球，用来快速判断"碰没碰着"。
 
@@ -469,15 +469,15 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 
 旋转顺序很重要：先绕 X 转再绕 Y，和反过来结果不同。做第一人称相机用 `'YXZ'`（先左右后上下），能避免万向节死锁导致的怪异翻转。
 
-### 为什么这么设计
+**为什么这么设计**
 
 向量、矩阵、四元数、欧拉角是所有 3D 计算的底层语言。搞不清 Quaternion 和 Euler 的区别、什么时候该用 lerp，很多高级效果和动画都写不出来。
 
-### 怎么用这篇
+**怎么用这篇**
 
 Vector3 和 Matrix4 是最高频的两个，先把它们的方法表过一遍。做平滑动画回到 lerp，做无万向节死锁的旋转用 Quaternion。
 
-### 常见搭配
+**常见搭配**
 
 - 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
 - `ShaderMaterial.uniforms` 是 JS 与 GLSL 的通道；每帧改 `uniforms.uTime.value`，GPU 才会收到新值。

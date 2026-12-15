@@ -392,7 +392,7 @@ shadowHelper.update();  // CameraHelper 也要更新
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 布光像在摄影棚打灯——AmbientLight 是「环境底光」（整个屋子均匀亮），DirectionalLight 是「太阳」（平行光、能投影），PointLight 是「灯泡」（向四面八方照），SpotLight 是「聚光灯」（锥形光束），RectAreaLight 是「柔光箱」（面光源）。阴影则是灯照不到的地方，要凑齐四个开关才会出现。
 
@@ -402,15 +402,15 @@ shadowHelper.update();  // CameraHelper 也要更新
 
 `bias` 和 `normalBias` 用来消除物体表面的条纹（shadow acne）。优先调 `normalBias`（从 0.02 开始），它比 bias 更不容易让影子「脱节」。
 
-### 为什么这么设计
+**为什么这么设计**
 
 灯光的种类和参数决定了场景氛围，阴影配置则是最容易漏开关的地方。这篇把各类灯和阴影子对象集中列出，避免你为了「为什么没影子」翻遍整个文档。
 
-### 怎么用这篇
+**怎么用这篇**
 
 按「一、常用灯光」挑灯，按阴影那节检查四个开关是否齐全——灯 castShadow、物体 castShadow、地面 receiveShadow、渲染器 shadowMap.enabled。
 
-### 被这些文档引用
+**被这些文档引用**
 
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 

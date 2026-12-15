@@ -2,15 +2,18 @@
 type: tutorial
 description: 自定义 ShaderPass 实现 CRT 扫描线与故障错位效果。
 level: 进阶
+template: manual
 ---
 
 # 案例 23 · 后期处理自定义 ShaderPass
 
+> **这篇做出什么**：自定义 ShaderPass 实现 CRT 扫描线与故障错位效果。
+>
+> **什么时候看**：想写自定义 ShaderPass，给画面加 CRT 扫描线、故障错位等后处理效果时 ｜ **什么时候跳过**：只会用内置 Bloom——先看 [13 · 后期处理](</04-进阶特性/13 · 后期处理>)
 
 <!-- case-pg-start -->
 <CasePlayground case-id="c12-23" />
 <!-- case-pg-end -->
-
 
 ## 一、效果长啥样
 
@@ -184,23 +187,6 @@ addEventListener('resize', () => {
 后期处理就是把「渲染结果」当一张照片，再进行二次加工。`EffectComposer` 是一条**流水线**：`RenderPass` 先把 3D 场景拍成一张纹理，然后每个 `ShaderPass` 拿上一站的纹理做加工，加工结果传给下一站，最后 `OutputPass` 把成品送到屏幕。你可以像叠滤镜一样随便加 Pass——发光、模糊、描边、色差，都能串起来。本案例只加了一个自定义 Pass，但它已经能干「故障艺术」的活了。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
-
-常见搭配：
-- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
-- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
-:::
-
-
 ::: tip ShaderPass 的两个约定
 自定义 Pass 只要提供一个符合约定的对象：① `uniforms` 里必须有 `tDiffuse`，`ShaderPass` 会自动把上一站的输出纹理塞给它；② 顶点着色器要把 `uv` 传给片元着色器的 `vUv`，这样你才知道当前像素在画面上的位置。剩下的工作 `ShaderPass` 全包了——它内部用一个铺满屏幕的四边形跑你的片元着色器，每个像素执行一次，把结果写进新纹理。
 :::
@@ -238,3 +224,20 @@ addEventListener('resize', () => {
 | `TorusKnotGeometry` / `SphereGeometry` | 主体与装饰球 | [API 06 · 几何体全参考](</06-API速查手册/API 06 · 几何体全参考>) |
 | `MeshStandardMaterial` / `metalness` / `emissive` | 金属主体与自发光小球 | [API 08 · PBR 与特殊材质](</06-API速查手册/API 08 · PBR 与特殊材质>) |
 | `OrbitControls` | 拖拽观察（与主渲染共用相机） | [API 14 · 控制器全参考](</06-API速查手册/API 14 · 控制器全参考>) |
+
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
+
+常见搭配：
+- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
+
+:::

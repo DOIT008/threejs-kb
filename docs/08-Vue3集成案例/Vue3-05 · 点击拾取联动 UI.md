@@ -2,10 +2,14 @@
 type: tutorial
 description: Raycaster 拾取 3D 物体后通过 emit 联动 Vue 界面。
 level: 进阶
+template: manual
 ---
 
 # Vue3-05：点击拾取联动 UI
 
+> **这篇做出什么**：Raycaster 拾取 3D 物体后通过 emit 联动 Vue 界面。
+>
+> **什么时候看**：需要在 Vue 里点击 3D 物体后联动弹窗、面板或列表等 UI 时 ｜ **什么时候跳过**：还没接触射线拾取——先看 [10 · 鼠标交互与射线拾取](</03-动画与交互/10 · 鼠标交互与射线拾取>)
 
 ## 核心思路
 
@@ -139,23 +143,6 @@ Three.js 的每个 Object3D 都有一个 `userData` 属性，专门给你挂自�
 名字、颜色这些业务信息，别另开一张表去记"哪个物体对应哪条数据"——直接在球身上贴张便利贴（userData），射线戳中它，低头一看便利贴就知道是谁。物体和数据绑一块儿，省心，还不会对错人。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
-
-常见搭配：
-- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
-- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
-:::
-
-
 ::: tip 悬停高亮为什么要判断「变化了才改」
 `pointermove` 事件触发极其频繁（每秒上百次）。如果每次都重设材质颜色，纯属浪费。用 `if (hit !== hovered)` 判断只有**目标真的变了**才更新，这是事件处理的性能常识。
 :::
@@ -171,4 +158,21 @@ canvas 在页面里的位置不一定是 (0,0)——可能有边距、在 flex �
 ::: tip 进阶
 - 想支持拖拽物体：在 `pointerdown` 命中后记录物体，在 `pointermove` 里用射线和某个平面求交来更新位置。
 - 想让高亮更炫：改 `material.emissiveIntensity` 做呼吸，或换 `OutlinePass`（见 API 手册后期处理章）。
+:::
+
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
+
+常见搭配：
+- 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
+- `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
+
 :::

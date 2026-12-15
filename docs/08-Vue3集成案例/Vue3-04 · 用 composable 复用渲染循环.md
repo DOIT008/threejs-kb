@@ -2,10 +2,14 @@
 type: tutorial
 description: 用 useThree composable 复用创建、resize、动画与清理逻辑。
 level: 进阶
+template: manual
 ---
 
 # Vue3-04：用 composable 复用渲染循环
 
+> **这篇做出什么**：用 useThree composable 复用创建、resize、动画与清理逻辑。
+>
+> **什么时候看**：多个组件都要用同一套「创建场景 + resize + 动画 + 清理」逻辑，想抽成 composable 时 ｜ **什么时候跳过**：还没拆组件——先看 [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)
 
 ## 为什么需要 composable
 
@@ -137,23 +141,6 @@ function addCube(ctx) {
 场景是 onMounted 之后才搭好的，而 setup 顶层代码跑得比那早——你这时候喊"往场景里加东西"，场景还是空的，东西就凭空蒸发了。所以得盯着 ready 这个信号，等它亮绿灯了再动手，这叫"等厨房热好了再下菜"。
 :::
 
-<!-- case-api-links -->
-<!-- case-api-pairings -->
-
-::: tip 相关 API · 常见搭配
-本篇用到的重点 API，详见对应的手册：
-- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
-- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
-- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
-- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
-
-常见搭配：
-- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
-- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
-:::
-
-
 ## 关键点拆解
 
 ::: tip composable 就是「带生命周期的工具函数」
@@ -174,6 +161,23 @@ function addCube(ctx) {
 - 加 `useThree()` 的 TS 版本：给返回值标注类型，配合 `shallowRef<THREE.Scene | null>`，开发体验更好。
 :::
 
-## 延伸阅读
+::: details 附录：相关 API 与延伸阅读
+
+**相关 API · 常见搭配**
+
+本篇用到的重点 API，详见对应的手册：
+- [API 03 · Scene - Group - Layers](/06-API速查手册/API%2003%20%C2%B7%20Scene%20-%20Group%20-%20Layers)
+- [API 04 · 相机全参考](/06-API速查手册/API%2004%20%C2%B7%20%E7%9B%B8%E6%9C%BA%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 05 · WebGLRenderer 全参数](/06-API速查手册/API%2005%20%C2%B7%20WebGLRenderer%20%E5%85%A8%E5%8F%82%E6%95%B0)
+- [API 06 · 几何体全参考](/06-API速查手册/API%2006%20%C2%B7%20%E5%87%A0%E4%BD%95%E4%BD%93%E5%85%A8%E5%8F%82%E8%80%83)
+- [API 08 · PBR 与特殊材质](/06-API速查手册/API%2008%20%C2%B7%20PBR%20%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%9D%90%E8%B4%A8)
+
+常见搭配：
+- `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+- 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
+
+**延伸阅读**
 
 - [Vue3 数字工厂完整实战](</10-数字孪生与数字工厂/07 · Vue3 数字工厂完整实战>) —— 把本章的 `useThree()` composable 放到真实的产线监控项目里，看它如何承载设备、数据和交互
+
+:::

@@ -80,6 +80,8 @@ const stripAutoBlocks = (src: string): string => {
   s = s.replace(/<!--\s*deep-dive-guide:start\s*-->[\s\S]*?<!--\s*deep-dive-guide:end\s*-->\r?\n?/g, '')
   s = s.replace(/<!--\s*case-api-links\s*-->[\s\S]*?\r?\n:::\r?\n?/g, '')
   s = s.replace(/<!--\s*api-pairings\s*-->[\s\S]*?\r?\n:::\r?\n?/g, '')
+  // 页尾折叠附录（大白话/验收/反链等补充内容）：正文已覆盖主题，附录不进索引，避免检索结果重复
+  s = s.replace(/^::: details 附录[^\r\n]*\r?\n[\s\S]*?\r?\n:::\s*$/gm, '')
   return s
 }
 

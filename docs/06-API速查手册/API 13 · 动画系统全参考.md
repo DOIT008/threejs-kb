@@ -271,7 +271,7 @@ renderer.setAnimationLoop(() => {
 
 ::: details 附录：大白话、设计意图与关联
 
-### 大白话理解
+**大白话理解**
 
 把动画系统想成「拍电影」：`KeyframeTrack` 是记着"第几秒摆什么姿势"的分镜表，`AnimationClip` 是把若干分镜表订成的一集剧本，`AnimationAction` 是某个演员按剧本演的这一遍（能淡入淡出、循环），`AnimationMixer` 是推动时间线的放映机；`Timer` 则是场记的秒表，给每一帧提供统一的时间基准。
 
@@ -279,15 +279,15 @@ renderer.setAnimationLoop(() => {
 
 `delta` 是「这一帧过了多少秒」——乘上它，动画速度就和设备帧率无关了。
 
-### 为什么这么设计
+**为什么这么设计**
 
 r183 之后 Timer 成为推荐的计时器，AnimationMixer 负责播放模型自带动画。搞清楚两者分工，才不会把「每帧转一点」和「播放 glTF 动画」混为一谈。
 
-### 怎么用这篇
+**怎么用这篇**
 
 简单逐帧动画用 Timer + setAnimationLoop，加载的模型自带动画才用 AnimationMixer + AnimationAction。属性绑定那节等你要做复杂关键帧动画时再深究。
 
-### 常见搭配
+**常见搭配**
 
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
 - `AnimationMixer.clipAction(clip)` 把动画片段包装成可播放的动作，再 `.play()`。
