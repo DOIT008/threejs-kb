@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { buildGraph, linkTo, DOC_ROOT } from './scan-links.mjs'
+import { isTypedPage } from './typed-page.mjs'
 
 const START = '<!-- backlinks -->'
 const END = '<!-- /backlinks -->'
@@ -23,10 +24,12 @@ function sortSources(list) {
   })
 }
 
-let added = 0, updated = 0, removed = 0
+let added = 0, updated = 0, removed = 0, typedSkipped = 0
 for (const rel of docs) {
   const fp = path.join(DOC_ROOT, rel)
   let text = fs.readFileSync(fp, 'utf8')
+  // 手写模板页的反链收在页尾折叠附录里，位置与格式由正文维护，不搬回文末
+  if (isTypedPage(text)) { typedSkipped++; continue }
   const old = text.includes(START)
 
   // 先无条件移除旧块（幂等 + 来源变化时重生成）
@@ -69,4 +72,4 @@ for (const rel of docs) {
   console.log(`${old ? '更新' : '加入'} ${String(sources.size).padStart(2)} 条: ${rel}`)
 }
 
-console.log(`\n完成：新增 ${added} 篇，更新 ${updated} 篇，移除 ${removed} 篇；共 ${docs.length} 篇文档`)
+console.log(`\n完成：新增 ${added} 篇，更新 ${updated} 篇，移除 ${removed} 篇，跳过手写模板页 ${typedSkipped} 篇；共 ${docs.length} 篇文档`)

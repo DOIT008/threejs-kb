@@ -386,3 +386,26 @@ html:root {
 @media (max-width: 640px) {
   .route-guide { padding: 0 16px; }
 }
+
+/* ---------- 单篇职责：页面类型标签（来自 frontmatter.type） ---------- */
+.kb-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kb-type-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+.kb-type-hint {
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+}

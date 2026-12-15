@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isTypedPage } from './typed-page.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_ROOT = path.join(ROOT, 'docs')
@@ -33,8 +34,11 @@ const linkTo = (rel, label) => `[${label}](</${rel.replace(/\.md$/, '')}>)`
 const stations = []
 for (const fp of walk(DOC_ROOT)) {
   const text = fs.readFileSync(fp, 'utf8')
-  if (!text.includes('deep-dive-guide:start')) continue
-  const m = text.match(/精读专题\s*(\d+)\s*\/\s*15/)
+  const hasGuide = text.includes('deep-dive-guide:start')
+  // 手写模板页没有 deep-dive-guide 块，但「已迁移的 15 站」仍要参与编号与前后站推导
+  const isTypedStation = isTypedPage(text) && /精读路线\s*·\s*第\s*\d+\s*\/\s*15\s*站/.test(text)
+  if (!hasGuide && !isTypedStation) continue
+  const m = text.match(/精读(?:专题|路线)[^\d]{0,12}(\d+)\s*\/\s*15/)
   if (!m) {
     console.warn(`跳过（有 guide 标记但无编号）: ${path.relative(DOC_ROOT, fp)}`)
     continue
@@ -57,7 +61,7 @@ stations.sort((a, b) => a.n - b.n)
 const missing = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !seen.has(n))
 if (missing.length) console.warn(`警告：精读专题缺号 ${missing.join(', ')}`)
 
-let added = 0, updated = 0
+let added = 0, updated = 0, typedSkipped = 0
 for (let i = 0; i < stations.length; i++) {
   const cur = stations[i]
   const prev = stations[i - 1]
@@ -79,6 +83,8 @@ for (let i = 0; i < stations.length; i++) {
   lines.push(':::', END, '')
 
   let text = fs.readFileSync(cur.fp, 'utf8')
+  // 手写模板页的「下一站」块由正文维护，不搬回页首
+  if (isTypedPage(text)) { typedSkipped++; continue }
   const hadOld = text.includes(START)
   // 幂等：移除旧块（成对标记）
   text = text.replace(new RegExp(`${START}[\\s\\S]*?${END}\\r?\\n?`), '')
@@ -97,5 +103,5 @@ for (let i = 0; i < stations.length; i++) {
   hadOld ? updated++ : added++
 }
 
-console.log(`\n完成：注入 ${added} 篇，更新 ${updated} 篇；共 ${stations.length} 篇精读专题`)
+console.log(`\n完成：注入 ${added} 篇，更新 ${updated} 篇，跳过手写模板页 ${typedSkipped} 篇；共 ${stations.length} 篇精读专题`)
 if (missing.length) console.log(`注意：精读专题缺号 ${missing.join(', ')}（这些编号无对应文档）`)

@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PAIRS, API_TARGETS } from './api-pairings.mjs'
+import { isTypedPage } from './typed-page.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_ROOT = path.join(ROOT, 'docs')
@@ -39,6 +40,7 @@ for (const [file, ids] of Object.entries(API_TARGETS)) {
   const block = `\n${MARK}\n\n## 常见搭配\n\n::: tip 用法串联\n${lines}\n:::\n`
 
   const text = fs.readFileSync(fp, 'utf8')
+  if (isTypedPage(text)) { console.log('跳过（手写模板页）', file); continue }
   const existed = text.includes(MARK)
   const base = existed ? text.slice(0, text.indexOf(MARK)) : text
   if (existed) apiUpdated++
@@ -55,6 +57,7 @@ for (const dir of CASE_DIRS) {
   for (const file of fs.readdirSync(dirPath).filter(f => f.endsWith('.md')).sort()) {
     const fp = path.join(dirPath, file)
     const text = fs.readFileSync(fp, 'utf8')
+    if (isTypedPage(text)) { caseSkipped++; continue }
     if (!text.includes(CASE_MARK)) {
       caseSkipped++
       continue

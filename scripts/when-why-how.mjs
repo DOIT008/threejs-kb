@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { notes } from './notes.mjs'
+import { isTypedPage } from './typed-page.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DOC_ROOT = path.join(ROOT, 'docs')
@@ -36,6 +37,8 @@ for (const [rel, note] of Object.entries(notes)) {
     continue
   }
   let raw = fs.readFileSync(fp, 'utf8')
+  // 手写模板页（type:）的「什么时候看/为什么/怎么用」已并入开篇速览与附录，不再重复注入
+  if (isTypedPage(raw)) { skipped++; continue }
   const nl = raw.includes('\r\n') ? '\r\n' : '\n'
   const isApi = rel.startsWith('06-API速查手册/')
 

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isTypedPage } from './typed-page.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(scriptDir, '..')
@@ -603,10 +604,13 @@ function renderReviewBlock(guide) {
 }
 
 let changed = 0
+let typedSkipped = 0
 for (const guide of guides) {
   const absolute = path.join(root, guide.file)
   if (!fs.existsSync(absolute)) throw new Error(`找不到文档：${guide.file}`)
   const original = fs.readFileSync(absolute, 'utf8')
+  // 手写模板页（frontmatter 带 type:）不再注入精读块，避免覆盖已按类型重写的正文
+  if (isTypedPage(original)) { typedSkipped++; continue }
   let updated = upsertBetween(original, TOP_START, TOP_END, renderTopBlock(guide), 'top')
   updated = upsertBetween(updated, REVIEW_START, REVIEW_END, renderReviewBlock(guide), 'end')
   if (updated !== original) {
@@ -615,4 +619,4 @@ for (const guide of guides) {
   }
 }
 
-console.log(`精读专题注入完成：${guides.length} 篇，本次改动 ${changed} 篇。`)
+console.log(`精读专题注入完成：${guides.length} 篇，本次改动 ${changed} 篇，跳过手写模板页 ${typedSkipped} 篇。`)

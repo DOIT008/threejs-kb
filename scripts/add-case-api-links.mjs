@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isTypedPage } from './typed-page.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_ROOT = path.join(ROOT, 'docs')
@@ -110,6 +111,7 @@ for (const dir of CASE_DIRS) {
   for (const file of files) {
     const fp = path.join(dirPath, file)
     const text = fs.readFileSync(fp, 'utf8')
+    if (isTypedPage(text)) { skipped++; continue }
     if (text.includes(MARK)) { skipped++; continue }
 
     // 扫描代码块里用到的 API 类名（同时匹配 new THREE.X 和 THREE.X.）

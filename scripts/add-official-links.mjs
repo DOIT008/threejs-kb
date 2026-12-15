@@ -9,6 +9,7 @@ import { REVISION } from './version.mjs'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DOC_DIR = path.join(ROOT, 'docs', '06-API速查手册')
 const BASE = 'https://threejs.org/docs/pages/'
+import { isTypedPage } from './typed-page.mjs'
 const MARK = `官方文档（${REVISION}）`
 
 const map = {
@@ -254,6 +255,7 @@ for (const [file, links] of Object.entries(map)) {
     continue
   }
   const raw = fs.readFileSync(fp, 'utf8')
+  if (isTypedPage(raw)) { console.log('跳过（手写模板页）', file); skipped++; continue }
   if (raw.includes(MARK)) {
     console.log('跳过（已插入）', file)
     skipped++

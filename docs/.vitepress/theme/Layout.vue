@@ -1,13 +1,31 @@
 <script setup>
 import DefaultTheme from 'vitepress/theme'
-import { withBase } from 'vitepress'
+import { withBase, useData } from 'vitepress'
+import { computed } from 'vue'
 import ThemeColorPicker from './components/ThemeColorPicker.vue'
 
 const { Layout } = DefaultTheme
+const { frontmatter } = useData()
+
+// 页面类型标签：来自 frontmatter.type，让人打开页面先知道「这是教程还是参考」
+const TYPE_LABEL = { tutorial: '教程', reference: '参考', explanation: '解释', guide: '指南' }
+const TYPE_HINT = {
+  tutorial: '跟着做，做出结果',
+  reference: '查参数、签名、返回值',
+  explanation: '把为什么想明白',
+  guide: '解决一类问题'
+}
+const pageType = computed(() => TYPE_LABEL[frontmatter.value?.type] || '')
 </script>
 
 <template>
   <Layout>
+    <template #doc-before>
+      <div v-if="pageType" class="kb-type">
+        <span class="kb-type-label">{{ pageType }}</span>
+        <span class="kb-type-hint">{{ TYPE_HINT[frontmatter.type] }}</span>
+      </div>
+    </template>
     <template #nav-bar-content-after>
       <ThemeColorPicker />
     </template>
