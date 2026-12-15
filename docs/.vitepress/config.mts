@@ -151,6 +151,16 @@ export default defineConfig({
     ]
   },
   {
+    text: "原理解释",
+    collapsed: true,
+    items: [
+      { text: "01 · 为什么用场景图：父子关系与矩阵更新", link: "/13-原理解释/01 · 为什么用场景图：父子关系与矩阵更新" },
+      { text: "02 · 材质与着色器怎么分工", link: "/13-原理解释/02 · 材质与着色器怎么分工" },
+      { text: "03 · 色彩管理：为什么画面会偏暗偏色", link: "/13-原理解释/03 · 色彩管理：为什么画面会偏暗偏色" },
+      { text: "04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call", link: "/13-原理解释/04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call" },
+    ]
+  },
+  {
     text: "学习路径",
     collapsed: true,
     items: [

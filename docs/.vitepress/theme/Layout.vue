@@ -47,6 +47,7 @@ const readingTime = computed(() => frontmatter.value?.readingTime || 0)
         <div class="route-guide-links">
           <a :href="withBase('/06-API速查手册/API 01 · 全局约定与常量')">API 手册 <span>24 章 · 随手查 →</span></a>
           <a :href="withBase('/07-实战案例集/案例 00 · 怎么用这些例子')">实战案例 <span>可运行 Playground →</span></a>
+          <a :href="withBase('/13-原理解释/01 · 为什么用场景图：父子关系与矩阵更新')">原理解释 <span>4 篇 · 把为什么想明白 →</span></a>
           <a :href="withBase('/00-学习路径/05 · 知识关系图')">知识关系图 <span>看概念怎么连起来 →</span></a>
         </div>
       </div>
