@@ -1,27 +1,16 @@
+---
+type: reference
+description: Texture 基类、纹理子类、Loader 基类与常用加载器的参数用法速查。
+template: manual
+---
+
 # API 10 · 纹理与加载器全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Texture](https://threejs.org/docs/pages/Texture.html)
-- [CanvasTexture](https://threejs.org/docs/pages/CanvasTexture.html)
-- [DataTexture](https://threejs.org/docs/pages/DataTexture.html)
-- [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html)
-- [VideoTexture](https://threejs.org/docs/pages/VideoTexture.html)
-- [CompressedTexture](https://threejs.org/docs/pages/CompressedTexture.html)
-- [TextureLoader](https://threejs.org/docs/pages/TextureLoader.html)
-- [ImageLoader](https://threejs.org/docs/pages/ImageLoader.html)
-- [FileLoader](https://threejs.org/docs/pages/FileLoader.html)
-- [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html)
-
-:::
+> **查什么**：Texture 基类、纹理子类、Loader 基类与常用加载器的参数用法速查。 官方 API 可对照：[Texture](https://threejs.org/docs/pages/Texture.html) · [CanvasTexture](https://threejs.org/docs/pages/CanvasTexture.html) · [DataTexture](https://threejs.org/docs/pages/DataTexture.html) · [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html) · [VideoTexture](https://threejs.org/docs/pages/VideoTexture.html) · [CompressedTexture](https://threejs.org/docs/pages/CompressedTexture.html) · [TextureLoader](https://threejs.org/docs/pages/TextureLoader.html) · [ImageLoader](https://threejs.org/docs/pages/ImageLoader.html) · [FileLoader](https://threejs.org/docs/pages/FileLoader.html) · [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：加载贴图、调纹理参数或挑选 Loader 时 ｜ **什么时候跳过**：还没贴过一张图——先看 [11 · 纹理贴图](</04-进阶特性/11 · 纹理贴图>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `HDRLoader`（老教程里的 `RGBELoader` 已弃用）。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -36,15 +25,6 @@
 颜色贴图（`material.map`、`emissiveMap`）必须设 `texture.colorSpace = THREE.SRGBColorSpace`；而法线贴图、粗糙度贴图这类**数据贴图**必须保持默认的 `NoColorSpace`。把 sRGB 错设到法线贴图上会让光照算错、出现塑料般的明暗错误；反过来颜色贴图漏设 sRGB，整体会偏暗发灰。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-纹理的细节（重复、过滤、色彩空间）和加载器的用法，决定了贴图能不能正确显示。这类问题报错不明显，往往是「贴上去颜色不对」或「加载了但看不见」。
-
-### 怎么用这篇
-
-先用 TextureLoader 加载一张图跑通，再按属性表调 wrapS/wrapT、colorSpace 等。加载多个资源时用 LoadingManager 统一管进度。
 ## 一、Texture（纹理基类）
 
 ### 构造
@@ -267,18 +247,25 @@ loader.load(url, (gltf) => {
 | `setCrossOrigin(value)` | 跨域设置 |
 | `parse(data, path, onLoad, onError)` | 手动解析 ArrayBuffer |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+把 3D 物体想成一间空房子：`Texture` 是贴上去的墙纸；`CanvasTexture` 是当场用记号笔在透明胶片上画好再贴（随时能改字）；`DataTexture` 是按像素表一格格填色印出来的贴纸。各种 `Loader` 则是去不同仓库取货的快递——图片走 `TextureLoader`，模型走 `GLTFLoader`，HDR 环境走 `HDRLoader`（老教程里的 `RGBELoader` 已弃用）。
+
+### 为什么这么设计
+
+纹理的细节（重复、过滤、色彩空间）和加载器的用法，决定了贴图能不能正确显示。这类问题报错不明显，往往是「贴上去颜色不对」或「加载了但看不见」。
+
+### 怎么用这篇
+
+先用 TextureLoader 加载一张图跑通，再按属性表调 wrapS/wrapT、colorSpace 等。加载多个资源时用 LoadingManager 统一管进度。
+
+### 常见搭配
+
 - `TextureLoader` 拿到纹理 → `MeshStandardMaterial.map` 贴到物体上；颜色贴图记着设 `colorSpace = SRGBColorSpace`。
 - `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -289,4 +276,3 @@ loader.load(url, (gltf) => {
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
 
 :::
-<!-- /backlinks -->

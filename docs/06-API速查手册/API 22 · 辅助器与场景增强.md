@@ -1,18 +1,16 @@
+---
+type: reference
+description: ArrowHelper、PlaneHelper、Sky、Water、Reflector 与宽线等辅助工具速查。
+template: manual
+---
+
 # API 22 · 辅助器与场景增强
 
-::: info 官方文档（r187）
-
-- [ArrowHelper](https://threejs.org/docs/pages/ArrowHelper.html)、[PlaneHelper](https://threejs.org/docs/pages/PlaneHelper.html)
-- [Sky](https://threejs.org/docs/#examples/en/objects/Sky)、[Water](https://threejs.org/docs/#examples/en/objects/Water)、[Reflector](https://threejs.org/docs/#examples/en/objects/Reflector)
-- [Line2](https://threejs.org/docs/#examples/en/lines/Line2)
-
-:::
+> **查什么**：ArrowHelper、PlaneHelper、Sky、Water、Reflector 与宽线等辅助工具速查。 官方 API 可对照：[ArrowHelper](https://threejs.org/docs/pages/ArrowHelper.html)、[PlaneHelper](https://threejs.org/docs/pages/PlaneHelper.html) · [Sky](https://threejs.org/docs/#examples/en/objects/Sky)、[Water](https://threejs.org/docs/#examples/en/objects/Water)、[Reflector](https://threejs.org/docs/#examples/en/objects/Reflector) · [Line2](https://threejs.org/docs/#examples/en/lines/Line2)（便于后续版本升级比对）。
+>
+> **什么时候看**：要加调试辅助器或天空、水面、镜面等现成场景增强时 ｜ **什么时候跳过**：还在搭基础场景——先从核心章节开始
 
 ## 选型速查
-
-::: tip 大白话时间
-这篇收的是官网能查到、但前面 API 篇散着讲或没展开的几类工具：**辅助器**是「调试用的尺子」（画箭头、画平面边界），**场景增强**是「现成的天空/水面/镜子」（不用自己写 shader），**宽线**是「能调粗细的线」（普通 `Line` 的线宽在多数浏览器里恒为 1px，调不动）。都是"用的时候查一下就能省半天"的东西。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 |---|---|---|
@@ -22,16 +20,6 @@
 | 会反光/有波纹的水面 | Addon `Water` | 别用普通 `MeshStandardMaterial` 平面——没有动态法线反射 |
 | 镜面反射（地面、墙面） | Addon `Reflector` | 别用 `envMap` 假反射——`Reflector` 是真实时反射 |
 | 线要粗一点（>1px） | Addon `Line2` + `LineGeometry` + `LineMaterial` | 别用 `LineBasicMaterial.linewidth`——WebGL 下无效，恒 1px |
-
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-这些类大多来自官网的 `examples/jsm`（Addons），不是核心库——因为它们偏"具体效果"，不是人人都要用，放进核心会让库变大。但它们解决的是高频需求（天空、水、反射、宽线），所以官网单独列出来，本库也补成一篇让你不用翻官网英文文档。
-
-### 怎么用这篇
-
-按需求查上面的表，找到类后看下面对应小节的**最小可跑代码 + 坑**。辅助器类调试完记得 `scene.remove` 或只在开发时加，别留在生产场景里白占 draw call。
 
 ## 一、ArrowHelper（箭头辅助器）
 
@@ -236,13 +224,25 @@ window.addEventListener('resize', () => {
 
 **参考**：[API 18 · 调试工具](</06-API速查手册/API 18 · 渲染目标与调试>)（更多 Helper 与调试材质）、[官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+这篇收的是官网能查到、但前面 API 篇散着讲或没展开的几类工具：**辅助器**是「调试用的尺子」（画箭头、画平面边界），**场景增强**是「现成的天空/水面/镜子」（不用自己写 shader），**宽线**是「能调粗细的线」（普通 `Line` 的线宽在多数浏览器里恒为 1px，调不动）。都是"用的时候查一下就能省半天"的东西。
+
+### 为什么这么设计
+
+这些类大多来自官网的 `examples/jsm`（Addons），不是核心库——因为它们偏"具体效果"，不是人人都要用，放进核心会让库变大。但它们解决的是高频需求（天空、水、反射、宽线），所以官网单独列出来，本库也补成一篇让你不用翻官网英文文档。
+
+### 怎么用这篇
+
+按需求查上面的表，找到类后看下面对应小节的**最小可跑代码 + 坑**。辅助器类调试完记得 `scene.remove` 或只在开发时加，别留在生产场景里白占 draw call。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [API 04 · 相机全参考](</06-API速查手册/API 04 · 相机全参考>)
 - [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>)
 
 :::
-<!-- /backlinks -->

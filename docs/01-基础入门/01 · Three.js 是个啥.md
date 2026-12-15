@@ -1,3 +1,9 @@
+---
+type: explanation
+description: Three.js 是什么、能做什么，以及开始学习前需要准备什么。
+level: 入门
+---
+
 # Three.js 是个啥？
 
 <!-- when-why-how -->

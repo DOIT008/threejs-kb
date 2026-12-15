@@ -1,6 +1,7 @@
 ---
 type: reference
 description: Raycaster 的构造参数、属性、方法、intersection 结果字段与性能选项速查。
+template: manual
 ---
 
 # API 12 · Raycaster 与交互

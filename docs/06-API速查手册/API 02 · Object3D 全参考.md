@@ -1,21 +1,16 @@
+---
+type: reference
+description: Object3D 的构造、属性、变换/遍历/查找方法与常用事件速查。
+template: manual
+---
+
 # API 02 · Object3D 全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Object3D](https://threejs.org/docs/pages/Object3D.html)
-- [Group](https://threejs.org/docs/pages/Group.html)
-- [Scene](https://threejs.org/docs/pages/Scene.html)
-- [Layers](https://threejs.org/docs/pages/Layers.html)
-
-:::
+> **查什么**：Object3D 的构造、属性、变换/遍历/查找方法与常用事件速查。 官方 API 可对照：[Object3D](https://threejs.org/docs/pages/Object3D.html) · [Group](https://threejs.org/docs/pages/Group.html) · [Scene](https://threejs.org/docs/pages/Scene.html) · [Layers](https://threejs.org/docs/pages/Layers.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：给物体设位置/旋转/缩放、遍历场景树、挂父子层级时 ｜ **什么时候跳过**：还不清楚场景里有什么——先看 [04 · 三件套详解](</01-基础入门/04 · 三件套详解>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把 Object3D 想成「家具的通用说明书」——不管你是沙发（Mesh）、台灯（Light）还是一辆车（Group），都有位置、旋转、缩放，都能往里塞别的物体。吃透这一份说明书，场上所有物体你都会摆。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -32,19 +27,6 @@
 
 `Object3D` 是**所有物体的基类**——Mesh、Group、Camera、Light、Points 全都继承它。下面这些属性和方法，任何物体都能用。
 
-::: tip 大白话时间
-把 Object3D 想成「所有 3D 物体的身份证」。不管它是球、是灯、还是相机，都有位置、旋转、缩放，都能 add 子物体——因为它们是一家人。
-:::
-
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-场景里所有东西——网格、灯光、相机、分组——都继承自 Object3D。它的 position/rotation/scale、父子关系、遍历方法是整个库的公共基础，吃透一个类等于理解了所有对象的共同行为。
-
-### 怎么用这篇
-
-重点看属性表里的变换三件套和方法表里的 add/remove/traverse。父子层级那部分要结合「坐标与变换」那篇一起理解，弄清局部坐标和世界坐标的区别。
 ## 一、构造
 
 ```js
@@ -194,15 +176,6 @@ mesh.getWorldPosition(p); // p 现在是世界坐标
 | `setRotationFromEuler(euler)` | `Euler` | 用欧拉角设置旋转 |
 | `setRotationFromQuaternion(q)` | `Quaternion` | 用四元数设置旋转 |
 
-::: tip 大白话时间
-`translateX(1)` 和 `position.x += 1` 不一样！
-
-- `position.x += 1` 是沿**世界 X 轴**移动
-- `translateX(1)` 是沿**物体自己的 X 轴**移动
-
-物体转了 90 度后，自己的 X 轴可能指向世界的 Z 方向——这时两者结果完全不同。做飞船、角色移动时用 `translateX` 更符合直觉。
-:::
-
 ### 遍历
 
 | 方法 | 参数 | 说明 |
@@ -277,9 +250,31 @@ Object3D 继承自 `EventDispatcher`：
 mesh.addEventListener('added', () => console.log('进场景了'));
 ```
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+把 Object3D 想成「家具的通用说明书」——不管你是沙发（Mesh）、台灯（Light）还是一辆车（Group），都有位置、旋转、缩放，都能往里塞别的物体。吃透这一份说明书，场上所有物体你都会摆。
+
+把 Object3D 想成「所有 3D 物体的身份证」。不管它是球、是灯、还是相机，都有位置、旋转、缩放，都能 add 子物体——因为它们是一家人。
+
+`translateX(1)` 和 `position.x += 1` 不一样！
+
+- `position.x += 1` 是沿**世界 X 轴**移动
+- `translateX(1)` 是沿**物体自己的 X 轴**移动
+
+物体转了 90 度后，自己的 X 轴可能指向世界的 Z 方向——这时两者结果完全不同。做飞船、角色移动时用 `translateX` 更符合直觉。
+
+### 为什么这么设计
+
+场景里所有东西——网格、灯光、相机、分组——都继承自 Object3D。它的 position/rotation/scale、父子关系、遍历方法是整个库的公共基础，吃透一个类等于理解了所有对象的共同行为。
+
+### 怎么用这篇
+
+重点看属性表里的变换三件套和方法表里的 add/remove/traverse。父子层级那部分要结合「坐标与变换」那篇一起理解，弄清局部坐标和世界坐标的区别。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -290,4 +285,3 @@ mesh.addEventListener('added', () => console.log('进场景了'));
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
 
 :::
-<!-- /backlinks -->

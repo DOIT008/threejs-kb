@@ -1,28 +1,16 @@
+---
+type: reference
+description: Standard、Physical、Normal、Depth、Distance、Shader、RawShader 材质速查。
+template: manual
+---
+
 # API 08 · PBR 与特殊材质
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html)
-- [MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html)
-- [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html)
-- [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html)
-- [MeshDistanceMaterial](https://threejs.org/docs/pages/MeshDistanceMaterial.html)
-- [ShaderMaterial](https://threejs.org/docs/pages/ShaderMaterial.html)
-- [RawShaderMaterial](https://threejs.org/docs/pages/RawShaderMaterial.html)
-- [SpriteMaterial](https://threejs.org/docs/pages/SpriteMaterial.html)
-- [PointsMaterial](https://threejs.org/docs/pages/PointsMaterial.html)
-- [LineBasicMaterial](https://threejs.org/docs/pages/LineBasicMaterial.html)
-- [LineDashedMaterial](https://threejs.org/docs/pages/LineDashedMaterial.html)
-
-:::
+> **查什么**：Standard、Physical、Normal、Depth、Distance、Shader、RawShader 材质速查。 官方 API 可对照：[MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html) · [MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html) · [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html) · [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html) · [MeshDistanceMaterial](https://threejs.org/docs/pages/MeshDistanceMaterial.html) · [ShaderMaterial](https://threejs.org/docs/pages/ShaderMaterial.html) · [RawShaderMaterial](https://threejs.org/docs/pages/RawShaderMaterial.html) · [SpriteMaterial](https://threejs.org/docs/pages/SpriteMaterial.html) · [PointsMaterial](https://threejs.org/docs/pages/PointsMaterial.html) · [LineBasicMaterial](https://threejs.org/docs/pages/LineBasicMaterial.html) · [LineDashedMaterial](https://threejs.org/docs/pages/LineDashedMaterial.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：调 Standard / Physical 材质，或用法线/深度/着色器材质时 ｜ **什么时候跳过**：还没用过 Standard 材质——先看 [API 07 · 基础材质](</06-API速查手册/API 07 · Material 基类与基础材质>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把 Standard 想成「日常通用漆」——调 `roughness`（粗糙度）和 `metalness`（金属度）就能调出塑料、木头、金属。Physical 则是「高级定制漆」，多了清漆（车漆）、透射（玻璃）、虹彩（肥皂泡）这些特殊工艺。普通物体用通用漆就够，只有要玻璃、车漆时才升级。剩下的都是「专用工具」：Normal 查法线、Depth/Distance 做深度与阴影、Shader 自己写着色器、Points/Sprite/Line 画粒子和线。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -42,15 +30,6 @@
 `transmission` 和 `opacity` 不是一回事：`opacity` 只是把物体整体变淡（alpha 混合），背后不会折射；`transmission` 是真实透射，会采样并折射背后的场景，计算昂贵，还必须配合 `transparent: true`、`thickness`（厚度）和 `ior`（折射率）才有玻璃感。另一个坑是 `metalness` 乱设中间值——非金属永远是 0，金属永远是 1，只有带锈过渡才用 0~1 之间；把塑料设成 0.5 会不伦不类。Physical 比 Standard 贵，别全场景无脑用它。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画面的主力。搞懂 metalness 和 roughness 两个参数，就能调出绝大多数写实材质。
-
-### 怎么用这篇
-
-先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。调试看 Normal/Depth，自定义效果用 Shader，粒子/标签/线用对应的专用材质。
 ## 一、MeshStandardMaterial（物理标准材质）
 
 日常开发的默认选择，物理正确渲染（PBR）。
@@ -82,20 +61,6 @@ new THREE.MeshStandardMaterial(parameters)
 | `envMap` | `Texture` | `null` | 环境贴图（scene.environment 会自动提供） |
 | `envMapIntensity` | `number` | `1` | 环境反射强度 |
 | `flatShading` | `boolean` | `false` | 平面着色 |
-
-::: tip 大白话时间
-**roughness（粗糙度）和 metalness（金属度）是 PBR 的核心：**
-
-| 材质 | roughness | metalness |
-|---|---|---|
-| 塑料 | 0.5~0.8 | 0 |
-| 橡胶 | 0.9~1 | 0 |
-| 镜面金属 | 0.05~0.2 | 1 |
-| 磨砂金属 | 0.4~0.6 | 1 |
-| 木头/石头 | 0.7~1 | 0 |
-
-记住一条：**非金属 metalness 永远是 0，金属永远是 1，中间值只用于过渡（比如带锈的铁）。**
-:::
 
 ## 二、MeshPhysicalMaterial（物理增强材质）
 
@@ -348,19 +313,38 @@ Sprite 是 WebGL 里的图，会被物体遮挡、有透视缩放；CSS2DRendere
 - [交互实验室 · 材质实验室](</11-交互实验室/01 · 交互演示总览>) —— 对着滑块亲手拖一遍 roughness / metalness，把这张参数表里的数字和真实光泽变化一一对应起来
 - [API 07 · 基础材质](</06-API速查手册/API 07 · Material 基类与基础材质>) —— Basic / Lambert / Phong / Matcap / Toon / Shadow 的完整参数在这篇
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+把 Standard 想成「日常通用漆」——调 `roughness`（粗糙度）和 `metalness`（金属度）就能调出塑料、木头、金属。Physical 则是「高级定制漆」，多了清漆（车漆）、透射（玻璃）、虹彩（肥皂泡）这些特殊工艺。普通物体用通用漆就够，只有要玻璃、车漆时才升级。剩下的都是「专用工具」：Normal 查法线、Depth/Distance 做深度与阴影、Shader 自己写着色器、Points/Sprite/Line 画粒子和线。
+
+**roughness（粗糙度）和 metalness（金属度）是 PBR 的核心：**
+
+| 材质 | roughness | metalness |
+|---|---|---|
+| 塑料 | 0.5~0.8 | 0 |
+| 橡胶 | 0.9~1 | 0 |
+| 镜面金属 | 0.05~0.2 | 1 |
+| 磨砂金属 | 0.4~0.6 | 1 |
+| 木头/石头 | 0.7~1 | 0 |
+
+记住一条：**非金属 metalness 永远是 0，金属永远是 1，中间值只用于过渡（比如带锈的铁）。**
+
+### 为什么这么设计
+
+PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画面的主力。搞懂 metalness 和 roughness 两个参数，就能调出绝大多数写实材质。
+
+### 怎么用这篇
+
+先拿 MeshStandardMaterial 调 metalness/roughness 找感觉，需要清漆、透射等高级效果再换 MeshPhysicalMaterial。调试看 Normal/Depth，自定义效果用 Shader，粒子/标签/线用对应的专用材质。
+
+### 常见搭配
+
 - `MeshStandardMaterial` 是受光材质，至少要有一盏灯或环境贴图；只有环境光时配合方向光才有明暗层次。
 - 想让金属/光泽材质有真实反射，给 `scene.environment` 或材质 `envMap` 配 PMREM 处理过的环境贴图。
 - `onBeforeCompile` 让你在标准材质内置光照上改一小段 shader，比从零写 `ShaderMaterial` 省事得多。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -374,4 +358,3 @@ Sprite 是 WebGL 里的图，会被物体遮挡、有透视缩放；CSS2DRendere
 - [案例 23 · 后期处理自定义 ShaderPass](</12-更多实战案例/案例 23 · 后期处理自定义 ShaderPass>)
 
 :::
-<!-- /backlinks -->

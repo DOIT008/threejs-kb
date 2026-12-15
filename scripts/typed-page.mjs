@@ -1,5 +1,7 @@
-// 手写模板页保护：frontmatter 带 type: 的页面已按「单篇职责」模板人工重写，
-// 旧的注入脚本（精读验收、when-why-how、官方文档、API 搭配、反链、学习路线）不再覆盖它们。
+// 手写模板页保护：frontmatter 同时带 `type:` 与 `template: manual` 的页面，
+// 是已按「单篇职责」四类模板人工重写/重排的页面，旧的注入脚本
+// （精读验收、when-why-how、官方文档、API 搭配、反链、学习路线）不再覆盖它们。
+// 仅带 type 的普通页（全站元数据标注）仍允许注入脚本维护自动块。
 // 用法：import { isTypedPage, getPageType } from './typed-page.mjs'
 
 const TYPES = ['tutorial', 'reference', 'explanation', 'guide']
@@ -12,5 +14,8 @@ export function getPageType(text) {
 }
 
 export function isTypedPage(text) {
-  return !!getPageType(text)
+  const s = String(text || '')
+  if (!getPageType(s)) return false
+  const fm = s.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  return !!fm && /^\s*template:\s*["']?manual["']?\s*$/m.test(fm[1])
 }

@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: 用 Pinia 管理跨组件的场景状态（只放普通配置，不放 Three 对象）。
+level: 进阶
+---
+
 # Vue3-06：用 Pinia 管理场景状态
 
 

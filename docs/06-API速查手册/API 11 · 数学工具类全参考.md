@@ -1,32 +1,16 @@
+---
+type: reference
+description: Vector、Color、Euler、Quaternion、Matrix、Box3、Sphere 等数学类的构造与方法速查。
+template: manual
+---
+
 # API 11 · 数学工具类全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Vector2](https://threejs.org/docs/pages/Vector2.html)
-- [Vector3](https://threejs.org/docs/pages/Vector3.html)
-- [Vector4](https://threejs.org/docs/pages/Vector4.html)
-- [Matrix3](https://threejs.org/docs/pages/Matrix3.html)
-- [Matrix4](https://threejs.org/docs/pages/Matrix4.html)
-- [Quaternion](https://threejs.org/docs/pages/Quaternion.html)
-- [Euler](https://threejs.org/docs/pages/Euler.html)
-- [Color](https://threejs.org/docs/pages/Color.html)
-- [Box3](https://threejs.org/docs/pages/Box3.html)
-- [Box2](https://threejs.org/docs/pages/Box2.html)
-- [Sphere](https://threejs.org/docs/pages/Sphere.html)
-- [Plane](https://threejs.org/docs/pages/Plane.html)
-- [Ray](https://threejs.org/docs/pages/Ray.html)
-- [Frustum](https://threejs.org/docs/pages/Frustum.html)
-- [MathUtils](https://threejs.org/docs/pages/MathUtils.html)
-
-:::
+> **查什么**：Vector、Color、Euler、Quaternion、Matrix、Box3、Sphere 等数学类的构造与方法速查。 官方 API 可对照：[Vector2](https://threejs.org/docs/pages/Vector2.html) · [Vector3](https://threejs.org/docs/pages/Vector3.html) · [Vector4](https://threejs.org/docs/pages/Vector4.html) · [Matrix3](https://threejs.org/docs/pages/Matrix3.html) · [Matrix4](https://threejs.org/docs/pages/Matrix4.html) · [Quaternion](https://threejs.org/docs/pages/Quaternion.html) · [Euler](https://threejs.org/docs/pages/Euler.html) · [Color](https://threejs.org/docs/pages/Color.html) · [Box3](https://threejs.org/docs/pages/Box3.html) · [Box2](https://threejs.org/docs/pages/Box2.html) · [Sphere](https://threejs.org/docs/pages/Sphere.html) · [Plane](https://threejs.org/docs/pages/Plane.html) · [Ray](https://threejs.org/docs/pages/Ray.html) · [Frustum](https://threejs.org/docs/pages/Frustum.html) · [MathUtils](https://threejs.org/docs/pages/MathUtils.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：做向量运算、旋转四元数、矩阵变换或包围盒判断时 ｜ **什么时候跳过**：还没用过 Vector3——先看 [06 · 坐标与变换](</02-核心概念/06 · 坐标与变换>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把搭 3D 场景想成量房装修：`Vector3` 是量位置的卷尺，`Euler` 是量角度的量角器（但会"万向节死锁"卡住），`Quaternion` 是飞船用的陀螺仪、转起来不打结，`Matrix4` 把平移+旋转+缩放打包成一张货运单一次算完；`Box3` 和 `Sphere` 是给家具套的纸箱和气球，用来快速判断"碰没碰着"。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -41,15 +25,6 @@
 `Vector3` 的绝大多数方法（`normalize()`、`add()`、`multiplyScalar()` 等）都是**原地修改并返回自身**，不会新建向量。所以 `a = b.normalize()` 之后 `b` 也变成了单位向量；想保留原值要写 `a = b.clone().normalize()`。链式调用里尤其容易踩——后面以为还是"原向量"的变量其实早被改掉了。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-向量、矩阵、四元数、欧拉角是所有 3D 计算的底层语言。搞不清 Quaternion 和 Euler 的区别、什么时候该用 lerp，很多高级效果和动画都写不出来。
-
-### 怎么用这篇
-
-Vector3 和 Matrix4 是最高频的两个，先把它们的方法表过一遍。做平滑动画回到 lerp，做无万向节死锁的旋转用 Quaternion。
 ## 一、Vector2
 
 ```js
@@ -126,10 +101,6 @@ v.normalize();                    // 单位向量
 v.applyQuaternion(mesh.quaternion); // 按物体旋转
 const screen = v.clone().project(camera); // 转屏幕坐标
 ```
-
-::: tip 大白话时间
-`applyMatrix4` 用于**位置**变换（含平移旋转缩放），`transformDirection` 用于**方向**变换（只旋转缩放，不平移）。法线向量用后者。
-:::
 
 ::: tip 这几个什么时候用
 - **`project(camera)` / `unproject(camera)`**：3D 坐标 ↔ 屏幕坐标的桥梁。想把一个 3D 物体的位置转成屏幕像素（做 HTML 标签跟随、UI 指向 3D 物体）用 `project`；反过来从屏幕点还原到 3D 空间用 `unproject`（射线拾取的底层原理）。
@@ -261,10 +232,6 @@ new THREE.Euler(x, y, z, order)
 | `copy()` / `clone()` / `equals()` | 复制等 |
 | `toArray()` / `fromArray()` | 数组转换 |
 
-::: tip 大白话时间
-旋转顺序很重要：先绕 X 转再绕 Y，和反过来结果不同。做第一人称相机用 `'YXZ'`（先左右后上下），能避免万向节死锁导致的怪异翻转。
-:::
-
 ::: warning `set(x,y,z,order)` 省略 order 会保留原顺序
 源码里是 `order = this._order`——**不传第 4 个参数时，沿用该 Euler 当前的 order，不会重置成默认 `'XYZ'`**。比如相机设过 `camera.rotation.order = 'YXZ'`，之后再调 `camera.rotation.set(0, 0, 0)`，order 仍是 `'YXZ'`。想连顺序一起重置就显式传第 4 参。另外三个角都是**弧度**，填度数前先 `degToRad()`。
 :::
@@ -373,7 +340,6 @@ new THREE.Matrix3()  // 或 new THREE.Matrix3().set(n11,n12,n13, n21,n22,n23, n3
 ### 什么时候用
 
 日常很少直接 new Matrix3——法线变换渲染器自动做了。真正用到它的场景：自定义着色器里手写法线变换、计算 UV 变换矩阵、或做 2D 仿射变换数学。
-
 
 ## 九、Box3（包围盒）
 
@@ -493,18 +459,29 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 教学场景手写是为了讲清原理（比如缓动实验室里 `startX + (endX - startX) * k` 展示插值公式），这种保留手写有意义。真正该换的是**实用代码里重复造轮子**的情况。
 :::
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+把搭 3D 场景想成量房装修：`Vector3` 是量位置的卷尺，`Euler` 是量角度的量角器（但会"万向节死锁"卡住），`Quaternion` 是飞船用的陀螺仪、转起来不打结，`Matrix4` 把平移+旋转+缩放打包成一张货运单一次算完；`Box3` 和 `Sphere` 是给家具套的纸箱和气球，用来快速判断"碰没碰着"。
+
+`applyMatrix4` 用于**位置**变换（含平移旋转缩放），`transformDirection` 用于**方向**变换（只旋转缩放，不平移）。法线向量用后者。
+
+旋转顺序很重要：先绕 X 转再绕 Y，和反过来结果不同。做第一人称相机用 `'YXZ'`（先左右后上下），能避免万向节死锁导致的怪异翻转。
+
+### 为什么这么设计
+
+向量、矩阵、四元数、欧拉角是所有 3D 计算的底层语言。搞不清 Quaternion 和 Euler 的区别、什么时候该用 lerp，很多高级效果和动画都写不出来。
+
+### 怎么用这篇
+
+Vector3 和 Matrix4 是最高频的两个，先把它们的方法表过一遍。做平滑动画回到 lerp，做无万向节死锁的旋转用 Quaternion。
+
+### 常见搭配
+
 - 鼠标事件先用 `Vector2` 转成 NDC（-1~1），再交给 `Raycaster.setFromCamera()`，拾取坐标才对。
 - `ShaderMaterial.uniforms` 是 JS 与 GLSL 的通道；每帧改 `uniforms.uTime.value`，GPU 才会收到新值。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -522,4 +499,3 @@ camera.position.x = MathUtils.damp(camera.position.x, target.x, 5, delta);
 - 另有 2 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
-<!-- /backlinks -->

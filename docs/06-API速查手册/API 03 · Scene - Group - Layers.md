@@ -1,21 +1,16 @@
+---
+type: reference
+description: Scene、Fog、Group、Layers 的构造、属性、方法与分层渲染用法。
+template: manual
+---
+
 # API 03 · Scene / Group / Layers
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Scene](https://threejs.org/docs/pages/Scene.html)
-- [Group](https://threejs.org/docs/pages/Group.html)
-- [Layers](https://threejs.org/docs/pages/Layers.html)
-- [Object3D](https://threejs.org/docs/pages/Object3D.html)
-
-:::
+> **查什么**：Scene、Fog、Group、Layers 的构造、属性、方法与分层渲染用法。 官方 API 可对照：[Scene](https://threejs.org/docs/pages/Scene.html) · [Group](https://threejs.org/docs/pages/Group.html) · [Layers](https://threejs.org/docs/pages/Layers.html) · [Object3D](https://threejs.org/docs/pages/Object3D.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：组织场景层级、配雾效、给物体分组或做分层渲染时 ｜ **什么时候跳过**：还没搭过完整场景——先看 [02 · 核心概念](</02-核心概念/05 · 几何体与材质>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把 Scene 想成「整个摄影棚」，Group 是棚里可搬动的「道具组」，Layers 则是「电视频道」——物体待在哪个频道，相机调到那个频道才能拍到它，射线检测同理。一个管层级怎么组织，一个管谁看得见谁。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -30,15 +25,6 @@
 最容易把 `layers.set()` 和 `enable()` 搞混。相机默认在第 0 层，`set(1)` 是「只保留第 1 层」——所有没设层的普通物体会突然消失，看起来像「场景黑了」。要追加层必须用 `enable(1)`。同理物体 `layers.set(1)` 会让它从第 0 层消失、主相机看不见——这是设计如此，不是 bug。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-Scene 是所有物体的容器，Group 用来给物体分组管理，Layers 控制相机「看得见谁」。这三者决定了场景的组织结构，项目一大就要靠它们维持秩序。
-
-### 怎么用这篇
-
-先看 Scene 的背景和雾，再用 Group 把相关的物体打包成一组统一移动。Layers 是进阶功能，做「只让某个相机看到某类物体」这类需求时再来查。
 ## 一、Scene（场景）
 
 继承 `Object3D`，是所有物体的根容器。
@@ -112,10 +98,6 @@ new THREE.FogExp2(color, density)
 | `.near` / `.far` | Fog 的起止距离 |
 | `.density` | FogExp2 的密度 |
 
-::: tip 大白话时间
-线性雾是「10 米开始糊，50 米全糊」；指数雾是「越远越糊，没有明确终点」，更自然一些。
-:::
-
 ## 三、Group（分组）
 
 继承 `Object3D`，**没有任何新增属性或方法**。
@@ -175,32 +157,39 @@ const layerCamera = camera.clone();
 layerCamera.layers.set(1);
 ```
 
-::: tip 大白话时间
+```js
+// 射线只检测第 1 层
+raycaster.layers.set(1);
+```
+
+::: details 附录：大白话、设计意图与关联
+
+### 大白话理解
+
+把 Scene 想成「整个摄影棚」，Group 是棚里可搬动的「道具组」，Layers 则是「电视频道」——物体待在哪个频道，相机调到那个频道才能拍到它，射线检测同理。一个管层级怎么组织，一个管谁看得见谁。
+
+线性雾是「10 米开始糊，50 米全糊」；指数雾是「越远越糊，没有明确终点」，更自然一些。
+
 `Layers` 就像**电视频道**。物体在特定频道播，相机要调到那个频道才能收到。
 
 常见用途：
 - 做「小地图」：主相机看所有物体，小地图相机只看第 1 层的标记点
 - 做「编辑模式」：辅助线放第 2 层，只在编辑器里显示
 - 射线拾取：让射线只检测第 1 层的可交互物体
-:::
 
-```js
-// 射线只检测第 1 层
-raycaster.layers.set(1);
-```
+### 为什么这么设计
 
-<!-- api-pairings -->
+Scene 是所有物体的容器，Group 用来给物体分组管理，Layers 控制相机「看得见谁」。这三者决定了场景的组织结构，项目一大就要靠它们维持秩序。
 
-## 常见搭配
+### 怎么用这篇
 
-::: tip 用法串联
+先看 Scene 的背景和雾，再用 Group 把相关的物体打包成一组统一移动。Layers 是进阶功能，做「只让某个相机看到某类物体」这类需求时再来查。
+
+### 常见搭配
+
 - 雾要赋给 `scene.fog` 才会生效；`near/far` 之间距离越远，物体越融进雾色。
 - 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -210,4 +199,3 @@ raycaster.layers.set(1);
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
 
 :::
-<!-- /backlinks -->

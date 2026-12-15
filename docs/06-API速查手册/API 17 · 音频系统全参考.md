@@ -1,24 +1,18 @@
+---
+type: reference
+description: AudioListener、Audio、PositionalAudio、AudioAnalyser、AudioLoader 的用法速查。
+template: manual
+---
+
 # API 17 · 音频系统全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Audio](https://threejs.org/docs/pages/Audio.html)
-- [AudioListener](https://threejs.org/docs/pages/AudioListener.html)
-- [AudioLoader](https://threejs.org/docs/pages/AudioLoader.html)
-- [PositionalAudio](https://threejs.org/docs/pages/PositionalAudio.html)
-- [AudioAnalyser](https://threejs.org/docs/pages/AudioAnalyser.html)
-
-:::
+> **查什么**：AudioListener、Audio、PositionalAudio、AudioAnalyser、AudioLoader 的用法速查。 官方 API 可对照：[Audio](https://threejs.org/docs/pages/Audio.html) · [AudioListener](https://threejs.org/docs/pages/AudioListener.html) · [AudioLoader](https://threejs.org/docs/pages/AudioLoader.html) · [PositionalAudio](https://threejs.org/docs/pages/PositionalAudio.html) · [AudioAnalyser](https://threejs.org/docs/pages/AudioAnalyser.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：在场景里放 2D/3D 音频或做频谱分析时 ｜ **什么时候跳过**：项目不需要声音——直接跳过
 
 Three.js 用 Web Audio API 封装了一套 3D 音频系统。
 
 ## 选型速查
-
-::: tip 大白话时间
-音频系统像一场「现场广播」：`AudioListener` 是听众的耳朵（挂在相机上，全场只要一个），`Audio` 是喇叭里循环的背景音乐（音量恒定、不分方向），`PositionalAudio` 是场景里某个会发声的物体（离得近声大、能听出左右），`AudioAnalyser` 是频谱仪，把声音变成随节拍跳动的柱子。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -33,15 +27,6 @@ Three.js 用 Web Audio API 封装了一套 3D 音频系统。
 浏览器自动播放策略：不经用户交互，`AudioContext` 处于 `suspended`，声音根本不响。必须在首次点击/按键后调用 `listener.context.resume()` 再 `play()`。另一个坑：加载是异步的，一定要在 `AudioLoader.load` 的 `onLoad` 回调里 `setBuffer()` 之后再 `play()`，否则 buffer 还是空的，会报错或没声。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-Three.js 基于 Web Audio 封装了 3D 音频，PositionalAudio 能随距离和方位变化音量。做沉浸式场景、游戏、虚拟展厅时这一步能把氛围感拉满。
-
-### 怎么用这篇
-
-先创建 AudioListener 挂到相机上，再用 Audio 播放背景音、PositionalAudio 给具体物体定位声源。注意浏览器要求用户交互后才能启动音频。
 ## 一、AudioListener（音频监听器）
 
 相当于「玩家的耳朵」，一个场景只需一个。
@@ -216,22 +201,28 @@ new THREE.AudioLoader().load('explosion.mp3', buffer => {
 explosionMesh.add(sfx);
 ```
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+音频系统像一场「现场广播」：`AudioListener` 是听众的耳朵（挂在相机上，全场只要一个），`Audio` 是喇叭里循环的背景音乐（音量恒定、不分方向），`PositionalAudio` 是场景里某个会发声的物体（离得近声大、能听出左右），`AudioAnalyser` 是频谱仪，把声音变成随节拍跳动的柱子。
+
+### 为什么这么设计
+
+Three.js 基于 Web Audio 封装了 3D 音频，PositionalAudio 能随距离和方位变化音量。做沉浸式场景、游戏、虚拟展厅时这一步能把氛围感拉满。
+
+### 怎么用这篇
+
+先创建 AudioListener 挂到相机上，再用 Audio 播放背景音、PositionalAudio 给具体物体定位声源。注意浏览器要求用户交互后才能启动音频。
+
+### 常见搭配
+
 - 声音要被听见，必须有 `AudioListener` 加入场景（通常挂在相机上），再 `listener.context.resume()`。
 - `PositionalAudio` 挂在具体物体上才有空间感，但仍需要 `AudioListener` 提供听觉上下文。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [案例 19 · 音频可视化](</12-更多实战案例/案例 19 · 音频可视化>)
 
 :::
-<!-- /backlinks -->

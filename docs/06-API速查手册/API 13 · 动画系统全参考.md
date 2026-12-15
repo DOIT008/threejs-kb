@@ -1,26 +1,16 @@
+---
+type: reference
+description: Timer、AnimationMixer、AnimationClip、AnimationAction、KeyframeTrack 等动画系统速查。
+template: manual
+---
+
 # API 13 · 动画系统全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html)
-- [AnimationClip](https://threejs.org/docs/pages/AnimationClip.html)
-- [AnimationAction](https://threejs.org/docs/pages/AnimationAction.html)
-- [KeyframeTrack](https://threejs.org/docs/pages/KeyframeTrack.html)
-- [NumberKeyframeTrack](https://threejs.org/docs/pages/NumberKeyframeTrack.html)
-- [QuaternionKeyframeTrack](https://threejs.org/docs/pages/QuaternionKeyframeTrack.html)
-- [BooleanKeyframeTrack](https://threejs.org/docs/pages/BooleanKeyframeTrack.html)
-- [StringKeyframeTrack](https://threejs.org/docs/pages/StringKeyframeTrack.html)
-- [PropertyBinding](https://threejs.org/docs/pages/PropertyBinding.html)
-
-:::
+> **查什么**：Timer、AnimationMixer、AnimationClip、AnimationAction、KeyframeTrack 等动画系统速查。 官方 API 可对照：[AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) · [AnimationClip](https://threejs.org/docs/pages/AnimationClip.html) · [AnimationAction](https://threejs.org/docs/pages/AnimationAction.html) · [KeyframeTrack](https://threejs.org/docs/pages/KeyframeTrack.html) · [NumberKeyframeTrack](https://threejs.org/docs/pages/NumberKeyframeTrack.html) · [QuaternionKeyframeTrack](https://threejs.org/docs/pages/QuaternionKeyframeTrack.html) · [BooleanKeyframeTrack](https://threejs.org/docs/pages/BooleanKeyframeTrack.html) · [StringKeyframeTrack](https://threejs.org/docs/pages/StringKeyframeTrack.html) · [PropertyBinding](https://threejs.org/docs/pages/PropertyBinding.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：播放骨骼动画、混合动作或做时间线控制时 ｜ **什么时候跳过**：还没跑过动画循环——先看 [08 · 动画循环](</03-动画与交互/08 · 动画循环（r187 新写法）>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把动画系统想成「拍电影」：`KeyframeTrack` 是记着"第几秒摆什么姿势"的分镜表，`AnimationClip` 是把若干分镜表订成的一集剧本，`AnimationAction` 是某个演员按剧本演的这一遍（能淡入淡出、循环），`AnimationMixer` 是推动时间线的放映机；`Timer` 则是场记的秒表，给每一帧提供统一的时间基准。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -35,15 +25,6 @@
 `clipAction().play()` 只是把动作"排上队"，真正推进时间靠每帧的 `mixer.update(dt)`——循环里漏了这行，画面会一动不动。另一个高频坑是模板里的 `actions[clip.name]`：`actions` 必须先初始化成 `{}`，若写成 `let actions;` 直接赋值，会抛 `TypeError: Cannot set properties of undefined`。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-r183 之后 Timer 成为推荐的计时器，AnimationMixer 负责播放模型自带动画。搞清楚两者分工，才不会把「每帧转一点」和「播放 glTF 动画」混为一谈。
-
-### 怎么用这篇
-
-简单逐帧动画用 Timer + setAnimationLoop，加载的模型自带动画才用 AnimationMixer + AnimationAction。属性绑定那节等你要做复杂关键帧动画时再深究。
 ## 一、Timer（计时器，r183+ 推荐）
 
 ```js
@@ -80,12 +61,6 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 ```
-
-::: tip 大白话时间
-`Timer` 取代了老版的 `Clock`（r183 起废弃）。核心区别：Timer 需要你**手动调用 `update()`**，然后才能 `getDelta()`。
-
-`delta` 是「这一帧过了多少秒」——乘上它，动画速度就和设备帧率无关了。
-:::
 
 ::: warning 注意
 r186/r187 里，切到后台再回来时，如果给 `update(timestamp)` 传的时间戳早于内部重置时间，可能得到**负的 delta**，导致物体瞬移。解决：调用 `update()` 时**不传参数**，并对 delta 做 clamp：`Math.min(timer.getDelta(), 0.1)`。
@@ -294,19 +269,30 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+把动画系统想成「拍电影」：`KeyframeTrack` 是记着"第几秒摆什么姿势"的分镜表，`AnimationClip` 是把若干分镜表订成的一集剧本，`AnimationAction` 是某个演员按剧本演的这一遍（能淡入淡出、循环），`AnimationMixer` 是推动时间线的放映机；`Timer` 则是场记的秒表，给每一帧提供统一的时间基准。
+
+`Timer` 取代了老版的 `Clock`（r183 起废弃）。核心区别：Timer 需要你**手动调用 `update()`**，然后才能 `getDelta()`。
+
+`delta` 是「这一帧过了多少秒」——乘上它，动画速度就和设备帧率无关了。
+
+### 为什么这么设计
+
+r183 之后 Timer 成为推荐的计时器，AnimationMixer 负责播放模型自带动画。搞清楚两者分工，才不会把「每帧转一点」和「播放 glTF 动画」混为一谈。
+
+### 怎么用这篇
+
+简单逐帧动画用 Timer + setAnimationLoop，加载的模型自带动画才用 AnimationMixer + AnimationAction。属性绑定那节等你要做复杂关键帧动画时再深究。
+
+### 常见搭配
+
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
 - `AnimationMixer.clipAction(clip)` 把动画片段包装成可播放的动作，再 `.play()`。
 - `Timer.update(timestamp)` 直接吃 `setAnimationLoop` 给的时间戳，比自己维护 `Clock` 更省心。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -315,4 +301,3 @@ renderer.setAnimationLoop(() => {
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
 
 :::
-<!-- /backlinks -->

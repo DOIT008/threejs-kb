@@ -1,3 +1,9 @@
+---
+type: guide
+description: Three.js 版本升级的三层管理、校验清单与防漂移方法。
+level: 进阶
+---
+
 # Three.js 版本升级预案
 
 <!-- when-why-how -->

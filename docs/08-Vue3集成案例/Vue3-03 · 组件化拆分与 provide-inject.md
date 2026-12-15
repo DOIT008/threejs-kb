@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: 组件化拆分场景画布与场景内容，用 provide/inject 共享 Three 对象。
+level: 进阶
+---
+
 # Vue3-03：组件化拆分与 provide/inject
 
 

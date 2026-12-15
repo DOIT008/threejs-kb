@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: 用 useThree composable 复用创建、resize、动画与清理逻辑。
+level: 进阶
+---
+
 # Vue3-04：用 composable 复用渲染循环
 
 

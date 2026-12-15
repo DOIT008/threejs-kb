@@ -1,27 +1,16 @@
+---
+type: reference
+description: BufferGeometry、BufferAttribute 与全部内置几何体的构造参数速查。
+template: manual
+---
+
 # API 06 · 几何体全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html)
-- [BufferAttribute](https://threejs.org/docs/pages/BufferAttribute.html)
-- [BoxGeometry](https://threejs.org/docs/pages/BoxGeometry.html)
-- [SphereGeometry](https://threejs.org/docs/pages/SphereGeometry.html)
-- [PlaneGeometry](https://threejs.org/docs/pages/PlaneGeometry.html)
-- [CylinderGeometry](https://threejs.org/docs/pages/CylinderGeometry.html)
-- [TorusGeometry](https://threejs.org/docs/pages/TorusGeometry.html)
-- [ExtrudeGeometry](https://threejs.org/docs/pages/ExtrudeGeometry.html)
-- [LatheGeometry](https://threejs.org/docs/pages/LatheGeometry.html)
-- [TubeGeometry](https://threejs.org/docs/pages/TubeGeometry.html)
-
-:::
+> **查什么**：BufferGeometry、BufferAttribute 与全部内置几何体的构造参数速查。 官方 API 可对照：[BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html) · [BufferAttribute](https://threejs.org/docs/pages/BufferAttribute.html) · [BoxGeometry](https://threejs.org/docs/pages/BoxGeometry.html) · [SphereGeometry](https://threejs.org/docs/pages/SphereGeometry.html) · [PlaneGeometry](https://threejs.org/docs/pages/PlaneGeometry.html) · [CylinderGeometry](https://threejs.org/docs/pages/CylinderGeometry.html) · [TorusGeometry](https://threejs.org/docs/pages/TorusGeometry.html) · [ExtrudeGeometry](https://threejs.org/docs/pages/ExtrudeGeometry.html) · [LatheGeometry](https://threejs.org/docs/pages/LatheGeometry.html) · [TubeGeometry](https://threejs.org/docs/pages/TubeGeometry.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：选内置几何体、查构造参数或自定义 BufferGeometry 时 ｜ **什么时候跳过**：还没用过任何几何体——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把几何体想成「积木的形状模具」——BufferGeometry 是能自己捏泥巴的散装零件（`position`、`normal`、`uv` 属性），内置几何体是现成的标准积木（盒子、球、圆柱），拿来即用。要重复摆一千个相同积木时，改用 InstancedMesh 一次提交，而不是造一千个 Mesh。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -36,15 +25,6 @@
 两个常见坑：一是改了 `BufferAttribute.array` 里的数据却忘了设 `attribute.needsUpdate = true`，GPU 不会重新上传，画面毫无变化，让人以为 API 失效；二是切换场景时只 `scene.remove(mesh)` 而不调 `geometry.dispose()`，GPU 显存不会自动回收，反复切换会持续泄漏直到页面崩溃。另外内置几何体的分段数别无脑拉满——`SphereGeometry` 默认 32×16 通常够用，设成 128×64 会让三角形数暴涨。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-几何体决定了物体的形状。内置几何体覆盖大多数常见形状，BufferGeometry 则是自定义形状的入口。搞清楚参数表和顶点数据结构，才知道该用现成的还是自己造。
-
-### 怎么用这篇
-
-先从内置几何体表里找有没有现成形状，有的话直接传参用。没有再往下看 BufferGeometry 和 BufferAttribute，自己写顶点时务必注意索引和 needsUpdate。
 ## 一、BufferGeometry（基类）
 
 所有几何体的基类，也是自定义几何体的方式。
@@ -177,12 +157,6 @@ new THREE.BufferAttribute(array, itemSize, normalized)
 ### 先搞懂 Float32Array：顶点数据为什么不用普通数组 {#float-array}
 
 新手写自定义几何体，第一个撞上的就是 `new Float32Array([...])`——明明用普通数组 `[1, 2, 3]` 更顺手，为什么非要套一层？这是整个 BufferGeometry 体系的地基，值得先讲透。
-
-::: tip 大白话时间
-`Float32Array` 是 JavaScript 的**类型化数组（TypedArray）**：一段连续内存里的 32 位浮点数。普通数组 `[1, 2, 3]` 是 JS 对象，元素东一块西一块存着，还带各种额外信息；`Float32Array` 则像一排紧挨着的格子，每个格子固定 4 字节，里面只有数字。
-
-GPU 要的就是这种「整齐、连续、纯数字」的内存块——它能整块拷过去，不用逐个拆 JS 对象。所以 Three.js 的顶点数据全都用它。
-:::
 
 **三个为什么**：
 
@@ -496,19 +470,30 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 | 3D 文字 | TextGeometry |
 | 只要边框 | EdgesGeometry |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+把几何体想成「积木的形状模具」——BufferGeometry 是能自己捏泥巴的散装零件（`position`、`normal`、`uv` 属性），内置几何体是现成的标准积木（盒子、球、圆柱），拿来即用。要重复摆一千个相同积木时，改用 InstancedMesh 一次提交，而不是造一千个 Mesh。
+
+`Float32Array` 是 JavaScript 的**类型化数组（TypedArray）**：一段连续内存里的 32 位浮点数。普通数组 `[1, 2, 3]` 是 JS 对象，元素东一块西一块存着，还带各种额外信息；`Float32Array` 则像一排紧挨着的格子，每个格子固定 4 字节，里面只有数字。
+
+GPU 要的就是这种「整齐、连续、纯数字」的内存块——它能整块拷过去，不用逐个拆 JS 对象。所以 Three.js 的顶点数据全都用它。
+
+### 为什么这么设计
+
+几何体决定了物体的形状。内置几何体覆盖大多数常见形状，BufferGeometry 则是自定义形状的入口。搞清楚参数表和顶点数据结构，才知道该用现成的还是自己造。
+
+### 怎么用这篇
+
+先从内置几何体表里找有没有现成形状，有的话直接传参用。没有再往下看 BufferGeometry 和 BufferAttribute，自己写顶点时务必注意索引和 needsUpdate。
+
+### 常见搭配
+
 - 自定义几何体靠 `setAttribute()` 挂 `BufferAttribute`，position/normal/uv 都是这样喂给 GPU 的。
 - 几何体只管形状，必须和材质一起 `new Mesh(geometry, material)` 才能进场景渲染。
 - 先定义 `CatmullRomCurve3` 路径，再喂给 `TubeGeometry` 生成管道，比手写顶点省事。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -526,4 +511,3 @@ new THREE.WireframeGeometry(geometry)             // 所有边
 - 另有 7 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
-<!-- /backlinks -->

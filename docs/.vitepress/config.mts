@@ -1,4 +1,26 @@
 import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
+import path from 'node:path'
+
+// 构建期估算阅读时长（按中文 320 字/分钟 + 英文数字 160 词/分钟，粗略取整到分钟），
+// 写入 frontmatter.readingTime 供页面顶部信息条展示；不会改写源文件。
+const DOCS_ROOT = path.resolve(import.meta.dirname, '..')
+function readingMinutes(filePath: string): number {
+  try {
+    const raw = fs.readFileSync(filePath, 'utf8')
+    const body = raw
+      .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    const cjk = (body.match(/[\u4e00-\u9fff]/g) || []).length
+    const latin = (body.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length
+    return Math.max(1, Math.round(cjk / 320 + latin / 160))
+  } catch {
+    return 0
+  }
+}
 
 // 部署到 GitHub Pages 项目站点时，Actions 会注入仓库名作为 base（如 /threejs-kb/）
 // 本地预览不设环境变量，默认根路径 /
@@ -45,6 +67,14 @@ export default defineConfig({
   lang: 'zh-CN',
   lastUpdated: true,
   cleanUrls: true,
+
+  transformPageData(pageData) {
+    if (!pageData.relativePath || pageData.relativePath === 'index.md') return
+    const mins = readingMinutes(path.join(DOCS_ROOT, pageData.relativePath))
+    if (!mins) return
+    pageData.frontmatter = pageData.frontmatter || {}
+    pageData.frontmatter.readingTime = mins
+  },
 
   // 浏览器标签页 favicon + 主题色防闪烁（渲染前应用保存的主题）
   head: [

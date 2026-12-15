@@ -1,26 +1,16 @@
+---
+type: reference
+description: Material 基类及 Basic、Lambert、Phong、Matcap、Toon、Shadow 等基础材质速查。
+template: manual
+---
+
 # API 07 · Material 基类与基础材质
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Material](https://threejs.org/docs/pages/Material.html)
-- [MeshBasicMaterial](https://threejs.org/docs/pages/MeshBasicMaterial.html)
-- [MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html)
-- [MeshPhongMaterial](https://threejs.org/docs/pages/MeshPhongMaterial.html)
-- [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html)
-- [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html)
-- [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html)
-- [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html)
-- [ShadowMaterial](https://threejs.org/docs/pages/ShadowMaterial.html)
-
-:::
+> **查什么**：Material 基类及 Basic、Lambert、Phong、Matcap、Toon、Shadow 等基础材质速查。 官方 API 可对照：[Material](https://threejs.org/docs/pages/Material.html) · [MeshBasicMaterial](https://threejs.org/docs/pages/MeshBasicMaterial.html) · [MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html) · [MeshPhongMaterial](https://threejs.org/docs/pages/MeshPhongMaterial.html) · [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html) · [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html) · [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html) · [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html) · [ShadowMaterial](https://threejs.org/docs/pages/ShadowMaterial.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：在 Basic / Lambert / Phong / Matcap / Toon 等基础材质间选型或查参数时 ｜ **什么时候跳过**：还不了解材质概念——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
 
 ## 选型速查
-
-::: tip 大白话时间
-选材质就像给物体挑「外衣面料」——Basic 是自带颜料的贴纸（不吃饭也亮），Lambert 是便宜的棉布（吃光但没光泽），Phong 是有光泽的塑料，Matcap 是印好光影的贴花（贴上去就有高级质感，还不吃饭），Toon 是赛璐璐动画的色块，Standard 是物理正确的万能面料。想让外衣半透明，还得同时调 `transparent` 和 `opacity` 两个旋钮。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -38,15 +28,6 @@
 最高频的坑是只设 `opacity: 0.5` 却忘了 `transparent: true`——物体完全不透明，让人以为 opacity 失效。其次是拿 `transparent` 当「镂空」用：真要挖洞（叶子、铁丝网）应该用 `alphaTest` 配合 `alphaMap`，它直接丢弃 alpha 低于阈值的像素，无需排序、也不会有半透明穿插错误；`transparent` 要按深度排序，物体多了容易穿插闪烁。半透明物体还常配合 `depthWrite = false` 避免遮挡后面的透明物。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-材质决定物体表面怎么被照亮和呈现。基础材质不依赖光照、性能最好，适合调试和特殊效果；理解基类的公共属性，换任何材质都能快速上手。
-
-### 怎么用这篇
-
-调试阶段先用 MeshBasicMaterial 确认形状和位置对不对，再换需要光照的材质看最终效果。想快速出质感用 Matcap，做卡通用 Toon。透明、双面、线框这几个常用属性在基类表里，按需开启。
 ## 一、Material（基类）
 
 所有材质的父类，下面的属性各种材质通用。
@@ -116,10 +97,6 @@ material.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader.replace('...', '...');
 };
 ```
-
-::: tip 大白话时间
-`transparent` 和 `opacity` 必须**一起用**。只设 `opacity: 0.5` 而不设 `transparent: true`，物体还是完全不透明——这是超高频的新手坑。
-:::
 
 ### 贴图配套属性速查（r187）
 
@@ -208,10 +185,6 @@ new THREE.MeshLambertMaterial(parameters)
 | `envMapIntensity` | `number` | `1` | 环境贴图强度 |
 | `flatShading` | `boolean` | `false` | 平面着色，有棱角感 |
 | `wireframe` | `boolean` | `false` | 线框 |
-
-::: tip 大白话时间
-Lambert 是最简单的「吃光」材质——光从正面照就亮，斜着照就暗，没有高光点。计算量小，适合大量物体或低端手机。想要塑料高光得用 Phong 或 Standard。
-:::
 
 ### 场景与踩坑
 
@@ -391,9 +364,26 @@ ground.receiveShadow = true;
 不确定用什么就选 `MeshStandardMaterial`——物理正确、效果真实、参数直观。只有明确需要极致性能时才降级到 Lambert，需要特殊效果（玻璃/清漆）时才升级到 Physical。想快速出好看的非写实效果，Matcap（质感）和 Toon（卡通）性价比最高。
 :::
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+选材质就像给物体挑「外衣面料」——Basic 是自带颜料的贴纸（不吃饭也亮），Lambert 是便宜的棉布（吃光但没光泽），Phong 是有光泽的塑料，Matcap 是印好光影的贴花（贴上去就有高级质感，还不吃饭），Toon 是赛璐璐动画的色块，Standard 是物理正确的万能面料。想让外衣半透明，还得同时调 `transparent` 和 `opacity` 两个旋钮。
+
+`transparent` 和 `opacity` 必须**一起用**。只设 `opacity: 0.5` 而不设 `transparent: true`，物体还是完全不透明——这是超高频的新手坑。
+
+Lambert 是最简单的「吃光」材质——光从正面照就亮，斜着照就暗，没有高光点。计算量小，适合大量物体或低端手机。想要塑料高光得用 Phong 或 Standard。
+
+### 为什么这么设计
+
+材质决定物体表面怎么被照亮和呈现。基础材质不依赖光照、性能最好，适合调试和特殊效果；理解基类的公共属性，换任何材质都能快速上手。
+
+### 怎么用这篇
+
+调试阶段先用 MeshBasicMaterial 确认形状和位置对不对，再换需要光照的材质看最终效果。想快速出质感用 Matcap，做卡通用 Toon。透明、双面、线框这几个常用属性在基类表里，按需开启。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -408,4 +398,3 @@ ground.receiveShadow = true;
 - [案例 17 · 布料模拟](</12-更多实战案例/案例 17 · 布料模拟>)
 
 :::
-<!-- /backlinks -->

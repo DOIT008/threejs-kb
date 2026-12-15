@@ -1,3 +1,9 @@
+---
+type: guide
+description: 从 WebGLRenderer 渐进迁移到 WebGPURenderer 的步骤与兼容清单。
+level: 进阶
+---
+
 # WebGPU 迁移实战
 
 <!-- when-why-how -->

@@ -1,3 +1,8 @@
+---
+type: reference
+description: 按官网分类列出核心类与常用 Addons，并标注本库对应讲解篇章。
+---
+
 # 官网 API 全索引
 
 ::: info 这篇解决什么问题

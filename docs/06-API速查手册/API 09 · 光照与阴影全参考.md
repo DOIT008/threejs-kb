@@ -1,28 +1,16 @@
+---
+type: reference
+description: 各类灯光（环境/半球/平行/点/聚光/面光）与阴影配置的参数速查。
+template: manual
+---
+
 # API 09 · 光照与阴影全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Light](https://threejs.org/docs/pages/Light.html)
-- [AmbientLight](https://threejs.org/docs/pages/AmbientLight.html)
-- [DirectionalLight](https://threejs.org/docs/pages/DirectionalLight.html)
-- [PointLight](https://threejs.org/docs/pages/PointLight.html)
-- [SpotLight](https://threejs.org/docs/pages/SpotLight.html)
-- [HemisphereLight](https://threejs.org/docs/pages/HemisphereLight.html)
-- [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html)
-- [LightShadow](https://threejs.org/docs/pages/LightShadow.html)
-- [DirectionalLightShadow](https://threejs.org/docs/pages/DirectionalLightShadow.html)
-- [PointLightShadow](https://threejs.org/docs/pages/PointLightShadow.html)
-- [SpotLightShadow](https://threejs.org/docs/pages/SpotLightShadow.html)
-
-:::
+> **查什么**：各类灯光（环境/半球/平行/点/聚光/面光）与阴影配置的参数速查。 官方 API 可对照：[Light](https://threejs.org/docs/pages/Light.html) · [AmbientLight](https://threejs.org/docs/pages/AmbientLight.html) · [DirectionalLight](https://threejs.org/docs/pages/DirectionalLight.html) · [PointLight](https://threejs.org/docs/pages/PointLight.html) · [SpotLight](https://threejs.org/docs/pages/SpotLight.html) · [HemisphereLight](https://threejs.org/docs/pages/HemisphereLight.html) · [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html) · [LightShadow](https://threejs.org/docs/pages/LightShadow.html) · [DirectionalLightShadow](https://threejs.org/docs/pages/DirectionalLightShadow.html) · [PointLightShadow](https://threejs.org/docs/pages/PointLightShadow.html) · [SpotLightShadow](https://threejs.org/docs/pages/SpotLightShadow.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：布光、调灯参数或配置阴影时 ｜ **什么时候跳过**：场景还没亮起来——先看 [07 · 光照与阴影](</02-核心概念/07 · 光照与阴影>)
 
 ## 选型速查
-
-::: tip 大白话时间
-布光像在摄影棚打灯——AmbientLight 是「环境底光」（整个屋子均匀亮），DirectionalLight 是「太阳」（平行光、能投影），PointLight 是「灯泡」（向四面八方照），SpotLight 是「聚光灯」（锥形光束），RectAreaLight 是「柔光箱」（面光源）。阴影则是灯照不到的地方，要凑齐四个开关才会出现。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -38,15 +26,6 @@
 阴影要同时满足四个开关才出现（总闸 + 灯投影 + 物体投影 + 接收）：`renderer.shadowMap.enabled = true`、灯 `castShadow = true`、投影物体 `castShadow = true` 且接收者 `receiveShadow = true`。很多人只开一个就纳闷「怎么没影子」。更大的坑是点光源阴影：PointLight 要渲染 6 个面（立方体），代价是普通灯的 6 倍，移动端很容易掉帧——能用 DirectionalLight 或 SpotLight 模拟就别用 PointLight 投影。此外平行光阴影相机默认范围只有 ±5，场景大了远处物体没影子，要扩大 `shadow.camera.left/right/top/bottom`；表面条纹（shadow acne）优先调 `normalBias = 0.02`，比 `bias` 更不容易让影子脱节。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-灯光的种类和参数决定了场景氛围，阴影配置则是最容易漏开关的地方。这篇把各类灯和阴影子对象集中列出，避免你为了「为什么没影子」翻遍整个文档。
-
-### 怎么用这篇
-
-按「一、常用灯光」挑灯，按阴影那节检查四个开关是否齐全——灯 castShadow、物体 castShadow、地面 receiveShadow、渲染器 shadowMap.enabled。
 ## 一、Light（基类）
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -291,14 +270,6 @@ scene.add(probe);
 聚光灯想改阴影覆盖范围，正确做法是调灯的 `angle`（光锥张角）或 `shadow.focus`（阴影相机 fov 占 angle 的比例，0~1），而不是去找 `left/right`。源码里 `updateMatrices()` 每帧会用 `2 × angle × focus` 重算 `fov`，所以直接改 `camera.fov` 会被覆盖。
 :::
 
-::: tip 大白话时间
-平行光的影子范围像**一块固定大小的方板**（正交相机），场景大了板子盖不住，要把 `left/right/top/bottom` 撑开。
-
-聚光灯的影子范围像**手电筒的光锥**（透视相机），锥角多大由 `angle` 决定，没有"方板的四条边"可调——这就是它没有 left/right 的原因。
-
-`bias` 和 `normalBias` 用来消除物体表面的条纹（shadow acne）。优先调 `normalBias`（从 0.02 开始），它比 bias 更不容易让影子「脱节」。
-:::
-
 ::: warning 改完相机参数要刷新投影矩阵
 改了 `shadow.camera` 的 `left/right/top/bottom`、`fov`、`near`、`far` 或 `zoom` 之后，必须调一次 `light.shadow.camera.updateProjectionMatrix()`，否则改动不会生效（阴影范围还是旧的）。`mapSize` 则不需要。
 :::
@@ -419,9 +390,28 @@ shadowHelper.update();  // CameraHelper 也要更新
 3. **Helper 只用于调试，发布前删掉**：它们是实打实的 draw call 和几何体，`scene.remove(helper)` 后记得 `helper.dispose()` 释放资源。完整的 Helper 家族（坐标轴、网格、法线、包围盒等）见 [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)；渲染调试相关的辅助工具另见 [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)。
 :::
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+布光像在摄影棚打灯——AmbientLight 是「环境底光」（整个屋子均匀亮），DirectionalLight 是「太阳」（平行光、能投影），PointLight 是「灯泡」（向四面八方照），SpotLight 是「聚光灯」（锥形光束），RectAreaLight 是「柔光箱」（面光源）。阴影则是灯照不到的地方，要凑齐四个开关才会出现。
+
+平行光的影子范围像**一块固定大小的方板**（正交相机），场景大了板子盖不住，要把 `left/right/top/bottom` 撑开。
+
+聚光灯的影子范围像**手电筒的光锥**（透视相机），锥角多大由 `angle` 决定，没有"方板的四条边"可调——这就是它没有 left/right 的原因。
+
+`bias` 和 `normalBias` 用来消除物体表面的条纹（shadow acne）。优先调 `normalBias`（从 0.02 开始），它比 bias 更不容易让影子「脱节」。
+
+### 为什么这么设计
+
+灯光的种类和参数决定了场景氛围，阴影配置则是最容易漏开关的地方。这篇把各类灯和阴影子对象集中列出，避免你为了「为什么没影子」翻遍整个文档。
+
+### 怎么用这篇
+
+按「一、常用灯光」挑灯，按阴影那节检查四个开关是否齐全——灯 castShadow、物体 castShadow、地面 receiveShadow、渲染器 shadowMap.enabled。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -434,4 +424,3 @@ shadowHelper.update();  // CameraHelper 也要更新
 - [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
 
 :::
-<!-- /backlinks -->

@@ -1,26 +1,18 @@
+---
+type: reference
+description: OrbitControls、MapControls、FlyControls、PointerLockControls、TransformControls 等控制器速查。
+template: manual
+---
+
 # API 14 · 控制器全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [OrbitControls](https://threejs.org/docs/pages/OrbitControls.html)
-- [MapControls](https://threejs.org/docs/pages/MapControls.html)
-- [TrackballControls](https://threejs.org/docs/pages/TrackballControls.html)
-- [FlyControls](https://threejs.org/docs/pages/FlyControls.html)
-- [PointerLockControls](https://threejs.org/docs/pages/PointerLockControls.html)
-- [TransformControls](https://threejs.org/docs/pages/TransformControls.html)
-- [DragControls](https://threejs.org/docs/pages/DragControls.html)
-
-:::
+> **查什么**：OrbitControls、MapControls、FlyControls、PointerLockControls、TransformControls 等控制器速查。 官方 API 可对照：[OrbitControls](https://threejs.org/docs/pages/OrbitControls.html) · [MapControls](https://threejs.org/docs/pages/MapControls.html) · [TrackballControls](https://threejs.org/docs/pages/TrackballControls.html) · [FlyControls](https://threejs.org/docs/pages/FlyControls.html) · [PointerLockControls](https://threejs.org/docs/pages/PointerLockControls.html) · [TransformControls](https://threejs.org/docs/pages/TransformControls.html) · [DragControls](https://threejs.org/docs/pages/DragControls.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：选 Orbit / Fly / PointerLock / Transform 控制器或查参数时 ｜ **什么时候跳过**：还没加过鼠标控制——先看 [09 · 鼠标控制器](</03-动画与交互/09 · 鼠标控制器>)
 
 所有控制器都在 `three/addons/controls/` 下。
 
 ## 选型速查
-
-::: tip 大白话时间
-选控制器像选「相机怎么架」：`OrbitControls` 是把相机架在云台上绕一个点转（产品展示）；`MapControls` 是同一套云台但对调左右键，专门看地图；`PointerLockControls` 是戴上头显把鼠标锁死，第一人称走路；`FlyControls` 是开飞机自由飞。而 `TransformControls` 不动相机，是伸手去拖场景里的物体（编辑器手柄）。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -35,15 +27,6 @@
 加了 `TransformControls` 后拖手柄，轨道相机常会跟着一起转。要监听 `dragging-changed` 在拖拽时关掉 orbit：`transform.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; })`。另外 r169+ 必须 `scene.add(transform.getHelper())`，直接 `scene.add(transform)` 会报错；开了 `enableDamping` 却忘了每帧 `controls.update()`，相机也会卡住不动。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-控制器把鼠标/触摸输入翻译成相机运动。OrbitControls 覆盖 80% 的场景，但做地图、飞行、拖拽物体时各有专用控制器，选错交互会很别扭。
-
-### 怎么用这篇
-
-默认用 OrbitControls，需要平移地图换成 MapControls，做漫游用 PointerLockControls。同时启用多个控制器时注意用 enabled 互斥，别让它们抢事件。
 ## 一、OrbitControls（轨道控制器）
 
 ```js
@@ -300,19 +283,26 @@ drag.addEventListener('dragend',   () => orbit.enabled = true);
 | 拖动物体 | DragControls |
 | 分子/科学可视化 | ArcballControls |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+选控制器像选「相机怎么架」：`OrbitControls` 是把相机架在云台上绕一个点转（产品展示）；`MapControls` 是同一套云台但对调左右键，专门看地图；`PointerLockControls` 是戴上头显把鼠标锁死，第一人称走路；`FlyControls` 是开飞机自由飞。而 `TransformControls` 不动相机，是伸手去拖场景里的物体（编辑器手柄）。
+
+### 为什么这么设计
+
+控制器把鼠标/触摸输入翻译成相机运动。OrbitControls 覆盖 80% 的场景，但做地图、飞行、拖拽物体时各有专用控制器，选错交互会很别扭。
+
+### 怎么用这篇
+
+默认用 OrbitControls，需要平移地图换成 MapControls，做漫游用 PointerLockControls。同时启用多个控制器时注意用 enabled 互斥，别让它们抢事件。
+
+### 常见搭配
+
 - `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
 - 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
 - `TransformControls.attach(object)` 才能把它挂到目标物体上； detach 后控件立即失效。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -330,4 +320,3 @@ drag.addEventListener('dragend',   () => orbit.enabled = true);
 - 另有 1 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
 
 :::
-<!-- /backlinks -->

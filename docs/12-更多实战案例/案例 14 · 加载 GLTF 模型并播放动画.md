@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: 加载带骨骼动画的 GLTF 模型，用 AnimationMixer 切换与暂停动作。
+level: 进阶
+---
+
 # 案例 14 · 加载 GLTF 模型并播放动画
 
 

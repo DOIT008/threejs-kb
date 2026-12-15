@@ -1,33 +1,16 @@
+---
+type: reference
+description: Line3、Triangle、Spherical、Cylindrical、Interpolant、Shape 等工具类速查。
+template: manual
+---
+
 # API 20 · 数学与几何工具全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Line3](https://threejs.org/docs/pages/Line3.html)
-- [Triangle](https://threejs.org/docs/pages/Triangle.html)
-- [Spherical](https://threejs.org/docs/pages/Spherical.html)
-- [Cylindrical](https://threejs.org/docs/pages/Cylindrical.html)
-- [Matrix2](https://threejs.org/docs/pages/Matrix2.html)
-- [SphericalHarmonics3](https://threejs.org/docs/pages/SphericalHarmonics3.html)
-- [Interpolant](https://threejs.org/docs/pages/Interpolant.html)
-- [LinearInterpolant](https://threejs.org/docs/pages/LinearInterpolant.html)
-- [CubicInterpolant](https://threejs.org/docs/pages/CubicInterpolant.html)
-- [DiscreteInterpolant](https://threejs.org/docs/pages/DiscreteInterpolant.html)
-- [BezierInterpolant](https://threejs.org/docs/pages/BezierInterpolant.html)
-- [QuaternionLinearInterpolant](https://threejs.org/docs/pages/QuaternionLinearInterpolant.html)
-- [Path](https://threejs.org/docs/pages/Path.html)
-- [ShapePath](https://threejs.org/docs/pages/ShapePath.html)
-- [ShapeUtils](https://threejs.org/docs/pages/ShapeUtils.html)
-- [CurvePath](https://threejs.org/docs/pages/CurvePath.html)
-
-:::
+> **查什么**：Line3、Triangle、Spherical、Cylindrical、Interpolant、Shape 等工具类速查。 官方 API 可对照：[Line3](https://threejs.org/docs/pages/Line3.html) · [Triangle](https://threejs.org/docs/pages/Triangle.html) · [Spherical](https://threejs.org/docs/pages/Spherical.html) · [Cylindrical](https://threejs.org/docs/pages/Cylindrical.html) · [Matrix2](https://threejs.org/docs/pages/Matrix2.html) · [SphericalHarmonics3](https://threejs.org/docs/pages/SphericalHarmonics3.html) · [Interpolant](https://threejs.org/docs/pages/Interpolant.html) · [LinearInterpolant](https://threejs.org/docs/pages/LinearInterpolant.html) · [CubicInterpolant](https://threejs.org/docs/pages/CubicInterpolant.html) · [DiscreteInterpolant](https://threejs.org/docs/pages/DiscreteInterpolant.html) · [BezierInterpolant](https://threejs.org/docs/pages/BezierInterpolant.html) · [QuaternionLinearInterpolant](https://threejs.org/docs/pages/QuaternionLinearInterpolant.html) · [Path](https://threejs.org/docs/pages/Path.html) · [ShapePath](https://threejs.org/docs/pages/ShapePath.html) · [ShapeUtils](https://threejs.org/docs/pages/ShapeUtils.html) · [CurvePath](https://threejs.org/docs/pages/CurvePath.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：需要线段、三角形、球坐标、插值或 2D 路径等工具类时 ｜ **什么时候跳过**：只做常规向量计算——看 [API 11 · 数学工具类](</06-API速查手册/API 11 · 数学工具类全参考>)
 
 ## 选型速查
-
-::: tip 大白话时间
-`Vector3` 是直角坐标（x/y/z），`Spherical` 是球面坐标（距离 + 两个角度），`Cylindrical` 是圆柱坐标（半径 + 角度 + 高度）——同一位置三种说法，就像同一个地址可以写"经纬度"也可以写"某路某号"。`Line3` 是"两点之间的线段"，`Triangle` 是"三个点组成的三角形"，专门回答"点在线段上吗""三角形面积多大"这类几何题。`Interpolant` 家族则是动画背后的插值引擎——你写 `mixer.update()` 时，它就在算"这一帧该取哪个中间值"。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -44,15 +27,6 @@
 球面坐标的两个角容易搞反：`phi` 是**极角**（从 +Y 轴往下量，0 在正上方，π 在正下方），`theta` 是**方位角**（绕 Y 轴水平旋转）。写轨道相机时如果相机突然在上下极点翻转，是 `phi` 撞到了 0 或 π，用 `spherical.makeSafe()` 把它夹到 `(EPS, π-EPS)` 之间。另外这些几何类大多**不会自动更新**——`Line3` 的 start/end 是普通 `Vector3`，改完直接生效；但 `Spherical` 改完角度必须 `setFromSpherical` 才会写回 `Vector3`。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-Vector3 解决不了所有几何问题：点在线段上吗、点在三角形内吗、相机绕目标怎么转、动画插值怎么算——这些都有专门的类。它们大多是 Three.js 内部在用的工具，你能直接拿来用，省掉自己写叉积和三角函数。
-
-### 怎么用这篇
-
-做轨道相机就用 Spherical（记得 makeSafe 防极点翻转），做拾取细化用 Triangle.getBarycoord，画 2D 路径用 Path。Interpolant 家族不用手动 new——理解它只是为了看懂动画为什么会"跳变"或"平滑"。
 ## 一、Line3（线段）
 
 两点之间的线段，用来做"点到线段的距离""射线与线段相交"这类几何计算。
@@ -280,12 +254,24 @@ const shapes = path.toShapes()          // 带洞的轮廓会正确拆成 Shape 
 const geo = new THREE.ExtrudeGeometry(shapes, { depth: 1 })
 ```
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+`Vector3` 是直角坐标（x/y/z），`Spherical` 是球面坐标（距离 + 两个角度），`Cylindrical` 是圆柱坐标（半径 + 角度 + 高度）——同一位置三种说法，就像同一个地址可以写"经纬度"也可以写"某路某号"。`Line3` 是"两点之间的线段"，`Triangle` 是"三个点组成的三角形"，专门回答"点在线段上吗""三角形面积多大"这类几何题。`Interpolant` 家族则是动画背后的插值引擎——你写 `mixer.update()` 时，它就在算"这一帧该取哪个中间值"。
+
+### 为什么这么设计
+
+Vector3 解决不了所有几何问题：点在线段上吗、点在三角形内吗、相机绕目标怎么转、动画插值怎么算——这些都有专门的类。它们大多是 Three.js 内部在用的工具，你能直接拿来用，省掉自己写叉积和三角函数。
+
+### 怎么用这篇
+
+做轨道相机就用 Spherical（记得 makeSafe 防极点翻转），做拾取细化用 Triangle.getBarycoord，画 2D 路径用 Path。Interpolant 家族不用手动 new——理解它只是为了看懂动画为什么会"跳变"或"平滑"。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 
 :::
-<!-- /backlinks -->

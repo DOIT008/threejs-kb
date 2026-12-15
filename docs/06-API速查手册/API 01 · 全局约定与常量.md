@@ -1,21 +1,16 @@
+---
+type: reference
+description: 颜色写法、色彩空间、混合模式、面朝向、色调映射与阴影类型等全局常量速查。
+template: manual
+---
+
 # API 01 · 全局约定与常量
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [MathUtils](https://threejs.org/docs/pages/MathUtils.html)
-- [Color](https://threejs.org/docs/pages/Color.html)
-- [Object3D](https://threejs.org/docs/pages/Object3D.html)
-- [常量源码 constants.js（r187）](https://github.com/mrdoob/three.js/blob/r187/src/constants.js)
-
-:::
+> **查什么**：颜色写法、色彩空间、混合模式、面朝向、色调映射与阴影类型等全局常量速查。 官方 API 可对照：[MathUtils](https://threejs.org/docs/pages/MathUtils.html) · [Color](https://threejs.org/docs/pages/Color.html) · [Object3D](https://threejs.org/docs/pages/Object3D.html) · [常量源码 constants.js（r187）](https://github.com/mrdoob/three.js/blob/r187/src/constants.js)（便于后续版本升级比对）。
+>
+> **什么时候看**：设置颜色、贴图色彩空间、材质面朝向、混合模式或色调映射时 ｜ **什么时候跳过**：还没写过第一个场景——先看 [01 · 基础入门](</01-基础入门/03 · 第一个 3D 场景>)
 
 ## 选型速查
-
-::: tip 大白话时间
-把常量表想成「调料货架」——颜色写法、色彩空间、混合模式这些常量就是贴好标签的盐和糖。做菜前先认清标签，后面所有材质、贴图、渲染器都从这里拿调料，拿错了整盘菜都变味。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -32,15 +27,6 @@
 
 这一章是查手册的「字典前言」。后面所有 API 都会反复用到这些常量和写法，先集中列清楚。
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-Three.js 有一批全局约定——颜色怎么写、面朝哪边、单位是什么——散落在各类 API 里。集中看一遍能避免很多「参数填对了但不生效」的低级困惑。
-
-### 怎么用这篇
-
-当字典查：颜色写法、side 渲染面、坐标系约定是最高频的三块。写代码时拿不准某个常量叫什么，回这里扫一眼。
 ## 一、版本
 
 | 常量 | 类型 | 说明 |
@@ -59,10 +45,6 @@ new THREE.Color('steelblue')   // CSS 颜色名
 new THREE.Color().setHSL(0.4, 0.6, 0.5) // HSL：色相/饱和度/亮度
 new THREE.Color(1, 0.5, 0.2)   // 三个 0~1 的浮点数
 ```
-
-::: tip 大白话时间
-`0x` 开头是十六进制写法——`0x42b883` 就是 CSS 里的 `#42b883`。程序员喜欢用它，因为直接写在代码里不用加引号。
-:::
 
 ::: tip 想查 Color 的完整方法？
 这里只讲「颜色怎么写进参数」。`Color` 类本身的 `set()` / `setHex()` / `lerp()` 等完整方法、入参规则和颜色空间坑，见 [API 11 · Color](</06-API速查手册/API 11 · 数学工具类全参考>)。
@@ -131,10 +113,6 @@ colorMap.colorSpace = THREE.SRGBColorSpace;  // 颜色贴图
 normalMap.colorSpace = THREE.NoColorSpace;   // 数据贴图
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 ```
-
-::: tip 大白话时间
-颜色贴图要设 sRGB，数据贴图**不要**设——这是新手最常踩的坑之一。记住：**能看见颜色的用 sRGB，存数学数据的不用。**
-:::
 
 ## 六、色调映射 toneMapping
 
@@ -235,13 +213,29 @@ geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
 | 曲线 | `THREE.CurvePath`、`CatmullRomCurve3`、`CubicBezierCurve3` |
 | 键盘/鼠标 | 标准 DOM 事件值（详见[控制器章节](</06-API速查手册/API 14 · 控制器全参考>)） |
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+把常量表想成「调料货架」——颜色写法、色彩空间、混合模式这些常量就是贴好标签的盐和糖。做菜前先认清标签，后面所有材质、贴图、渲染器都从这里拿调料，拿错了整盘菜都变味。
+
+`0x` 开头是十六进制写法——`0x42b883` 就是 CSS 里的 `#42b883`。程序员喜欢用它，因为直接写在代码里不用加引号。
+
+颜色贴图要设 sRGB，数据贴图**不要**设——这是新手最常踩的坑之一。记住：**能看见颜色的用 sRGB，存数学数据的不用。**
+
+### 为什么这么设计
+
+Three.js 有一批全局约定——颜色怎么写、面朝哪边、单位是什么——散落在各类 API 里。集中看一遍能避免很多「参数填对了但不生效」的低级困惑。
+
+### 怎么用这篇
+
+当字典查：颜色写法、side 渲染面、坐标系约定是最高频的三块。写代码时拿不准某个常量叫什么，回这里扫一眼。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [API 10 · 纹理与加载器全参考](</06-API速查手册/API 10 · 纹理与加载器全参考>)
 - [API 11 · 数学工具类全参考](</06-API速查手册/API 11 · 数学工具类全参考>)
 
 :::
-<!-- /backlinks -->

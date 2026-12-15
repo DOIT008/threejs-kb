@@ -1,45 +1,16 @@
+---
+type: reference
+description: 专用加载器、Uniform、PMREMGenerator 与渲染目标家族的参数用法速查。
+template: manual
+---
+
 # API 21 · 加载器与资源工具全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Loader](https://threejs.org/docs/pages/Loader.html)
-- [LoaderUtils](https://threejs.org/docs/pages/LoaderUtils.html)
-- [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html)
-- [Cache](https://threejs.org/docs/pages/Cache.html)
-- [ObjectLoader](https://threejs.org/docs/pages/ObjectLoader.html)
-- [MaterialLoader](https://threejs.org/docs/pages/MaterialLoader.html)
-- [AnimationLoader](https://threejs.org/docs/pages/AnimationLoader.html)
-- [BufferGeometryLoader](https://threejs.org/docs/pages/BufferGeometryLoader.html)
-- [ImageBitmapLoader](https://threejs.org/docs/pages/ImageBitmapLoader.html)
-- [CubeTextureLoader](https://threejs.org/docs/pages/CubeTextureLoader.html)
-- [CompressedTextureLoader](https://threejs.org/docs/pages/CompressedTextureLoader.html)
-- [DataTextureLoader](https://threejs.org/docs/pages/DataTextureLoader.html)
-- [PMREMGenerator](https://threejs.org/docs/pages/PMREMGenerator.html)
-- [Uniform](https://threejs.org/docs/pages/Uniform.html)
-- [UniformsGroup](https://threejs.org/docs/pages/UniformsGroup.html)
-- [Source](https://threejs.org/docs/pages/Source.html)
-- [DataUtils](https://threejs.org/docs/pages/DataUtils.html)
-- [ImageUtils](https://threejs.org/docs/pages/ImageUtils.html)
-- [TextureUtils](https://threejs.org/docs/pages/TextureUtils.html)
-- [RenderTarget](https://threejs.org/docs/pages/RenderTarget.html)
-- [RenderTarget3D](https://threejs.org/docs/pages/RenderTarget3D.html)
-- [WebGL3DRenderTarget](https://threejs.org/docs/pages/WebGL3DRenderTarget.html)
-- [WebGLArrayRenderTarget](https://threejs.org/docs/pages/WebGLArrayRenderTarget.html)
-- [CubeDepthTexture](https://threejs.org/docs/pages/CubeDepthTexture.html)
-- [Data3DTexture](https://threejs.org/docs/pages/Data3DTexture.html)
-- [DataArrayTexture](https://threejs.org/docs/pages/DataArrayTexture.html)
-- [CompressedArrayTexture](https://threejs.org/docs/pages/CompressedArrayTexture.html)
-- [CompressedCubeTexture](https://threejs.org/docs/pages/CompressedCubeTexture.html)
-
-:::
+> **查什么**：专用加载器、Uniform、PMREMGenerator 与渲染目标家族的参数用法速查。 官方 API 可对照：[Loader](https://threejs.org/docs/pages/Loader.html) · [LoaderUtils](https://threejs.org/docs/pages/LoaderUtils.html) · [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html) · [Cache](https://threejs.org/docs/pages/Cache.html) · [ObjectLoader](https://threejs.org/docs/pages/ObjectLoader.html) · [MaterialLoader](https://threejs.org/docs/pages/MaterialLoader.html) · [AnimationLoader](https://threejs.org/docs/pages/AnimationLoader.html) · [BufferGeometryLoader](https://threejs.org/docs/pages/BufferGeometryLoader.html) · [ImageBitmapLoader](https://threejs.org/docs/pages/ImageBitmapLoader.html) · [CubeTextureLoader](https://threejs.org/docs/pages/CubeTextureLoader.html) · [CompressedTextureLoader](https://threejs.org/docs/pages/CompressedTextureLoader.html) · [DataTextureLoader](https://threejs.org/docs/pages/DataTextureLoader.html) · [PMREMGenerator](https://threejs.org/docs/pages/PMREMGenerator.html) · [Uniform](https://threejs.org/docs/pages/Uniform.html) · [UniformsGroup](https://threejs.org/docs/pages/UniformsGroup.html) · [Source](https://threejs.org/docs/pages/Source.html) · [DataUtils](https://threejs.org/docs/pages/DataUtils.html) · [ImageUtils](https://threejs.org/docs/pages/ImageUtils.html) · [TextureUtils](https://threejs.org/docs/pages/TextureUtils.html) · [RenderTarget](https://threejs.org/docs/pages/RenderTarget.html) · [RenderTarget3D](https://threejs.org/docs/pages/RenderTarget3D.html) · [WebGL3DRenderTarget](https://threejs.org/docs/pages/WebGL3DRenderTarget.html) · [WebGLArrayRenderTarget](https://threejs.org/docs/pages/WebGLArrayRenderTarget.html) · [CubeDepthTexture](https://threejs.org/docs/pages/CubeDepthTexture.html) · [Data3DTexture](https://threejs.org/docs/pages/Data3DTexture.html) · [DataArrayTexture](https://threejs.org/docs/pages/DataArrayTexture.html) · [CompressedArrayTexture](https://threejs.org/docs/pages/CompressedArrayTexture.html) · [CompressedCubeTexture](https://threejs.org/docs/pages/CompressedCubeTexture.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：用专用加载器（Cube/ImageBitmap/Compressed）或 PMREM 环境预处理时 ｜ **什么时候跳过**：只加载常规贴图或 GLTF——看 [API 10 · 纹理与加载器](</06-API速查手册/API 10 · 纹理与加载器全参考>)
 
 ## 选型速查
-
-::: tip 大白话时间
-`TextureLoader` 是"加载图片"，`GLTFLoader` 是"加载模型"，而这一篇讲的是剩下的专用搬运工：`CubeTextureLoader` 一次搬六张图拼天空盒，`ImageBitmapLoader` 在后台线程解码图片（更快），`CompressedTextureLoader` 搬 GPU 专用压缩纹理（显存更省）。`Cache` 是临时仓库——默认关着，开了之后同样的 URL 不会重复下载。`PMREMGenerator` 是"把环境图预处理成能照出真实反射的格式"，`WebGLRenderTarget` 是离屏画布，而 `WebGL3DRenderTarget`/`WebGLArrayRenderTarget` 是它的 3D 和数组版本。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -59,15 +30,6 @@
 `Cache.enabled = true` 是**全局开关**，打开后所有 Loader 都缓存，重复 URL 直接返回旧数据——调试改了图片却看不到变化时，先看这里。另一个坑是 `CubeTextureLoader` 的六张图顺序必须是 **+X, -X, +Y, -Y, +Z, -Z**（right, left, top, bottom, front, back），顺序错了天空盒会接缝错乱。`PMREMGenerator` 用完要 `dispose()`，但它生成的纹理**不能**跟着 dispose，否则场景里的反射会变黑。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹理、JSON 场景、HDR 环境这些要靠专用加载器。PMREMGenerator 和渲染目标家族则是 PBR 反射和高级渲染的基础设施——不知道它们存在，遇到需求就会卡住。
-
-### 怎么用这篇
-
-先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 HDRLoader + PMREMGenerator（RGBELoader 自 r180 弃用）。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。
 ## 一、Loader 基类与工具
 
 所有加载器都继承 `Loader`，共享 `crossOrigin`、`path`、`resourcePath`、`requestHeader`、`withCredentials`、`setURLModifier` 等配置。
@@ -239,18 +201,25 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 | 音频 | `AudioLoader`（见 API 17） |
 | 字体 | `FontLoader`（addons，配合 TextGeometry；字体文件来源见 [3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)） |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+`TextureLoader` 是"加载图片"，`GLTFLoader` 是"加载模型"，而这一篇讲的是剩下的专用搬运工：`CubeTextureLoader` 一次搬六张图拼天空盒，`ImageBitmapLoader` 在后台线程解码图片（更快），`CompressedTextureLoader` 搬 GPU 专用压缩纹理（显存更省）。`Cache` 是临时仓库——默认关着，开了之后同样的 URL 不会重复下载。`PMREMGenerator` 是"把环境图预处理成能照出真实反射的格式"，`WebGLRenderTarget` 是离屏画布，而 `WebGL3DRenderTarget`/`WebGLArrayRenderTarget` 是它的 3D 和数组版本。
+
+### 为什么这么设计
+
+TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹理、JSON 场景、HDR 环境这些要靠专用加载器。PMREMGenerator 和渲染目标家族则是 PBR 反射和高级渲染的基础设施——不知道它们存在，遇到需求就会卡住。
+
+### 怎么用这篇
+
+先按「加载器选择速查」表找到对应工具，天空盒用 CubeTextureLoader（六图顺序别错），HDR 环境用 HDRLoader + PMREMGenerator（RGBELoader 自 r180 弃用）。Cache 默认关着，调试时别随便开。3D/数组渲染目标知道用途即可，用到时再查。
+
+### 常见搭配
+
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
 - `HDRLoader` 读 HDR → `PMREMGenerator` 预处理成环境贴图 → 赋给 `scene.environment`，标准材质才有柔和 IBL（老代码里的 `RGBELoader` 自 r180 弃用）。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
@@ -258,4 +227,3 @@ const volumeTex = rt.texture  // 可传给体渲染 ShaderMaterial
 - [17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)
 
 :::
-<!-- /backlinks -->

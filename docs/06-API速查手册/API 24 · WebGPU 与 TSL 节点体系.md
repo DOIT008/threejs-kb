@@ -1,22 +1,16 @@
+---
+type: reference
+description: WebGPURenderer、NodeMaterial 家族、TSL 节点与 Compute 的体系地图与入口速查。
+template: manual
+---
+
 # API 24 · WebGPU 与 TSL 节点体系
 
-::: info 官方文档（r187）
-
-- [WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html)
-- [Renderer](https://threejs.org/docs/pages/Renderer.html)
-- [NodeMaterial](https://threejs.org/docs/pages/NodeMaterial.html)
-- [官方 Manual · WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer.html)
-- [官方 Manual · WebGPU Post-Processing](https://threejs.org/manual/pages/webgpu-postprocessing.html)
-
-:::
-
-<!-- when-why-how -->
+> **查什么**：WebGPURenderer、NodeMaterial 家族、TSL 节点与 Compute 的体系地图与入口速查。 官方 API 可对照：[WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) · [Renderer](https://threejs.org/docs/pages/Renderer.html) · [NodeMaterial](https://threejs.org/docs/pages/NodeMaterial.html) · [官方 Manual · WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer.html) · [官方 Manual · WebGPU Post-Processing](https://threejs.org/manual/pages/webgpu-postprocessing.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：想了解 WebGPU 节点体系、NodeMaterial 或找 TSL 入口时 ｜ **什么时候跳过**：还在 WebGL 基础阶段——先看核心章节
 
 ## 这篇解决什么问题
-
-::: tip 大白话时间
-官网 WebGPU 分类下有 **147 个 `*Node` 类 + 800 多个 TSL 函数**，加上 Renderers 里的 WebGPURenderer / RenderPipeline / 各种 Storage 纹理……一大片看着就劝退。这篇不教你逐个背，而是给你一张**地图**：这批东西分成几堆、各管什么、用到时去哪查。这样就做到了「官网能查到的类，这里至少知道它是干什么的」。
-:::
 
 ::: warning 和另一篇的分工
 - 想**动手迁移**项目（改导入、加 `await renderer.init()`、兼容性清单、完整示例）→ 看 [09 · WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>)
@@ -210,6 +204,12 @@ Compute 需要浏览器真正支持 WebGPU（不能靠 WebGL2 回退）。用它
 | 官网 Node 类太多不知道看哪个 | 大多不用直接 new | 用 TSL 函数（`Fn`/`uniform`/`attribute`）即可 |
 | TSL 链式调用看不懂 | 习惯了 GLSL 函数嵌套写法 | `.mul().add()` 就是 `*` `+`，见第四节 |
 
+::: details 附录：大白话、设计意图与关联
+
+### 大白话理解
+
+官网 WebGPU 分类下有 **147 个 `*Node` 类 + 800 多个 TSL 函数**，加上 Renderers 里的 WebGPURenderer / RenderPipeline / 各种 Storage 纹理……一大片看着就劝退。这篇不教你逐个背，而是给你一张**地图**：这批东西分成几堆、各管什么、用到时去哪查。这样就做到了「官网能查到的类，这里至少知道它是干什么的」。
+
 ## 精读验收
 
 学完这篇你应该能回答：
@@ -220,13 +220,11 @@ Compute 需要浏览器真正支持 WebGPU（不能靠 WebGL2 回退）。用它
 4. WebGPU 比 WebGL 多了什么独有能力？需要什么前提？
 5. 这篇和「WebGPU 迁移实战」分别该什么时候看？
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
+### 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [04 · 术语表](</00-学习路径/04 · 术语表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 
+
 :::
-<!-- /backlinks -->

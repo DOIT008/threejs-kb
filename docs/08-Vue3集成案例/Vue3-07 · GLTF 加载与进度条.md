@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: GLTFLoader 加载模型并接入加载进度条。
+level: 进阶
+---
+
 # Vue3-07：GLTF 模型加载 + 进度条
 
 

@@ -1,22 +1,16 @@
+---
+type: reference
+description: WebGLRenderTarget、CubeRenderTarget、DepthTexture、DataTexture 与调试工具速查。
+template: manual
+---
+
 # API 18 · 渲染目标与调试
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html)
-- [WebGLCubeRenderTarget](https://threejs.org/docs/pages/WebGLCubeRenderTarget.html)
-- [DataTexture](https://threejs.org/docs/pages/DataTexture.html)
-- [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html)
-- [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)
-
-:::
+> **查什么**：WebGLRenderTarget、CubeRenderTarget、DepthTexture、DataTexture 与调试工具速查。 官方 API 可对照：[WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html) · [WebGLCubeRenderTarget](https://threejs.org/docs/pages/WebGLCubeRenderTarget.html) · [DataTexture](https://threejs.org/docs/pages/DataTexture.html) · [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html) · [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：做离屏渲染、深度/数据纹理或需要调试工具时 ｜ **什么时候跳过**：还没遇到离屏或后处理需求——先看 [16 · 后期处理](</04-进阶特性/13 · 后期处理>)
 
 ## 选型速查
-
-::: tip 大白话时间
-`WebGLRenderTarget` 像一台「离屏照相机」：不把画面直接投到屏幕，而是先拍成一张纹理存起来，再拿这张纹理当贴图用（镜面反射、监控画面、后期处理都靠它）。`WebGLCubeRenderTarget` + `CubeCamera` 是六面同时拍照，用来做反射球。各种 Helper 则像装修验收的卷尺和水平仪——平时收着，排查问题时才拿出来。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -31,15 +25,6 @@
 离屏渲染的经典坑：`renderer.setRenderTarget(rt)` 之后**一定**要 `renderer.setRenderTarget(null)` 切回屏幕，否则后续渲染（UI、下一帧）全画进那张纹理里，屏幕一片黑。另外 rt 尺寸要跟着窗口 resize 调 `rt.setSize(w,h)`，不用时 `rt.dispose()`，否则显存泄漏。注意 `renderer.info` 在每次 `render()` 后会被重置。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-渲染目标让你把画面渲染到纹理而不是屏幕，是后期处理、小地图、离屏计算的基础。renderer.info 则是排查性能问题时最直接的观测窗口。
-
-### 怎么用这篇
-
-做离屏效果时用 WebGLRenderTarget 配合 setRenderTarget 切换，用完记得切回 null。调性能时打开 renderer.info 看 draw call 和三角形数。
 ## 一、WebGLRenderTarget（渲染目标）
 
 不渲染到屏幕，而是渲染到纹理——后期处理、离屏渲染、反射都靠它。
@@ -275,9 +260,22 @@ scene.add(new THREE.PolarGridHelper(10, 16));
 5. 检查 `camera.position` 和 `mesh.position` 的距离
 :::
 
-<!-- backlinks -->
+::: details 附录：大白话、设计意图与关联
 
-::: info 被这些文档引用
+### 大白话理解
+
+`WebGLRenderTarget` 像一台「离屏照相机」：不把画面直接投到屏幕，而是先拍成一张纹理存起来，再拿这张纹理当贴图用（镜面反射、监控画面、后期处理都靠它）。`WebGLCubeRenderTarget` + `CubeCamera` 是六面同时拍照，用来做反射球。各种 Helper 则像装修验收的卷尺和水平仪——平时收着，排查问题时才拿出来。
+
+### 为什么这么设计
+
+渲染目标让你把画面渲染到纹理而不是屏幕，是后期处理、小地图、离屏计算的基础。renderer.info 则是排查性能问题时最直接的观测窗口。
+
+### 怎么用这篇
+
+做离屏效果时用 WebGLRenderTarget 配合 setRenderTarget 切换，用完记得切回 null。调性能时打开 renderer.info 看 draw call 和三角形数。
+
+### 被这些文档引用
+
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
@@ -286,4 +284,3 @@ scene.add(new THREE.PolarGridHelper(10, 16));
 - [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
 
 :::
-<!-- /backlinks -->

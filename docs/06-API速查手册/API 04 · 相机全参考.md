@@ -1,22 +1,16 @@
+---
+type: reference
+description: Camera 基类与透视/正交/立方体/阵列相机的构造参数、属性与选择速查。
+template: manual
+---
+
 # API 04 · 相机全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Camera](https://threejs.org/docs/pages/Camera.html)
-- [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html)
-- [OrthographicCamera](https://threejs.org/docs/pages/OrthographicCamera.html)
-- [ArrayCamera](https://threejs.org/docs/pages/ArrayCamera.html)
-- [CubeCamera](https://threejs.org/docs/pages/CubeCamera.html)
-
-:::
+> **查什么**：Camera 基类与透视/正交/立方体/阵列相机的构造参数、属性与选择速查。 官方 API 可对照：[Camera](https://threejs.org/docs/pages/Camera.html) · [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html) · [OrthographicCamera](https://threejs.org/docs/pages/OrthographicCamera.html) · [ArrayCamera](https://threejs.org/docs/pages/ArrayCamera.html) · [CubeCamera](https://threejs.org/docs/pages/CubeCamera.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：选相机类型或调 fov / near / far 等投影参数时 ｜ **什么时候跳过**：还没理解相机是什么——先看 [04 · 三件套详解](</01-基础入门/04 · 三件套详解>)
 
 ## 选型速查
-
-::: tip 大白话时间
-选相机就像选镜头：透视相机（PerspectiveCamera）是普通相机，有近大远小，适合游戏和现实场景；正交相机（OrthographicCamera）像工程制图仪的平行投影，1 米和 10 米的球一样大，适合建筑图纸和等距游戏。CubeCamera 则是「六面同时拍照的球」，专门用来生成环境反射贴图。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -31,15 +25,6 @@
 改完 `fov` / `aspect` / `near` / `far` / `zoom` 后忘记调 `updateProjectionMatrix()`，是最高频的坑——参数明明改了，画面却没变化，让人以为 API 坏了。`near/far` 比值也别超约 10000:1：设成 `near=0.1, far=100000` 会让深度缓冲精度骤降，远处的面互相穿插闪烁。正确做法是尽量收紧范围，场景只需看到 100 单位，`far` 就设 100~200，别偷懒填 2000。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-相机决定了观众从哪看、看到多少。透视相机的四个参数和正交相机的区别，直接影响画面观感；选错相机类型会让所有后续调整都事倍功半。
-
-### 怎么用这篇
-
-先用 PerspectiveCamera 做常规 3D 视图，做工程图或等距视角时才换 OrthographicCamera。改完 fov/aspect/near/far 记得调 updateProjectionMatrix，否则不生效。
 ## 一、Camera（基类）
 
 不直接使用，是所有相机的父类。
@@ -125,12 +110,6 @@ addEventListener('resize', () => {
 });
 ```
 
-::: tip 大白话时间
-`fov` 是垂直方向能看多少度。数值越大，画面越「广角」，物体显得越小，边缘越容易变形。
-
-产品展示常用 35~45（不变形），游戏常用 60~75（视野开阔），鱼眼效果用 90+。
-:::
-
 ::: warning 注意
 `near` 和 `far` 的比值别超过约 10000:1，否则深度缓冲精度不够，会出现 z-fighting（表面闪烁）。`near=0.1, far=1000` 是安全范围。
 :::
@@ -176,12 +155,6 @@ const aspect = innerWidth / innerHeight;
 const d = 5; // 半高
 const camera = new THREE.OrthographicCamera(-d*aspect, d*aspect, d, -d, 0.1, 100);
 ```
-
-::: tip 大白话时间
-正交相机**没有近大远小**——1 米远的球和 10 米远的球看起来一样大。
-
-适合做：建筑图纸、等距视角游戏、2.5D 场景、UI 叠加层。
-:::
 
 ## 四、CubeCamera（立方体相机）
 
@@ -280,19 +253,34 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 | 实时反射/环境捕获 | CubeCamera |
 | VR、分屏 | ArrayCamera |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+选相机就像选镜头：透视相机（PerspectiveCamera）是普通相机，有近大远小，适合游戏和现实场景；正交相机（OrthographicCamera）像工程制图仪的平行投影，1 米和 10 米的球一样大，适合建筑图纸和等距游戏。CubeCamera 则是「六面同时拍照的球」，专门用来生成环境反射贴图。
+
+`fov` 是垂直方向能看多少度。数值越大，画面越「广角」，物体显得越小，边缘越容易变形。
+
+产品展示常用 35~45（不变形），游戏常用 60~75（视野开阔），鱼眼效果用 90+。
+
+正交相机**没有近大远小**——1 米远的球和 10 米远的球看起来一样大。
+
+适合做：建筑图纸、等距视角游戏、2.5D 场景、UI 叠加层。
+
+### 为什么这么设计
+
+相机决定了观众从哪看、看到多少。透视相机的四个参数和正交相机的区别，直接影响画面观感；选错相机类型会让所有后续调整都事倍功半。
+
+### 怎么用这篇
+
+先用 PerspectiveCamera 做常规 3D 视图，做工程图或等距视角时才换 OrthographicCamera。改完 fov/aspect/near/far 记得调 updateProjectionMatrix，否则不生效。
+
+### 常见搭配
+
 - `Raycaster` 必须借相机的投影矩阵确定射线起点和方向，所以 `setFromCamera(ndc, camera)` 里的相机不能省。
 - 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
 - LOD 每帧按相机到物体的距离切换层级，`addLevel(object, distance)` 的距离就是这个阈值。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -301,4 +289,3 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 - [案例 16 · 第一人称漫游](</12-更多实战案例/案例 16 · 第一人称漫游>)
 
 :::
-<!-- /backlinks -->

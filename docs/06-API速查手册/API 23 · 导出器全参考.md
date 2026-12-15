@@ -1,27 +1,16 @@
+---
+type: reference
+description: GLTF、OBJ、STL、PLY、USDZ、DRACO 等导出器的用法与参数速查。
+template: manual
+---
+
 # API 23 · 导出器全参考
 
-::: info 官方文档（r187）
-
-导出器在官网 Addons → Exporters 分类下，可对照核对参数：
-
-- [GLTFExporter](https://threejs.org/docs/pages/GLTFExporter.html)
-- [OBJExporter](https://threejs.org/docs/pages/OBJExporter.html)
-- [STLExporter](https://threejs.org/docs/pages/STLExporter.html)
-- [PLYExporter](https://threejs.org/docs/pages/PLYExporter.html)
-- [USDZExporter](https://threejs.org/docs/pages/USDZExporter.html)
-- [DRACOExporter](https://threejs.org/docs/pages/DRACOExporter.html)
-- [EXRExporter](https://threejs.org/docs/pages/EXRExporter.html)
-- [KTX2Exporter](https://threejs.org/docs/pages/KTX2Exporter.html)
-
-:::
-
-<!-- when-why-how -->
+> **查什么**：GLTF、OBJ、STL、PLY、USDZ、DRACO 等导出器的用法与参数速查。 官方 API 可对照：[GLTFExporter](https://threejs.org/docs/pages/GLTFExporter.html) · [OBJExporter](https://threejs.org/docs/pages/OBJExporter.html) · [STLExporter](https://threejs.org/docs/pages/STLExporter.html) · [PLYExporter](https://threejs.org/docs/pages/PLYExporter.html) · [USDZExporter](https://threejs.org/docs/pages/USDZExporter.html) · [DRACOExporter](https://threejs.org/docs/pages/DRACOExporter.html) · [EXRExporter](https://threejs.org/docs/pages/EXRExporter.html) · [KTX2Exporter](https://threejs.org/docs/pages/KTX2Exporter.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：把场景导出成 GLTF / OBJ / STL 等文件时 ｜ **什么时候跳过**：不需要把场景导出下载——直接跳过
 
 ## 选型速查
-
-::: tip 大白话时间
-加载器是「把外部模型读进网页」，导出器反过来——**把你在 Three.js 里搭好的场景/模型写出去存成文件**。最常见的用途：用户在线配一个产品，配完点「下载模型」拿走 `.glb`；或者把调好的场景存成 `.obj/.stl` 给 3D 打印、给 Blender 继续编辑。
-:::
 
 | 你的需求 | 用哪个 | 产出 |
 |---|---|---|
@@ -33,14 +22,6 @@
 | 想进一步压缩 glTF 几何体 | `DRACOExporter` | Draco 编码字节（需外挂 encoder） |
 | HDR 环境贴图 | `EXRExporter` | `.exr` |
 | 压缩纹理 | `KTX2Exporter` | `.ktx2`（需外挂 encoder） |
-
-### 为什么这么设计
-
-导出器全部放在 `three/addons/exporters/`，不在核心包里——因为「导出」不是渲染必需能力，按需引入不增加主包体积。它们的共同套路是：`new XxxExporter()` → `parse(...)` 得到数据 → 你自己决定怎么存成文件（通常是 `Blob` + `URL.createObjectURL` + `<a download>`）。Three.js **不替你写文件**，这是刻意的分工。
-
-### 怎么用这篇
-
-先按上表选对导出器。**90% 的场景就是 GLTFExporter 导出 `.glb`**，重点看第一节和最后一节「下载文件」的完整示例；其他格式按格式特性扫对应小节即可。
 
 ## 一、GLTFExporter（最常用，导出完整场景）
 
@@ -227,6 +208,20 @@ function download(data, filename) {
 | DRACO/KTX2 导出报「encoder not found」 | 外部编码库没加载 | 本地化 encoder 脚本，别指望 CDN |
 | 大场景导出卡住页面 | OBJ/PLY 是同步导出 | 放 Web Worker，或换异步的 GLTFExporter |
 
+::: details 附录：大白话、设计意图与关联
+
+### 大白话理解
+
+加载器是「把外部模型读进网页」，导出器反过来——**把你在 Three.js 里搭好的场景/模型写出去存成文件**。最常见的用途：用户在线配一个产品，配完点「下载模型」拿走 `.glb`；或者把调好的场景存成 `.obj/.stl` 给 3D 打印、给 Blender 继续编辑。
+
+### 为什么这么设计
+
+导出器全部放在 `three/addons/exporters/`，不在核心包里——因为「导出」不是渲染必需能力，按需引入不增加主包体积。它们的共同套路是：`new XxxExporter()` → `parse(...)` 得到数据 → 你自己决定怎么存成文件（通常是 `Blob` + `URL.createObjectURL` + `<a download>`）。Three.js **不替你写文件**，这是刻意的分工。
+
+### 怎么用这篇
+
+先按上表选对导出器。**90% 的场景就是 GLTFExporter 导出 `.glb`**，重点看第一节和最后一节「下载文件」的完整示例；其他格式按格式特性扫对应小节即可。
+
 ## 精读验收
 
 学完这篇你应该能回答：
@@ -237,13 +232,11 @@ function download(data, filename) {
 4. 导出器为什么不直接帮你把文件存下来？（提示：职责分工 + 运行环境差异）
 5. 三款物理/压缩相关导出器里，哪些依赖外部 CDN encoder，国内要注意什么？
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
+### 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [04 · 术语表](</00-学习路径/04 · 术语表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 
+
 :::
-<!-- /backlinks -->

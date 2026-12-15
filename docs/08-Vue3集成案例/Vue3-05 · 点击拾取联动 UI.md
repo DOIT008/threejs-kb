@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: Raycaster 拾取 3D 物体后通过 emit 联动 Vue 界面。
+level: 进阶
+---
+
 # Vue3-05：点击拾取联动 UI
 
 

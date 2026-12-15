@@ -1,3 +1,9 @@
+---
+type: tutorial
+description: 自定义 ShaderPass 实现 CRT 扫描线与故障错位效果。
+level: 进阶
+---
+
 # 案例 23 · 后期处理自定义 ShaderPass
 
 

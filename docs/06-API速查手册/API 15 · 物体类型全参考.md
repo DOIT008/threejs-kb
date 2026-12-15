@@ -1,28 +1,16 @@
+---
+type: reference
+description: Mesh、Line、Points、Sprite、InstancedMesh、BatchedMesh、LOD 等可渲染物体速查。
+template: manual
+---
+
 # API 15 · 物体类型全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [Mesh](https://threejs.org/docs/pages/Mesh.html)
-- [Points](https://threejs.org/docs/pages/Points.html)
-- [Line](https://threejs.org/docs/pages/Line.html)
-- [LineSegments](https://threejs.org/docs/pages/LineSegments.html)
-- [LineLoop](https://threejs.org/docs/pages/LineLoop.html)
-- [Sprite](https://threejs.org/docs/pages/Sprite.html)
-- [InstancedMesh](https://threejs.org/docs/pages/InstancedMesh.html)
-- [SkinnedMesh](https://threejs.org/docs/pages/SkinnedMesh.html)
-- [BatchedMesh](https://threejs.org/docs/pages/BatchedMesh.html)
-- [Bone](https://threejs.org/docs/pages/Bone.html)
-- [LOD](https://threejs.org/docs/pages/LOD.html)
-
-:::
+> **查什么**：Mesh、Line、Points、Sprite、InstancedMesh、BatchedMesh、LOD 等可渲染物体速查。 官方 API 可对照：[Mesh](https://threejs.org/docs/pages/Mesh.html) · [Points](https://threejs.org/docs/pages/Points.html) · [Line](https://threejs.org/docs/pages/Line.html) · [LineSegments](https://threejs.org/docs/pages/LineSegments.html) · [LineLoop](https://threejs.org/docs/pages/LineLoop.html) · [Sprite](https://threejs.org/docs/pages/Sprite.html) · [InstancedMesh](https://threejs.org/docs/pages/InstancedMesh.html) · [SkinnedMesh](https://threejs.org/docs/pages/SkinnedMesh.html) · [BatchedMesh](https://threejs.org/docs/pages/BatchedMesh.html) · [Bone](https://threejs.org/docs/pages/Bone.html) · [LOD](https://threejs.org/docs/pages/LOD.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：在 Mesh / Line / Points / Sprite / InstancedMesh 等物体类型间选型时 ｜ **什么时候跳过**：还没建过 Mesh——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
 
 ## 选型速查
-
-::: tip 大白话时间
-挑物体类型像「画画选工具」：`Mesh` 是实心模型（立方体、人物），`Line` 是铅笔画的线（网格、轨迹），`Points` 是撒出去的星星点（粒子），`Sprite` 是永远正对你的便利贴（标签、火焰）。`InstancedMesh` 像印章——一次盖出成千上万个一模一样的（草、树）；`BatchedMesh` 是高级印章——一次能盖不同图案（一座城的各种建筑）。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -37,15 +25,6 @@
 改完 `InstancedMesh` 的 `setMatrixAt()` / `setColorAt()` 后，必须设 `instanced.instanceMatrix.needsUpdate = true`（颜色则 `instanceColor.needsUpdate = true`），否则 GPU 不知道数据变了，实例纹丝不动。另一个坑：实例矩阵要用 `dummy.updateMatrix()` 生成再 `setMatrixAt(i, dummy.matrix)`——直接改 `mesh.position` 不会自动同步到实例矩阵上。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-除了最常见的 Mesh，Three.js 还有 Points、Line、Sprite、InstancedMesh 等不同物体类型，各自对应不同渲染方式。知道有哪些、各自适合什么，才能选对工具。
-
-### 怎么用这篇
-
-按需求查表：普通模型用 Mesh，大量相同物体用 InstancedMesh，粒子用 Points，始终面向相机的标签用 Sprite。骨骼和 LOD 是进阶功能，按需深入。
 ## 一、Mesh（网格）
 
 ```js
@@ -285,19 +264,26 @@ mesh.bind(skeleton);
 | `isSkinnedMesh` | 蒙皮网格 |
 | `isLight` / `isCamera` / `isScene` | 灯 / 相机 / 场景 |
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+挑物体类型像「画画选工具」：`Mesh` 是实心模型（立方体、人物），`Line` 是铅笔画的线（网格、轨迹），`Points` 是撒出去的星星点（粒子），`Sprite` 是永远正对你的便利贴（标签、火焰）。`InstancedMesh` 像印章——一次盖出成千上万个一模一样的（草、树）；`BatchedMesh` 是高级印章——一次能盖不同图案（一座城的各种建筑）。
+
+### 为什么这么设计
+
+除了最常见的 Mesh，Three.js 还有 Points、Line、Sprite、InstancedMesh 等不同物体类型，各自对应不同渲染方式。知道有哪些、各自适合什么，才能选对工具。
+
+### 怎么用这篇
+
+按需求查表：普通模型用 Mesh，大量相同物体用 InstancedMesh，粒子用 Points，始终面向相机的标签用 Sprite。骨骼和 LOD 是进阶功能，按需深入。
+
+### 常见搭配
+
 - 用一个临时 `Object3D` 当 dummy 算变换矩阵，再 `setMatrixAt(i, dummy.matrix)`，比直接写矩阵直观得多。
 - 每个实例的位姿都存进 `InstancedMesh.instanceMatrix`，改完必须设 `needsUpdate = true`。
 - `Box3.setFromObject(object)` 会自动遍历子物体算包围盒，做碰撞/相机聚焦时很好用。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [02 · API 速查总表](</00-学习路径/02 · API 速查总表>)
@@ -312,4 +298,3 @@ mesh.bind(skeleton);
 - [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
 
 :::
-<!-- /backlinks -->

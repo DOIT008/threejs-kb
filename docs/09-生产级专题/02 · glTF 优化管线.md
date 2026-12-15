@@ -1,3 +1,9 @@
+---
+type: guide
+description: 用 Draco、Meshopt、KTX2、LOD 等手段压缩和优化 glTF 模型加载。
+level: 进阶
+---
+
 # glTF 优化管线
 <!-- study-path -->
 

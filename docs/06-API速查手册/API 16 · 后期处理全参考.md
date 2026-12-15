@@ -1,29 +1,16 @@
+---
+type: reference
+description: EffectComposer、RenderPass 及常用 Pass 与立体效果的参数用法速查。
+template: manual
+---
+
 # API 16 · 后期处理全参考
 
-::: info 官方文档（r187）
-
-可对照官方 API 页面核对参数与默认值，便于后续版本升级比对：
-
-- [EffectComposer](https://threejs.org/docs/pages/EffectComposer.html)
-- [RenderPass](https://threejs.org/docs/pages/RenderPass.html)
-- [ShaderPass](https://threejs.org/docs/pages/ShaderPass.html)
-- [UnrealBloomPass](https://threejs.org/docs/pages/UnrealBloomPass.html)
-- [OutputPass](https://threejs.org/docs/pages/OutputPass.html)
-- [SMAAPass](https://threejs.org/docs/pages/SMAAPass.html)
-- [FilmPass](https://threejs.org/docs/pages/FilmPass.html)
-- [GlitchPass](https://threejs.org/docs/pages/GlitchPass.html)
-- [AfterimagePass](https://threejs.org/docs/pages/AfterimagePass.html)
-- [StereoEffect](https://threejs.org/docs/pages/StereoEffect.html)
-- [StereoCamera](https://threejs.org/docs/pages/StereoCamera.html)
-- [AnaglyphEffect](https://threejs.org/docs/pages/AnaglyphEffect.html)
-
-:::
+> **查什么**：EffectComposer、RenderPass 及常用 Pass 与立体效果的参数用法速查。 官方 API 可对照：[EffectComposer](https://threejs.org/docs/pages/EffectComposer.html) · [RenderPass](https://threejs.org/docs/pages/RenderPass.html) · [ShaderPass](https://threejs.org/docs/pages/ShaderPass.html) · [UnrealBloomPass](https://threejs.org/docs/pages/UnrealBloomPass.html) · [OutputPass](https://threejs.org/docs/pages/OutputPass.html) · [SMAAPass](https://threejs.org/docs/pages/SMAAPass.html) · [FilmPass](https://threejs.org/docs/pages/FilmPass.html) · [GlitchPass](https://threejs.org/docs/pages/GlitchPass.html) · [AfterimagePass](https://threejs.org/docs/pages/AfterimagePass.html) · [StereoEffect](https://threejs.org/docs/pages/StereoEffect.html) · [StereoCamera](https://threejs.org/docs/pages/StereoCamera.html) · [AnaglyphEffect](https://threejs.org/docs/pages/AnaglyphEffect.html)（便于后续版本升级比对）。
+>
+> **什么时候看**：组合 EffectComposer 与各个 Pass、查参数时 ｜ **什么时候跳过**：还没用过后期处理——先看 [13 · 后期处理](</04-进阶特性/13 · 后期处理>)
 
 ## 选型速查
-
-::: tip 大白话时间
-后期处理像一条「照片流水线」：`EffectComposer` 是传送带，`RenderPass` 是第一步"把 3D 场景拍成底片"，`UnrealBloomPass` 是给亮部加辉光的滤镜，`ShaderPass` 是你自己调的滤镜，`OutputPass` 是最后一步"冲印成照片"（sRGB 转换 + 色调映射）。Pass 的先后顺序就是工序顺序，不能乱排。
-:::
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -38,15 +25,6 @@
 用了 `EffectComposer` 后，必须把动画循环里的 `renderer.render(scene, camera)` 换成 `composer.render()`，否则后期效果完全不生效（等于没接流水线）。另外 Pass 数量控制在 2~3 个，堆太多手机会卡；`RenderPass` 必须第一个、`OutputPass` 必须最后一个。窗口 resize 时别忘了 `composer.setSize(w, h)`，否则画面会被拉伸模糊。
 :::
 
-<!-- when-why-how -->
-
-### 为什么这么设计
-
-后期处理通过串联多个 Pass 实现泛光、色调、抗锯齿等整体效果。理解 EffectComposer 的合成流程和 Pass 的先后顺序，才能叠加效果而不出怪画面。
-
-### 怎么用这篇
-
-先用 RenderPass + OutputPass 搭最小链路，再按需插入 UnrealBloomPass 等效果。StereoEffect、AnaglyphEffect 是做立体视觉时才用的，走的是另一条渲染路径。
 ## 一、EffectComposer（合成器）
 
 ```js
@@ -218,10 +196,6 @@ const smaa = new SMAAPass(w, h);
 
 ## 四、立体效果（StereoEffect / AnaglyphEffect）
 
-::: tip 大白话时间
-这一节的两个类和 `EffectComposer` **不是一套东西**。它们属于 `three/addons/effects/`，直接包住 `renderer`，用 `effect.render(scene, camera)` 替代 `renderer.render(scene, camera)`。想做 VR / 3D 眼镜效果时找它们，别往 Pass 链里塞。
-:::
-
 ### StereoEffect（左右分屏）
 
 ```js
@@ -311,19 +285,28 @@ renderer.setAnimationLoop(() => {
 3. Pass 数量控制在 2~3 个，多了手机会卡
 :::
 
-<!-- api-pairings -->
+::: details 附录：大白话、设计意图与关联
 
-## 常见搭配
+### 大白话理解
 
-::: tip 用法串联
+后期处理像一条「照片流水线」：`EffectComposer` 是传送带，`RenderPass` 是第一步"把 3D 场景拍成底片"，`UnrealBloomPass` 是给亮部加辉光的滤镜，`ShaderPass` 是你自己调的滤镜，`OutputPass` 是最后一步"冲印成照片"（sRGB 转换 + 色调映射）。Pass 的先后顺序就是工序顺序，不能乱排。
+
+这一节的两个类和 `EffectComposer` **不是一套东西**。它们属于 `three/addons/effects/`，直接包住 `renderer`，用 `effect.render(scene, camera)` 替代 `renderer.render(scene, camera)`。想做 VR / 3D 眼镜效果时找它们，别往 Pass 链里塞。
+
+### 为什么这么设计
+
+后期处理通过串联多个 Pass 实现泛光、色调、抗锯齿等整体效果。理解 EffectComposer 的合成流程和 Pass 的先后顺序，才能叠加效果而不出怪画面。
+
+### 怎么用这篇
+
+先用 RenderPass + OutputPass 搭最小链路，再按需插入 UnrealBloomPass 等效果。StereoEffect、AnaglyphEffect 是做立体视觉时才用的，走的是另一条渲染路径。
+
+### 常见搭配
+
 - 后期处理链第一棒通常是 `RenderPass`，它把场景先画进 composer 的渲染目标。
 - `UnrealBloomPass` 要接在 `RenderPass` 之后，负责把亮部溢出成辉光。
 - 链尾补一个 `OutputPass`，负责色彩空间转换与色调映射，否则画面容易发灰。
-:::
 
-<!-- backlinks -->
-
-::: info 被这些文档引用
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>)
@@ -334,4 +317,3 @@ renderer.setAnimationLoop(() => {
 - [案例 23 · 后期处理自定义 ShaderPass](</12-更多实战案例/案例 23 · 后期处理自定义 ShaderPass>)
 
 :::
-<!-- /backlinks -->
