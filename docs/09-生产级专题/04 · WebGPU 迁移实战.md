@@ -170,13 +170,13 @@ TSL 里 `uniform` 是「旋钮」，改 `uniform.value` 就能实时改效果，
 
 上线前检查：
 
-- [ ] 用 `renderer.backend.isWebGPUBackend` 确认实际后端（可在控制台打印）
-- [ ] 在不支持 WebGPU 的浏览器上测过回退路径（或 `forceWebGL: true` 强制测）
-- [ ] 自定义 shader 已从 GLSL 迁到 TSL（WebGPU 后端不认 GLSL `ShaderMaterial`）
-- [ ] 检查用到了 `compute` 的代码在回退时是否仍可运行
-- [ ] 后期处理改用 `PostProcessing`（WebGPU 版）
-- [ ] TS 项目安装了 `@webgpu/types` 并在 `tsconfig` 的 `types` 里加入
-- [ ] 测过首帧 `await init()` 的等待体验（可加 loading）
+- 用 `renderer.backend.isWebGPUBackend` 确认实际后端（可在控制台打印）
+- 在不支持 WebGPU 的浏览器上测过回退路径（或 `forceWebGL: true` 强制测）
+- 自定义 shader 已从 GLSL 迁到 TSL（WebGPU 后端不认 GLSL `ShaderMaterial`）
+- 检查用到了 `compute` 的代码在回退时是否仍可运行
+- 后期处理改用 `PostProcessing`（WebGPU 版）
+- TS 项目安装了 `@webgpu/types` 并在 `tsconfig` 的 `types` 里加入
+- 测过首帧 `await init()` 的等待体验（可加 loading）
 
 ::: warning 注意
 **WebGPU 后端不支持传统的 `ShaderMaterial`（GLSL）。** 如果你项目里用了自定义 GLSL shader，迁移时必须把它们改写成 TSL 节点材质，或者让这部分物体继续走 WebGL 渲染器（混用两个渲染器较复杂，一般建议全量迁 TSL）。
@@ -301,6 +301,18 @@ TSL 里 `uniform` 是「旋钮」，改 `uniform.value` 就能实时改效果，
 不用急着把所有项目一夜之间迁到 WebGPU。**新项目直接用**，**老项目慢慢迁**。反正有自动回退，就算用户暂时走的是 WebGL2，你的代码也是面向未来的——哪天浏览器都支持 WebGPU 了，用户什么都不用做就自动提速了。
 :::
 
+## 常见误区
+
+- **new 完 WebGPURenderer 直接渲染**：必须 `await renderer.init()`，否则报错或空白。
+- **原来的 ShaderMaterial 能直接搬过去**：WebGPU 后端不支持传统 GLSL ShaderMaterial，要改写为 TSL 节点材质或保留在 WebGL 端。
+- **迁移必须一步到位**：WebGPURenderer 可自动回退 WebGL2，可以先渐进迁移、逐步替换材质。
+
+## 读后自检
+
+- 能完成一个最小场景到 WebGPURenderer 的迁移
+- 知道 TSL 节点材质与 GLSL 的写法差异
+- 能说清自动回退机制对上线策略的意义
+
 ## 前置知识
 
 - [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
@@ -352,11 +364,11 @@ await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
 
 **生产检查清单**
 
-- [ ] 渲染器创建改成 `await renderer.init()`
-- [ ] 自定义 ShaderMaterial 全部改为 TSL 节点材质
-- [ ] 在不支持 WebGPU 的设备上验证过自动回退
-- [ ] 用 `forceWebGL: true` 对比过两种渲染的结果一致性
-- [ ] 兼容性清单里的项目逐条核对过
+- 渲染器创建改成 `await renderer.init()`
+- 自定义 ShaderMaterial 全部改为 TSL 节点材质
+- 在不支持 WebGPU 的设备上验证过自动回退
+- 用 `forceWebGL: true` 对比过两种渲染的结果一致性
+- 兼容性清单里的项目逐条核对过
 
 **什么时候不该这么做**
 

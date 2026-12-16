@@ -161,6 +161,18 @@ function addCube(ctx) {
 - 加 `useThree()` 的 TS 版本：给返回值标注类型，配合 `shallowRef<THREE.Scene | null>`，开发体验更好。
 :::
 
+## 常见误区
+
+- **setup 顶层就能往 scene 里 add 东西**：useThree 在 onMounted 里才建场景，要等 ready 信号再操作。
+- **直接读 scene 变量时它总是有值**：在挂载前它是空的，必须通过 ready 回调或 watch 获取。
+- **composable 不需要返回清理方法**：创建、resize、动画、销毁要一起封装，组件卸载时调用清理。
+
+## 读后自检
+
+- 能写出一个可复用的 useThree composable
+- 能说清 ready 机制解决的是什么时序问题
+- 知道 composable 里需要注册和清理哪些副作用
+
 ## 前置知识
 
 - [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)

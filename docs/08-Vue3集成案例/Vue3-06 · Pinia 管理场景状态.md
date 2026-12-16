@@ -186,6 +186,18 @@ onUnmounted(() => {
 Pinia 也支持组合式写法：`defineStore('scene', () => { const color = ref('#42b883'); const speed = ref(1); return { color, speed } })`。习惯了 Vue3 组合式 API 会觉得这种更顺手，两种写法功能等价。
 :::
 
+## 常见误区
+
+- **把 Mesh / Scene 放进 Pinia 统一管理**：store 只放普通配置（颜色、数字、布尔），Three.js 对象留在组件或 composable 里。
+- **响应式状态越多越方便**：大对象被深度代理会拖性能甚至出错，只放轻量纯数据。
+- **store 变了场景就会自动更新**：仍需在场景侧 watch 或每帧读取 store 的值来应用。
+
+## 读后自检
+
+- 能用 Pinia 存放配置类状态并驱动 3D 场景
+- 能说出哪些东西能进 store、哪些绝对不能
+- 知道由谁负责把 store 变化同步到 Three.js 对象
+
 ## 前置知识
 
 - [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)

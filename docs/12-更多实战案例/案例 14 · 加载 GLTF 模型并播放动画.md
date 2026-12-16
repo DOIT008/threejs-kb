@@ -216,6 +216,18 @@ glTF 是「3D 模型界的 JPEG」，`.glb` 是把几何体、材质、贴图、
 | `WebGLRenderer.shadowMap` / `PCFShadowMap` | 开启阴影并设置阴影类型 | [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>) |
 | `DirectionalLight` / `HemisphereLight` | 主光与补光，并投射阴影 | [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>) |
 
+## 常见误区
+
+- **加载完把 gltf 整个对象加进场景就行**：场景要加 `gltf.scene`，模型自带的动画则通过 AnimationMixer 驱动。
+- **模型自带动作会自动播放**：要创建 mixer、clipAction 后调用 play，并在动画循环里每帧 `mixer.update(delta)`。
+- **加载的模型比例肯定合适**：外部模型单位与朝向各异，需要按包围盒缩放定位。
+
+## 读后自检
+
+- 能用 GLTFLoader 加载模型并播放自带动画
+- 能说出 gltf.scene、gltf.animations 与 AnimationMixer 的关系
+- 能调整模型缩放定位并处理加载失败
+
 ## 前置知识
 
 - [加载外部模型](</04-进阶特性/12 · 加载外部模型>) —— 会用 GLTFLoader 加载模型并拿到 scene / animations

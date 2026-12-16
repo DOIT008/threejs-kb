@@ -225,6 +225,18 @@ addEventListener('resize', () => {
 | `MeshStandardMaterial` / `metalness` / `emissive` | 金属主体与自发光小球 | [API 08 · PBR 与特殊材质](</06-API速查手册/API 08 · PBR 与特殊材质>) |
 | `OrbitControls` | 拖拽观察（与主渲染共用相机） | [API 14 · 控制器全参考](</06-API速查手册/API 14 · 控制器全参考>) |
 
+## 常见误区
+
+- **ShaderPass 就是一个滤镜**：它拿到的是整张渲染结果纹理，可以在片元着色器里改写任意像素颜色与位置。
+- **写着色器忘了时间 uniform**：CRT 扫描线、故障错位这类动效需要传入时间并每帧更新。
+- **自定义 Pass 不需要 OutputPass**：完整链路仍要保留 OutputPass 做最终色彩输出。
+
+## 读后自检
+
+- 能写一个自定义 ShaderPass 的最小 GLSL 代码
+- 能解释扫描线、RGB 分离、故障错位各自怎么算出来
+- 能说出自定义 Pass 在流水线中的位置与性能成本
+
 ## 前置知识
 
 - [后期处理](</04-进阶特性/13 · 后期处理>) —— 会搭 EffectComposer 与自定义 Pass
