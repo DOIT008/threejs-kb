@@ -60,6 +60,9 @@ export const SYMPTOMS = [
   { id: 50, keywords: ['点击没反应', '点不到物体', '拾取不到'], routes: [A + 'API 12 · Raycaster 与交互.md', P('11-交互实验室', '04 · 射线拾取实验室')] },
   { id: 51, keywords: ['金属发黑', '金属不反光', '没反射', '材质一团黑', '金属质感'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 08 · PBR 与特殊材质.md'] },
   { id: 52, keywords: ['环境反射', '环境贴图', 'HDRI', 'HDR', '全景背景', 'PMREM', 'background', 'environment'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 03 · Scene - Group - Layers.md', A + 'API 10 · 纹理与加载器全参考.md'] },
+  { id: 53, keywords: ['场景一大就抖', '大坐标', '坐标精度', '物体抖动', '大场景闪烁', 'GIS 坐标', '经纬度', 'UTM'], routes: [P('02-核心概念', '06 · 坐标与变换'), P('10-数字孪生与数字工厂', '02 · 三维场景搭建与产线布局')] },
+  { id: 54, keywords: ['canvas 模糊', '画布模糊', 'setSize', 'updateStyle', '容器自适应', '画面被拉伸'], routes: [A + 'API 05 · WebGLRenderer 全参数.md', P('08-Vue3集成案例', 'Vue3-01 · 组件里的第一个 3D 场景')] },
+  { id: 55, keywords: ['重复 dispose', '共享资源释放', '页面切回来黑屏', 'context restored', '上下文恢复'], routes: [P('09-生产级专题', '01 · 内存管理与泄漏排查')] },
 ]
 
 // 用页面短标题显示，避免表格里塞满「NN · 」前缀

@@ -119,6 +119,23 @@ a.click();
 | `setScissor(x, y, width, height)` | 4 个数字 | 设置裁剪区域 |
 | `setScissorTest(boolean)` | `boolean` | 开关裁剪测试 |
 
+::: warning setSize 的第三个参数 updateStyle：画布模糊/变形的隐形坑
+`setSize(w, h)` 默认会**同时改 canvas 的 CSS 样式**（equiv 于设 `canvas.style.width/height`），让绘图缓冲区和显示尺寸一致。但在两种情况下这会坏事儿：
+
+- **用 CSS 控制 canvas 尺寸**（如 `canvas { width:100%; height:100% }` 或框架里给了样式）时，Three.js 写的内联 `style` 会**覆盖你的 CSS**，导致布局被撑破或拉伸变形。这时传第三个参数 `false`：`renderer.setSize(w, h, false)`——只改缓冲区、不动 CSS，尺寸完全交给样式表。
+- **父容器尺寸变化时**：容器实际大小要用 `clientWidth/clientHeight` 读，别用 `window.innerWidth`，否则侧边栏/分栏布局下 canvas 会比容器大。
+
+```js
+// 容器自适应 + 不覆盖 CSS 的正确写法
+const w = container.clientWidth, h = container.clientHeight;
+renderer.setSize(w, h, false);   // 关键：false 不碰 style
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// CSS 里给 canvas: width:100%; height:100%; display:block
+```
+
+**症状对照**：canvas 明明设对了却模糊 → 缓冲区尺寸没跟上；画面被拉伸变形 → 缓冲区宽高比和 CSS 显示宽高比不一致，多半是 `updateStyle` 与 CSS 打架。Vue 里的完整写法见 [Vue3-01 · 自适应容器](</08-Vue3集成案例/Vue3-01 · 组件里的第一个 3D 场景#fit-container>)。
+:::
+
 ::: tip 这几个什么时候用
 平时单画面渲染，这三个都用不上。它们是为**一个 canvas 画多个画面**准备的：
 
