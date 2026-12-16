@@ -47,7 +47,7 @@ https://DOIT008.github.io/threejs-kb/
 | 目录 | 内容 | 篇数 |
 |---|---|---|
 | `docs/` | Markdown 源文件（VitePress 用） | 109（含 README、首页与知识关系图） |
-| `docs/.vitepress/theme/components/` | 15 个组件源码（材质/几何体/变换/Playground/案例Playground/光照/相机/拾取/缓动/粒子/辉光/字体/主题切换/站内搜索/效果预览图） | 15 |
+| `docs/.vitepress/theme/components/` | 14 个组件源码（材质/几何体/变换/Playground/案例Playground/光照/相机/拾取/缓动/粒子/辉光/字体/主题切换/站内搜索） | 14 |
 | `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/弃用审计/案例抽取/案例Playground 数据与注入/结构校验/搜索索引拆分/浏览器校验等） | 32 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 32 |
@@ -127,9 +127,7 @@ node scripts/bump-version.mjs r188             # 执行（要求工作区干净�
 
 ## 统一单篇结构
 
-每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 回答什么问题 + 什么时候看 ｜ 什么时候跳过）→（教程/实验室可选 `<KbShot>` 效果预览图）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 前置知识` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读与被引用）。附录内的小标题用加粗段落，避免混入右侧目录；搜索索引构建时剥离整个附录块。这套顺序由 `scripts/validate-structure.mjs` 在 CI 中强制校验。
-
-效果预览图：`docs/public/shots/*.jpg` 为各演示页与关键教程的截图（Playwright 截取），页面里用全局组件 `<KbShot src="/shots/xx.jpg" caption="…" />` 引用，组件内部自动 `withBase()`。
+每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 回答什么问题 + 什么时候看 ｜ 什么时候跳过）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 前置知识` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读与被引用）。附录内的小标题用加粗段落，避免混入右侧目录；搜索索引构建时剥离整个附录块。这套顺序由 `scripts/validate-structure.mjs` 在 CI 中强制校验。
 
 早先按篇注入的 `**什么时候用 / 为什么用 / 怎么用**` 三维度块已从正文与附录移除——开篇的「什么时候看 / 跳过」与附录的「精读定位 / 读完验收」已覆盖同样的信息，不再重复。旧脚本 `when-why-how.mjs` / `notes.mjs` 保留但会跳过已加 `type` 的手写模板页；参考页（API 速查手册、00-学习路径 02–06）保持速查形态，不套此结构。
 

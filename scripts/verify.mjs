@@ -12,7 +12,7 @@ import path from 'node:path';
 const ROOT = 'docs';
 const KNOWN_COMPONENTS = [
   'MaterialLab', 'GeometryGallery', 'TransformLab', 'CodePlayground', 'CasePlayground',
-  'LightLab', 'CameraLab', 'RaycastLab', 'EasingLab', 'ParticleLab', 'BloomLab', 'FontLab', 'KbShot',
+  'LightLab', 'CameraLab', 'RaycastLab', 'EasingLab', 'ParticleLab', 'BloomLab', 'FontLab',
 ];
 
 let totalFiles = 0, totalErrors = 0, totalWarnings = 0;

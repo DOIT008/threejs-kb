@@ -419,26 +419,3 @@ html:root {
   color: var(--vp-c-text-3);
 }
 
-/* ---------- 效果预览图（开篇截图，给读者先看一眼成品） ---------- */
-.kb-shot {
-  margin: 18px 0 6px;
-  padding: 0;
-}
-.kb-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-soft);
-}
-.kb-shot figcaption {
-  margin-top: 8px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--vp-c-text-3);
-  text-align: center;
-}
-@media (max-width: 640px) {
-  .kb-shot { margin-top: 14px; }
-}
