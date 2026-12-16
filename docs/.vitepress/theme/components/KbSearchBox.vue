@@ -68,7 +68,7 @@ async function loadAll() {
     await Promise.all(
       ordered.map(async (g) => {
         try {
-          const r = await fetch(withBase('/search-index/' + g.file), { cache: 'force-cache' })
+          const r = await fetch(withBase('/search-index/' + g.file), { cache: 'no-cache' })
           if (!r.ok) throw new Error(String(r.status))
           const text = await r.text()
           map.set(g.id, MiniSearch.loadJSON(text, loadIndexOptions()))
