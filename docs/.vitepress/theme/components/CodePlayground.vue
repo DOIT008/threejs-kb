@@ -132,7 +132,7 @@ watch(ready, (v) => { if (v) run() })
           @click="loadTemplate(key)"
         >{{ t.label }}</button>
       </div>
-      <textarea v-model="code" class="demo-editor" spellcheck="false"></textarea>
+      <textarea v-model="code" class="demo-editor" spellcheck="false" aria-label="可运行代码编辑区"></textarea>
       <div class="demo-actions">
         <button class="demo-run" @click="run">▶ 运行代码</button>
         <span class="demo-run-count">已运行 {{ runCount }} 次</span>

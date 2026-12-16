@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
+import { searchTokenize } from './search-tokenize.mjs'
 
 // 构建期估算阅读时长（按中文 320 字/分钟 + 英文数字 160 词/分钟，粗略取整到分钟），
 // 写入 frontmatter.readingTime 供页面顶部信息条展示；不会改写源文件。
@@ -28,49 +29,6 @@ function readingMinutes(filePath: string): number {
 const rawBase = process.env.VITE_BASE_PATH || '/'
 const base = rawBase.startsWith('/') ? rawBase : ('/' + String(rawBase).replace(/^.*[\/]([^\/]+)[\/]?$/, '$1') + '/')
 
-// —— 本地搜索增强 ——
-// 1) 中文 bigram 分词：MiniSearch 默认把连续中文当成一个整词，词只要不在句首就搜不到。
-//    英文/数字标识符保持整词；函数自包含（会被序列化到客户端，不能引用外部变量）。
-const searchTokenize = (text: string): string[] => {
-  const tokens: string[] = []
-  if (!text) return tokens
-  // 全角字母/数字/标点 → 半角（避免「ｒａｙｃａｓｔ」「ＡＰＩ」搜不到）
-  const src = String(text)
-    .replace(/[\uFF01-\uFF5E]/g, (c: string) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-    .replace(/\u3000/g, ' ')
-  const re = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+|[A-Za-z_$][A-Za-z0-9_$]*|\d+(?:\.\d+)?/g
-  let match: RegExpExecArray | null
-  while ((match = re.exec(src))) {
-    const part = match[0]
-    if (/^[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(part)) {
-      if (part.length === 1) tokens.push(part)
-      else for (let i = 0; i < part.length - 1; i++) tokens.push(part.slice(i, i + 2))
-    } else {
-      tokens.push(part)
-    }
-  }
-  // 同义词：中英各补一个规范词，让口语叫法和英文标识符互搜。
-  // 只收「英文词不易撞常见变量名」的配对（camera / light / material 这类故意不收，避免结果被冲宽）。
-  const low = src.toLowerCase()
-  const SYN: [string, string][] = [
-    ['泛光', 'bloom'], ['辉光', 'bloom'], ['bloom', '泛光'],
-    ['拾取', 'raycast'], ['点选', 'raycast'], ['raycast', '拾取'],
-    ['泄漏', 'dispose'], ['dispose', '释放'],
-    ['抗锯齿', 'antialias'], ['antialias', '抗锯齿'],
-    ['实例化', 'instancedmesh'], ['instancedmesh', '实例化'],
-    ['环境贴图', 'envmap'], ['envmap', '环境贴图'],
-    ['视锥', 'frustum'], ['frustum', '视锥'],
-    ['补间', 'tween'], ['tween', '补间'],
-    ['后处理', 'postprocessing'], ['后期处理', 'postprocessing'], ['postprocessing', '后期'],
-    ['物理引擎', 'physics'], ['physics', '物理'],
-    ['帧率', 'fps'], ['掉帧', 'fps']
-  ]
-  for (const [from, to] of SYN) {
-    if (low.indexOf(from) !== -1) tokens.push(to)
-  }
-  return tokens
-}
-
 // 2) 索引去噪：自动注入的导航块只服务于页面阅读，不该进搜索索引。
 //    只在构建索引时剥离（_render 仅影响搜索索引，不影响页面渲染结果）。
 const stripAutoBlocks = (src: string): string => {
@@ -92,6 +50,15 @@ export default defineConfig({
   lang: 'zh-CN',
   lastUpdated: true,
   cleanUrls: true,
+
+  vite: {
+    resolve: {
+      alias: [
+        // 用自研搜索框替换默认 VPLocalSearchBox（类型/难度筛选 + 按分组懒加载索引）
+        { find: /^\.\/VPLocalSearchBox\.vue$/, replacement: path.resolve(import.meta.dirname, 'theme/components/KbSearchBox.vue').replace(/\\/g, '/') },
+      ],
+    },
+  },
 
   transformPageData(pageData) {
     if (!pageData.relativePath || pageData.relativePath === 'index.md') return

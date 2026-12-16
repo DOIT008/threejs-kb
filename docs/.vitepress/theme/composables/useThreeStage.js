@@ -99,11 +99,24 @@ export function useThreeStage(containerRef, options = {}) {
     renderer.toneMappingExposure = 1.05
     el.appendChild(renderer.domElement)
 
+    // 无障碍：给 canvas 一个可读名称（由演示面板标题推导，可用 options.ariaLabel 覆盖）
+    try {
+      const box = el.closest('.demo-box')
+      const panelTitle = box?.querySelector('.demo-panel-title')?.textContent?.trim()
+      const canvas = renderer.domElement
+      canvas.setAttribute('role', 'img')
+      canvas.setAttribute('aria-label', options.ariaLabel || ((panelTitle ? panelTitle + '：' : '') + '3D 交互演示画面，可拖动旋转、滚轮缩放；参数用旁边的滑块和开关调整'))
+      canvas.setAttribute('draggable', 'false')
+    } catch (e) { /* ignore */ }
+
+    // 尊重系统「减少动态效果」：不自动旋转，保留用户手动拖拽
+    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     if (controlCamera) {
       controls = new OrbitControls(camera, renderer.domElement)
       controls.enableDamping = true
       controls.dampingFactor = 0.08
-      controls.autoRotate = autoRotate
+      controls.autoRotate = autoRotate && !reduceMotion
       controls.autoRotateSpeed = 1.2
     }
 
