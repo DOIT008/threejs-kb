@@ -5,18 +5,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { buildGraph, linkTo, DOC_ROOT } from './scan-links.mjs'
 import { PAIRS } from './api-pairings.mjs'
+import { SYMPTOMS, shortTitle } from './symptom-map.mjs'
+import { buildCoverage, GROUP_LABEL } from './coverage.mjs'
 
 const OUT = path.join(DOC_ROOT, '00-学习路径/05 · 知识关系图.md')
 const { docs, incoming, outgoing, titleMap } = buildGraph()
 // 内容篇数：分组目录下的文档，不含首页 index.md 与总索引 README.md
 const contentCount = docs.filter(r => r !== 'README.md' && r !== 'index.md').length
 
-const GROUP_LABEL = {
-  '00': '学习路径', '01': '基础入门', '02': '核心概念', '03': '动画与交互',
-  '04': '进阶特性', '05': '实战与排错', '06': 'API 速查手册', '07': '实战案例集',
-  '08': 'Vue3 集成案例', '09': '生产级专题', '10': '数字孪生与数字工厂',
-  '11': '交互实验室', '12': '更多实战案例',
-}
 const groupOf = rel => {
   const g = rel.slice(0, 2)
   return GROUP_LABEL[g] || g
@@ -106,6 +102,37 @@ md += `## 按主题的知识链
 | 进阶表现 | [后期处理](</04-进阶特性/13 · 后期处理>) | [着色器入门](</04-进阶特性/14 · 着色器入门>) | [后期处理 API](</06-API速查手册/API 16 · 后期处理全参考>) |
 | 生产治理 | [内存管理](</09-生产级专题/01 · 内存管理与泄漏排查>) | [glTF 优化](</09-生产级专题/02 · glTF 优化管线>) | [性能剖析](</09-生产级专题/03 · 性能剖析与调优>) |
 | 框架落地 | [Vue3 响应式避坑](</08-Vue3集成案例/Vue3-09 · 响应式避坑专章>) | [Vue3 数字工厂](</10-数字孪生与数字工厂/07 · Vue3 数字工厂完整实战>) | — |
+
+`
+
+// 5) 现象 → 知识：遇到问题时从这里跳到相关篇
+const symptomRows = SYMPTOMS.map((s) => {
+  const words = s.keywords.slice(0, 3).join(' / ').replace(/\|/g, '\\|')
+  const links = s.routes.map((r) => linkTo(r, shortTitle(r))).join('、')
+  return `| ${words} | ${links} |`
+}).join('\n')
+md += `## 按症状找知识
+
+遇到现象不知道去哪篇时，用这张表反查。完整错误信息与修复步骤见 [常见错误速查](</00-学习路径/03 · 常见错误速查>)，搜索框也支持直接搜症状词。
+
+| 现象 / 别名 | 去看这些篇 |
+|---|---|
+${symptomRows}
+
+`
+
+// 6) 完整性覆盖矩阵
+const cov = buildCoverage()
+const covRows = cov.groups.map((g) =>
+  `| ${g.id} ${g.name} | ${g.total} | ${g.authority} | ${g.path} | ${g.learning} | ${g.incoming} | ${g.symptom} |`
+).join('\n')
+md += `## 完整性覆盖矩阵
+
+| 分组 | 页数 | 有权威落款 | 有知识链路 | 有学习闭环 | 有入链 | 可按症状检索 |
+|---|---:|---:|---:|---:|---:|---:|
+${covRows}
+
+矩阵统计本页以外的 ${cov.rows.length} 篇正文（本页自身由脚本生成，不重复计入）。「学习闭环」指误区 + 自检 + 前置知识 + 下一站（参考页不要求）。「有入链」统计正文真实引用，不含自动注入块；叶子页没有入链是正常的，但要能通过知识链路和搜索到达。缺口由 \`scripts/verify-coverage.mjs\` 在 CI 中把关。
 
 ::: warning 关于自动生成
 本页由 \`scripts/gen-relation-map.mjs\` 生成，反向引用块由 \`scripts/add-backlinks.mjs\` 注入。新增或改名文档后重跑这两个脚本即可，不要手工改本页和文末的引用块。

@@ -11,6 +11,9 @@
     "verify:structure": "node scripts/validate-structure.mjs",
     "verify:content": "node scripts/verify.mjs",
     "verify:links": "node scripts/scan-links.mjs",
+    "verify:coverage": "node scripts/verify-coverage.mjs",
+    "verify:api": "node scripts/verify-api.mjs --offline",
+    "refresh:relations": "node scripts/inject-knowledge-path.mjs && node scripts/inject-authority.mjs && node scripts/inject-symptom-links.mjs && node scripts/gen-relation-map.mjs",
     "bump:version": "node scripts/bump-version.mjs"
   },
   "dependencies": {

@@ -9,6 +9,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import MiniSearch from 'minisearch'
 import { searchTokenize } from '../docs/.vitepress/search-tokenize.mjs'
+import { buildGraph, parseLinks, DOC_ROOT } from './scan-links.mjs'
+import { SYMPTOMS } from './symptom-map.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOCS = path.join(ROOT, 'docs')
@@ -97,6 +99,46 @@ function pageInfo(relHtml) {
   return { route, type, level, groupId, groupName, isCase }
 }
 
+// 「现象 → 知识」：把错误速查表的症状词挂到对应页面，让「黑屏 / 偏暗 / 卡顿」直接命中相关知识
+const symptomByRoute = {}
+{
+  const table = fs.readFileSync(path.join(DOCS, '00-学习路径/03 · 常见错误速查.md'), 'utf8')
+  const rowBy = new Map()
+  for (const line of table.split(/\r?\n/)) {
+    const m = line.match(/^\|\s*(\d+)\s*\|([^|]*)\|/)
+    if (m) rowBy.set(Number(m[1]), cleanText(m[2]))
+  }
+  for (const s of SYMPTOMS) {
+    const text = [rowBy.get(s.id) || '', ...s.keywords].filter(Boolean).join(' ')
+    for (const rel of s.routes) {
+      const route = rel.replace(/\.md$/, '')
+      symptomByRoute[route] = symptomByRoute[route] ? `${symptomByRoute[route]} ${text}` : text
+    }
+  }
+}
+
+// 顺读关系：直接复用每篇注入的「知识链路」行（来自前置知识 / 下一站），比单纯按引用数排序更贴切
+const { docs: graphDocs, titleMap } = buildGraph()
+const short = (r) => String(titleMap.get(r) || r).replace(/\.md$/, '').replace(/^\d+\s*·\s*/, '')
+const relationsByRoute = {}
+for (const rel of graphDocs) {
+  const mdPath = path.join(DOC_ROOT, rel)
+  let up = [], down = []
+  if (fs.existsSync(mdPath)) {
+    const raw = fs.readFileSync(mdPath, 'utf8')
+    const line = raw.split(/\r?\n/).find((l) => l.includes('<!-- kb-path -->'))
+    if (line) {
+      const routes = parseLinks(line).filter((r) => r !== '00-学习路径/03 · 常见错误速查')
+      up = routes.slice(0, 1)
+      down = routes.slice(1, 2)
+    }
+  }
+  relationsByRoute[rel.replace(/\.md$/, '')] = {
+    up: up.map((r) => ({ r, t: short(r + '.md') })),
+    down: down.map((r) => ({ r, t: short(r + '.md') })),
+  }
+}
+
 const groupsMap = new Map() // groupId -> { id, name, index, count, titles:Set }
 const pagesMeta = {}
 let totalSections = 0
@@ -116,7 +158,7 @@ for (const h of htmlFiles) {
       id: info.groupId,
       name: info.groupName,
       index: new MiniSearch({
-        fields: ['title', 'titles', 'text'],
+        fields: ['title', 'titles', 'text', 'symptoms'],
         storeFields: ['title', 'titles'],
         tokenize: searchTokenize,
       }),
@@ -125,13 +167,15 @@ for (const h of htmlFiles) {
     }
     groupsMap.set(info.groupId, g)
   }
-  pagesMeta[info.route] = { type: info.type, level: info.level, g: info.groupId }
+  const rel = relationsByRoute[info.route] || { up: [], down: [] }
+  pagesMeta[info.route] = { type: info.type, level: info.level, g: info.groupId, up: rel.up, down: rel.down }
   g.titles.add(info.route)
   for (const s of sections) {
     const id = s.anchor ? `${info.route}#${s.anchor}` : info.route
     g.index.add({
       id,
       text: s.text,
+      symptoms: symptomByRoute[info.route] || '',
       title: s.titles[s.titles.length - 1],
       titles: s.titles.slice(0, -1),
     })
@@ -143,7 +187,7 @@ for (const h of htmlFiles) {
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
 const groups = [...groupsMap.values()].sort((a, b) => a.id.localeCompare(b.id))
-const manifest = { version: 1, totalSections, groups: [], pages: pagesMeta }
+const manifest = { version: 2, totalSections, groups: [], pages: pagesMeta }
 for (const g of groups) {
   const file = `g-${g.id}.json`
   const json = JSON.stringify(g.index.toJSON())

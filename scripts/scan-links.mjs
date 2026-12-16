@@ -109,6 +109,8 @@ export function buildGraph() {
     //    每篇都列同样的 API 05/06/03/08，会把这几个手册的「被引用」灌到 30+，
     //    使「高频节点 = 核心概念」的排名失真。它是模板产物，不算作者正文引用。
     text = stripInjectedTip(text)
+    // 「知识链路」是自动生成的导航行，不代表作者的正文引用
+    text = text.replace(/^> \*\*知识链路\*\*：.*$/gm, '')
     const links = parseLinks(text)
     for (const targetRoute of links) {
       const targetRel = byRoute.get(targetRoute)

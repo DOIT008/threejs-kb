@@ -38,11 +38,13 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Quality checks (structure / content / version)
+      - name: Quality checks (structure / content / version / authority / coverage)
         run: |
           node scripts/validate-structure.mjs
           node scripts/verify.mjs
           node scripts/verify-version.mjs
+          node scripts/verify-api.mjs --offline
+          node scripts/verify-coverage.mjs
 
       - name: Build with base path
         env:

@@ -1,6 +1,7 @@
 // API 真实性校验：从当前版本源码抽取每个类的真实方法清单，
 // 扫描 21 篇 API 手册里所有声称的 API，逐条比对，输出可疑清单。
-// 用法：node scripts/verify-api.mjs
+// 用法：node scripts/verify-api.mjs [--offline]
+//   --offline：只用仓库内按版本提交的缓存，CI 门禁使用（不依赖网络）
 // 版本来自 scripts/version.mjs（升级时改那里即可）
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,14 +12,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DOC_DIR = path.join(ROOT, 'docs', '06-API速查手册')
 // 缓存按版本隔离：升级到 r188 后不会误用 r187 的方法清单
 const CACHE = path.join(ROOT, `api-methods-cache-${REVISION}.json`)
+const OFFLINE = process.argv.includes('--offline')
 
 // 1) 从 Three.Core.js 拿 class→source 路径映射（离线时用缓存重建）
 const coreUrl = RAW + 'Three.Core.js'
 let coreText = ''
-try {
-  coreText = await fetchText(coreUrl)
-} catch (e) {
-  console.log('Three.Core.js 抓取失败，尝试从缓存重建 class→source 映射')
+if (!OFFLINE) {
+  try {
+    coreText = await fetchText(coreUrl)
+  } catch (e) {
+    console.log('Three.Core.js 抓取失败，尝试从缓存重建 class→source 映射')
+  }
 }
 // export { X } from './path/X.js'  或  export { default as X } from './path/X.js'
 const classToPath = {}
@@ -55,6 +59,10 @@ if (fs.existsSync(CACHE)) {
   } catch (e) { /* 缓存损坏，忽略 */ }
 }
 const entries = Object.entries(classToPath).filter(([cls]) => !realMethods[cls])
+if (OFFLINE && entries.length) {
+  console.error(`离线校验缺少 ${entries.length} 个类的缓存，无法确认 API 真实性`)
+  process.exit(1)
+}
 const CONCURRENCY = 12
 let idx = 0
 async function worker() {
@@ -173,6 +181,10 @@ for (const s of allSuspects) {
 const report = allSuspects.map(s => ({ file: s.file, cls: s.cls, method: s.method, kind: s.kind }))
 fs.writeFileSync(path.join(ROOT, 'api-verify-report.json'), JSON.stringify(report, null, 2), 'utf8')
 console.log(`\n报告已写入 api-verify-report.json`)
+if (allSuspects.length) {
+  console.error(`发现 ${allSuspects.length} 条可疑 API，校验失败`)
+  process.exit(1)
+}
 
 async function fetchText(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } })
