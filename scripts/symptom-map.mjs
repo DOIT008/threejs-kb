@@ -42,6 +42,22 @@ export const SYMPTOMS = [
   { id: 34, keywords: ['纹理加载', 'onLoad', 'no image data'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 10 · 纹理与加载器全参考.md'] },
   { id: 35, keywords: ['线段', '点云', 'LineBasicMaterial', 'PointsMaterial'], routes: [P('02-核心概念', '05 · 几何体与材质'), A + 'API 15 · 物体类型全参考.md'] },
   { id: 36, keywords: ['traverse', '遍历', '调用栈溢出'], routes: [P('13-原理解释', '01 · 为什么用场景图：父子关系与矩阵更新'), A + 'API 02 · Object3D 全参考.md'] },
+  { id: 37, keywords: ['旋转中心', '改变旋转中心', 'setTarget', '绕某点旋转', '模型偏到一边', 'target 不生效', '点击聚焦'], routes: [A + 'API 14 · 控制器全参考.md', P('03-动画与交互', '09 · 鼠标控制器'), P('10-数字孪生与数字工厂', '04 · 点击设备查看详情')] },
+
+  // 任务型问法：答案已在正文，但读者用「我要做 X」描述时搜不到。只参与搜索与关系图，不占错误速查表行号。
+  { id: 38, keywords: ['截图', '导出图片', '保存画面', 'toDataURL'], routes: [A + 'API 05 · WebGLRenderer 全参数.md', A + 'API 23 · 导出器全参考.md'] },
+  { id: 39, keywords: ['让线变粗', '线宽', '粗线', 'linewidth'], routes: [A + 'API 22 · 辅助器与场景增强.md', A + 'API 07 · Material 基类与基础材质.md'] },
+  { id: 40, keywords: ['让物体面向相机', '朝向相机', 'lookAt', 'billboard'], routes: [A + 'API 02 · Object3D 全参考.md', A + 'API 15 · 物体类型全参考.md'] },
+  { id: 41, keywords: ['暂停动画', '恢复动画', '动画暂停', 'action.paused'], routes: [A + 'API 13 · 动画系统全参考.md', P('12-更多实战案例', '案例 14 · 加载 GLTF 模型并播放动画')] },
+  { id: 42, keywords: ['多场景切换', '切换场景', '场景切换'], routes: [P('09-生产级专题', '01 · 内存管理与泄漏排查'), A + 'API 05 · WebGLRenderer 全参数.md'] },
+  { id: 43, keywords: ['自适应容器', '容器尺寸', '跟着容器缩放'], routes: [P('08-Vue3集成案例', 'Vue3-01 · 组件里的第一个 3D 场景'), P('10-数字孪生与数字工厂', '06 · 数据看板与图表联动')] },
+  { id: 44, keywords: ['设备像素比', '高清屏', 'setPixelRatio'], routes: [A + 'API 05 · WebGLRenderer 全参数.md', P('13-原理解释', '04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call')] },
+  { id: 45, keywords: ['禁止旋转', '禁用旋转', '锁定旋转', 'enableRotate'], routes: [A + 'API 14 · 控制器全参考.md', P('03-动画与交互', '09 · 鼠标控制器')] },
+  { id: 46, keywords: ['缩放范围', '限制缩放', 'minDistance', 'maxDistance'], routes: [A + 'API 14 · 控制器全参考.md', P('03-动画与交互', '09 · 鼠标控制器')] },
+  { id: 47, keywords: ['相机跟随', '跟随物体', 'focus', '焦点', '定位到模型', '模型居中'], routes: [A + 'API 14 · 控制器全参考.md', P('10-数字孪生与数字工厂', '04 · 点击设备查看详情'), A + 'API 02 · Object3D 全参考.md'] },
+  { id: 48, keywords: ['获取包围盒', '模型尺寸', '居中显示', 'setFromObject'], routes: [A + 'API 11 · 数学工具类全参考.md', P('04-进阶特性', '12 · 加载外部模型'), A + 'API 14 · 控制器全参考.md'] },
+  { id: 49, keywords: ['让物体发光', '泛光', 'bloom', 'emissive'], routes: [A + 'API 08 · PBR 与特殊材质.md', P('04-进阶特性', '13 · 后期处理'), A + 'API 16 · 后期处理全参考.md'] },
+  { id: 50, keywords: ['点击没反应', '点不到物体', '拾取不到'], routes: [A + 'API 12 · Raycaster 与交互.md', P('11-交互实验室', '04 · 射线拾取实验室')] },
 ]
 
 // 用页面短标题显示，避免表格里塞满「NN · 」前缀

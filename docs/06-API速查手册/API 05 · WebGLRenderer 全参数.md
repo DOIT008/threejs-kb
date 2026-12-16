@@ -90,6 +90,22 @@ const renderer = new THREE.WebGLRenderer({
 
 ## 三、核心方法
 
+### 截图 / 导出画面为图片（toDataURL） {#canvas-screenshot}
+
+想把当前画面**截图导出成 PNG**，必须在构造时开 `preserveDrawingBuffer: true`，否则缓冲在合成后被清空，截出来是全黑。
+
+```js
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+// 需要截图时（例如点按钮）
+const dataURL = renderer.domElement.toDataURL('image/png');
+const a = document.createElement('a');
+a.href = dataURL;
+a.download = 'snapshot.png';
+a.click();
+```
+
+这个开关会常驻显存、拖慢渲染，**只在需要截图的页面开**。要导出模型数据（glTF/USDZ）而不是画面图片，见 [API 23 · 导出器全参考](</06-API速查手册/API 23 · 导出器全参考>)。
+
 ### 尺寸
 
 | 方法 | 参数 | 说明 |

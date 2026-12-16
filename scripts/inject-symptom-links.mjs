@@ -1,4 +1,4 @@
-// 给「常见错误速查」36 条症状逐条补「相关篇」列，让「现象 → 知识」一步可达。
+// 给「常见错误速查」每条症状补「相关篇」列，让「现象 → 知识」一步可达。
 // 幂等：重复运行会按 symptom-map.mjs 重写该列。
 // 用法：node scripts/inject-symptom-links.mjs
 import fs from 'node:fs'

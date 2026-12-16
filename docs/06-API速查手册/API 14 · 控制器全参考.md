@@ -49,7 +49,7 @@ const controls = new OrbitControls(camera, domElement);
 | 属性 | 默认值 | 说明 |
 |---|---|---|
 | `enabled` | `true` | 总开关 |
-| `target` | `(0,0,0)` | 围绕的点 |
+| `target` | `(0,0,0)` | 围绕的点（`Vector3`）；**改变旋转中心就是改它**，见 [改变旋转中心](#orbit-target) |
 | `object` | — | 被控制的相机 |
 | `domElement` | — | 事件元素 |
 | `state` | — | 当前状态（只读） |
@@ -117,6 +117,49 @@ const controls = new OrbitControls(camera, domElement);
 | `touches.TWO` | `DOLLY_PAN` | 双指 |
 
 可选值：`TOUCH.ROTATE` / `PAN` / `DOLLY_PAN` / `DOLLY_ROTATE`
+
+### 改变旋转中心（target） {#orbit-target}
+
+OrbitControls **没有** `setTarget()` 方法。旋转中心就是 `target` 这个 `Vector3` 属性——改它的值，再调一次 `controls.update()` 让控制器重算内部球坐标。
+
+它也常被称为**焦点（focus）**、**轴心**，或者「把相机定位到模型 / 让模型居中」——说的都是改 `target`，不是改相机位置。
+
+```js
+controls.target.set(0, 1.5, 0); // 直接给坐标
+controls.update();             // 关键：不调这行，下次 update 会把相机拉回旧中心
+```
+
+**从模型自动取中心**（模型不在原点时最稳）：
+
+```js
+const box = new THREE.Box3().setFromObject(model);
+const center = box.getCenter(new THREE.Vector3());
+controls.target.copy(center);
+camera.position.copy(center).add(new THREE.Vector3(5, 3, 8)); // 相机相对中心摆位
+controls.update();
+```
+
+**平滑聚焦**（点击设备后把中心移过去）：
+
+```js
+const goal = box.getCenter(new THREE.Vector3());
+renderer.setAnimationLoop(() => {
+  controls.target.lerp(goal, 0.08); // 每帧靠近一点
+  controls.update();
+  renderer.render(scene, camera);
+});
+```
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 找不到 `setTarget()` | 它没有这个方法，只有 `target` 属性 | 用 `target.set()` / `copy()` / `lerp()` |
+| 改完 target 没反应 | 没调 `update()`，或开了阻尼却没每帧 `update()` | 改完立即 `update()`；开阻尼则放进动画循环 |
+| 只改 `camera.position` 后视角被拉回 | 控制器内部记的是以 target 为中心的球坐标 | 同时改 `target` 和 `camera.position`，再 `update()` |
+| 平移后旋转中心变了 | 右键平移（PAN）本来就会同时移动相机和 target | 想锁住中心就 `controls.enablePan = false` |
+| 重置后 target 回到旧值 | `reset()` 恢复的是 `saveState()` 时的值 | 改完中心后重新 `saveState()` |
+| target 被限制住 | `maxTargetRadius` 限制了离原点的距离 | 调大或设为 `Infinity` |
+
+MapControls 继承 OrbitControls，`target` 用法完全相同。交互讲解见 [09 · 鼠标控制器](</03-动画与交互/09 · 鼠标控制器>)，实战中的点击聚焦见 [04 · 点击设备查看详情](</10-数字孪生与数字工厂/04 · 点击设备查看详情>)。
 
 ### 方法
 
