@@ -1,101 +1,106 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REVISION } from './version.mjs';
 
 const docs = 'docs';
-// 访问密码门：内联脚本（哈希校验，源码不含明文密码）
-// 用 fileURLToPath 而非 URL.pathname：后者在中文路径下会得到 %E7%9F%A5... 编码值
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const gateCode = fs.readFileSync(path.join(scriptDir, 'gate-script.js'), 'utf8');
 
-const groups = fs.readdirSync(docs)
-  // public 是 VitePress 的静态资源目录，不是文档分组，必须排除
-  .filter(d => fs.statSync(path.join(docs, d)).isDirectory() && d !== '.vitepress' && d !== 'public')
-  .sort();
+// 侧边栏按「学习阶段」组织：6 个顶层阶段，从入门到查阅循序渐进。
+// 每个阶段内是折叠的原目录子分组；「学习主线」是跨目录手工精选的 15 站，单独固定。
+// 新增目录时：把它加入下面某个阶段的 groups，再跑本脚本即可。
+const STAGES = [
+  {
+    title: '学习主线', collapsed: false, flat: true,
+    links: [
+      ['01 · 第一个 3D 场景', '/01-基础入门/03 · 第一个 3D 场景'],
+      ['02 · 场景、相机、渲染器详解', '/01-基础入门/04 · 三件套详解'],
+      ['03 · 几何体与材质：万物皆网格', '/02-核心概念/05 · 几何体与材质'],
+      ['04 · 坐标、旋转、缩放', '/02-核心概念/06 · 坐标与变换'],
+      ['05 · 光照与阴影', '/02-核心概念/07 · 光照与阴影'],
+      ['06 · 动画循环', '/03-动画与交互/08 · 动画循环（r187 新写法）'],
+      ['07 · 鼠标交互：射线拾取 Raycaster', '/03-动画与交互/10 · 鼠标交互与射线拾取'],
+      ['08 · 纹理贴图：让物体有细节', '/04-进阶特性/11 · 纹理贴图'],
+      ['09 · 加载外部模型', '/04-进阶特性/12 · 加载外部模型'],
+      ['10 · 后期处理：给画面加滤镜', '/04-进阶特性/13 · 后期处理'],
+      ['11 · 着色器 Shader：从「会用」到「会创造」', '/04-进阶特性/14 · 着色器入门'],
+      ['12 · 内存管理与泄漏排查', '/09-生产级专题/01 · 内存管理与泄漏排查'],
+      ['13 · glTF 优化管线', '/09-生产级专题/02 · glTF 优化管线'],
+      ['14 · 性能剖析与调优', '/09-生产级专题/03 · 性能剖析与调优'],
+      ['15 · Vue3-09：响应式避坑专章', '/08-Vue3集成案例/Vue3-09 · 响应式避坑专章'],
+    ],
+  },
+  { title: '入门 · 打基础', collapsed: false, groups: ['01-基础入门', '02-核心概念', '03-动画与交互'] },
+  { title: '进阶 · 练手感', collapsed: true, groups: ['04-进阶特性', '11-交互实验室'] },
+  { title: '实战 · 做作品', collapsed: true, groups: ['07-实战案例集', '12-更多实战案例', '08-Vue3集成案例', '10-数字孪生与数字工厂'] },
+  { title: '深入 · 懂原理', collapsed: true, groups: ['13-原理解释', '09-生产级专题', '05-实战与排错'] },
+  { title: '查阅 · 随手翻', collapsed: true, groups: ['00-学习路径', '06-API速查手册'] },
+];
 
-let sidebar = '[\n';
-for (const g of groups) {
-  const label = g.replace(/^\d+-/, '');
-  const files = fs.readdirSync(path.join(docs, g)).filter(f => f.endsWith('.md')).sort();
-  // 前四个入门分组默认展开（新手路径清晰），其余折叠，避免侧栏过长
-  const groupIndex = groups.indexOf(g);
-  const collapsed = groupIndex >= 4 ? 'true' : 'false';
-  sidebar += `  {\n    text: ${JSON.stringify(label)},\n    collapsed: ${collapsed},\n    items: [\n`;
+const linkLine = ([text, link], indent) =>
+  `${' '.repeat(indent)}{ text: ${JSON.stringify(text)}, link: ${JSON.stringify(link)} },\n`;
 
-  for (const f of files) {
-    const name = f.replace(/\.md$/, '');
-    sidebar += `      { text: ${JSON.stringify(name)}, link: ${JSON.stringify('/' + g + '/' + name)} },\n`;
-  }
-  sidebar += '    ]\n  },\n';
+const filesOf = (g) =>
+  fs.readdirSync(path.join(docs, g))
+    .filter((f) => f.endsWith('.md'))
+    .sort()
+    .map((f) => {
+      const name = f.replace(/\.md$/, '');
+      return [name, `/${g}/${name}`];
+    });
+
+const assigned = new Set(STAGES.flatMap((s) => s.groups || []));
+const allDirs = fs.readdirSync(docs)
+  .filter((d) => fs.statSync(path.join(docs, d)).isDirectory() && d !== '.vitepress' && d !== 'public');
+for (const d of allDirs) {
+  if (!assigned.has(d)) throw new Error(`分组 ${d} 未被安排到任何学习阶段`);
 }
-sidebar += ']\n';
 
-const config = `import { defineConfig } from 'vitepress'
+let body = '';
+for (const st of STAGES) {
+  body += `\n  {\n    text: ${JSON.stringify(st.title)},\n    collapsed: ${st.collapsed},\n    items: [\n`;
+  if (st.flat) {
+    for (const l of st.links) body += linkLine(l, 6);
+  } else {
+    for (const g of st.groups) {
+      const label = g.replace(/^\d+-/, '');
+      body += `      {\n        text: ${JSON.stringify(label)},\n        collapsed: true,\n        items: [\n`;
+      for (const l of filesOf(g)) body += linkLine(l, 10);
+      body += `        ]\n      },\n`;
+    }
+  }
+  body += `    ]\n  },`;
+}
 
-// 部署到 GitHub Pages 项目站点时，Actions 会注入仓库名作为 base（如 /threejs-kb/）
-// 本地预览不设环境变量，默认根路径 /
-// 注意：Windows 的 Git Bash 会把 /xxx/ 误转成盘符路径，这里做一次规范化兜底
-const rawBase = process.env.VITE_BASE_PATH || '/'
-const base = rawBase.startsWith('/') ? rawBase : ('/' + String(rawBase).replace(/^.*[\\\/]([^\\\/]+)[\\\/]?$/, '$1') + '/')
+// 安全更新：只替换 config.mts 的 sidebar 段，保留其余手工定制
+const configPath = path.join(docs, '.vitepress', 'config.mts');
+const startMarker = '    sidebar: [';
+const endMarker = '\n],\n\n    outline:';
 
-export default defineConfig({
-  base,
+if (fs.existsSync(configPath)) {
+  const src = fs.readFileSync(configPath, 'utf8');
+  const s = src.indexOf(startMarker);
+  const e = src.indexOf(endMarker, s);
+  if (s < 0 || e < 0) throw new Error('config.mts 中未找到 sidebar 段，无法安全替换');
+  const out = src.slice(0, s + startMarker.length) + body + src.slice(e);
+  fs.writeFileSync(configPath, out, 'utf8');
+  const linkCount = (body.match(/link: "/g) || []).length;
+  console.log(`侧边栏已更新：${STAGES.length} 个学习阶段，${linkCount} 条链接（其余配置保持不变）`);
+} else {
+  const skeleton = `import { defineConfig } from 'vitepress'
+\nexport default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   title: 'Three.js 知识库',
-  description: '通俗易懂的 Three.js 学习手册 · 基于 ${REVISION}',
+  description: '通俗易懂的 Three.js 学习手册',
   lang: 'zh-CN',
   lastUpdated: true,
   cleanUrls: true,
-
-  // 浏览器标签页 favicon + 主题色防闪烁（渲染前应用保存的主题）
-  head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: \`\${base}logo.svg\` }],
-    ['script', {}, 'try{var t=localStorage.getItem("kb-theme");if(t&&t!=="green")document.documentElement.setAttribute("data-theme",t)}catch(e){}'],
-    ['script', {}, ${JSON.stringify(gateCode)}]
-  ],
-
-  // 提示块中文化；「大白话时间」由 CSS 按标题染成 Vue 绿
-  markdown: {
-    container: {
-      tipLabel: '提示',
-      warningLabel: '注意',
-      dangerLabel: '警告',
-      infoLabel: '信息',
-      detailsLabel: '详情'
-    },
-    lineNumbers: true
-  },
-
   themeConfig: {
-    nav: [
-      { text: '首页', link: '/' },
-      { text: '学习路径', link: '/00-学习路径/01 · 7 天学习路线图' },
-      { text: '知识关系图', link: '/00-学习路径/05 · 知识关系图' },
-      { text: '入门教程', link: '/01-基础入门/01 · Three.js 是个啥' },
-      { text: 'API 手册', link: '/06-API速查手册/API 01 · 全局约定与常量' },
-      { text: '交互实验室', link: '/11-交互实验室/01 · 交互演示总览' },
-      { text: '数字孪生', link: '/10-数字孪生与数字工厂/01 · 数字孪生是什么' },
-      { text: '生产实战', link: '/09-生产级专题/01 · 内存管理与泄漏排查' }
-    ],
-
-    sidebar: ${sidebar.trim()},
-
-    outline: { level: [2, 3], label: '本页目录' },
-    docFooter: { prev: '上一篇', next: '下一篇' },
-    lastUpdatedText: '最后更新于',
-    returnToTopLabel: '回到顶部',
-    sidebarMenuLabel: '目录',
-    darkModeSwitchLabel: '主题',
-    lightModeSwitchTitle: '切换到浅色模式',
-    darkModeSwitchTitle: '切换到深色模式',
-
-    search: { provider: 'local', options: { translations: { button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' }, modal: { noResultsText: '没有找到结果', displayNoResults: '没有找到结果', footer: { selectText: '选择', navigateText: '切换', closeText: '关闭', upText: '上', downText: '下' } } } } },
-
-    socialLinks: [{ icon: 'github', link: 'https://github.com/mrdoob/three.js' }]
-  }
+    sidebar: [${body}
+],
+  },
 })
 `;
-
-fs.mkdirSync(path.join(docs, '.vitepress'), { recursive: true });
-fs.writeFileSync(path.join(docs, '.vitepress', 'config.mts'), config, 'utf8');
-console.log('config.mts 已生成，分组数:', groups.length);
+  fs.mkdirSync(path.join(docs, '.vitepress'), { recursive: true });
+  fs.writeFileSync(configPath, skeleton, 'utf8');
+  console.log('config.mts 骨架已生成，请补齐搜索/主题等定制项');
+}
