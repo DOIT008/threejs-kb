@@ -63,6 +63,7 @@ export const SYMPTOMS = [
   { id: 53, keywords: ['场景一大就抖', '大坐标', '坐标精度', '物体抖动', '大场景闪烁', 'GIS 坐标', '经纬度', 'UTM'], routes: [P('02-核心概念', '06 · 坐标与变换'), P('10-数字孪生与数字工厂', '02 · 三维场景搭建与产线布局')] },
   { id: 54, keywords: ['canvas 模糊', '画布模糊', 'setSize', 'updateStyle', '容器自适应', '画面被拉伸'], routes: [A + 'API 05 · WebGLRenderer 全参数.md', P('08-Vue3集成案例', 'Vue3-01 · 组件里的第一个 3D 场景')] },
   { id: 55, keywords: ['重复 dispose', '共享资源释放', '页面切回来黑屏', 'context restored', '上下文恢复'], routes: [P('09-生产级专题', '01 · 内存管理与泄漏排查')] },
+  { id: 56, keywords: ['地面投影天空盒', '地面天空盒', '全景图加地面', '产品展示地面', 'HDRI 地面', '无限地面', 'GroundedSkybox', 'GroundProjectedSkybox', 'groundProjectSkyBox'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 10 · 纹理与加载器全参考.md'] },
 ]
 
 // 用页面短标题显示，避免表格里塞满「NN · 」前缀
