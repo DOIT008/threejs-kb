@@ -58,6 +58,8 @@ export const SYMPTOMS = [
   { id: 48, keywords: ['获取包围盒', '模型尺寸', '居中显示', 'setFromObject'], routes: [A + 'API 11 · 数学工具类全参考.md', P('04-进阶特性', '12 · 加载外部模型'), A + 'API 14 · 控制器全参考.md'] },
   { id: 49, keywords: ['让物体发光', '泛光', 'bloom', 'emissive'], routes: [A + 'API 08 · PBR 与特殊材质.md', P('04-进阶特性', '13 · 后期处理'), A + 'API 16 · 后期处理全参考.md'] },
   { id: 50, keywords: ['点击没反应', '点不到物体', '拾取不到'], routes: [A + 'API 12 · Raycaster 与交互.md', P('11-交互实验室', '04 · 射线拾取实验室')] },
+  { id: 51, keywords: ['金属发黑', '金属不反光', '没反射', '材质一团黑', '金属质感'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 08 · PBR 与特殊材质.md'] },
+  { id: 52, keywords: ['环境反射', '环境贴图', 'HDRI', 'HDR', '全景背景', 'PMREM', 'background', 'environment'], routes: [P('04-进阶特性', '11 · 纹理贴图'), A + 'API 03 · Scene - Group - Layers.md', A + 'API 10 · 纹理与加载器全参考.md'] },
 ]
 
 // 用页面短标题显示，避免表格里塞满「NN · 」前缀
