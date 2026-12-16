@@ -11,8 +11,8 @@ import path from 'node:path';
  */
 const ROOT = 'docs';
 const KNOWN_COMPONENTS = [
-  'MaterialLab', 'GeometryGallery', 'TransformLab', 'CodePlayground',
-  'LightLab', 'CameraLab', 'RaycastLab', 'EasingLab', 'ParticleLab', 'BloomLab', 'FontLab',
+  'MaterialLab', 'GeometryGallery', 'TransformLab', 'CodePlayground', 'CasePlayground',
+  'LightLab', 'CameraLab', 'RaycastLab', 'EasingLab', 'ParticleLab', 'BloomLab', 'FontLab', 'KbShot',
 ];
 
 let totalFiles = 0, totalErrors = 0, totalWarnings = 0;

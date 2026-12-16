@@ -38,12 +38,21 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Quality checks (structure / content / version)
+        run: |
+          node scripts/validate-structure.mjs
+          node scripts/verify.mjs
+          node scripts/verify-version.mjs
+
       - name: Build with base path
         env:
           # 项目站点 URL 是 https://DOIT008.github.io/<仓库名>/
           # 自动取当前仓库名作为 base，仓库改名也不用改这里
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run docs:build
+
+      - name: Post-build checks (links)
+        run: node scripts/scan-links.mjs
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev docs --host 0.0.0.0 --port 5173",
-    "docs:build": "vitepress build docs",
+    "docs:build": "vitepress build docs && node scripts/build-search-index.mjs",
     "docs:preview": "vitepress preview docs --host 0.0.0.0 --port 4173",
     "verify:version": "node scripts/verify-version.mjs",
+    "verify:structure": "node scripts/validate-structure.mjs",
+    "verify:content": "node scripts/verify.mjs",
+    "verify:links": "node scripts/scan-links.mjs",
     "bump:version": "node scripts/bump-version.mjs"
   },
   "dependencies": {
