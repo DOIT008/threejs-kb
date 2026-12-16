@@ -100,10 +100,11 @@ node scripts/add-study-path.mjs      # 给 15 篇精读专题页首注入「精�
 node scripts/scan-links.mjs          # 公共模块：扫描全站 Markdown 内链，构建正反向引用图（供下面两个脚本复用）
 node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建）
 node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链/症状索引/覆盖矩阵
-node scripts/inject-knowledge-path.mjs # 给每篇注入「上游 → 本篇 → 下游」知识链路（幂等；数据源是前置知识/下一站）
+node scripts/inject-knowledge-path.mjs # 给每篇注入「上游 → 本篇 → 下游」知识链路（幂等；下游优先取精读路线下一站，入门段不直跳原理篇）
 node scripts/inject-authority.mjs    # 给每篇注入「依据与校验」落款：版本 + 官方源 + 校验日期 + 复现方式（幂等）
 node scripts/symptom-map.mjs         # 数据源：36 条症状词、别名与对应篇（被下面两个脚本与搜索索引共用）
 node scripts/inject-symptom-links.mjs # 给常见错误速查表补「相关篇」列（幂等）
+node scripts/inject-oneliner.mjs     # 给开篇注入「一句话心智模型」（幂等；文案集中在 oneliner-data.mjs，新篇在此补一句）
 node scripts/verify-coverage.mjs     # 完整性门禁：每篇必须有权威落款/知识链路/学习闭环（可进 CI）
 npm run refresh:relations            # 一键重跑：知识链路 → 权威落款 → 症状链接 → 关系图
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
@@ -134,7 +135,7 @@ node scripts/bump-version.mjs r188             # 执行（要求工作区干净�
 
 ## 统一单篇结构
 
-每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 回答什么问题 + 什么时候看 ｜ 什么时候跳过 + **知识链路**：上游 → 本篇 → 下游 ｜ 出问题看错误速查）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 前置知识` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读、被引用、**依据与校验**：版本 + 官方源 + 校验日期 + 复现方式）。附录内的小标题用加粗段落，避免混入右侧目录；搜索索引构建时剥离整个附录块。结构顺序由 `scripts/validate-structure.mjs` 校验，知识链路与权威落款的完整性由 `scripts/verify-coverage.mjs` 校验，两者都在 CI 中执行。
+每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 路线定位 + 什么时候看 ｜ 什么时候跳过 + **一句话心智模型**：先用一句话抓住本质 + **知识链路**：上游 → 本篇 → 下游 ｜ 出问题看错误速查）→ `## 前置知识`（放正文前，读者开局先判断是否需要先修）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读、被引用、**依据与校验**：版本 + 官方源 + 校验日期 + 复现方式）。开篇的引用行与前置知识用小标题/加粗而非 `##`，不会混入右侧目录；搜索索引构建时剥离整个附录块。结构顺序由 `scripts/validate-structure.mjs` 校验，知识链路与权威落款的完整性由 `scripts/verify-coverage.mjs` 校验，两者都在 CI 中执行。
 
 搜索除了标题与正文，还索引「现象 → 知识」的症状词与别名：直接搜「黑屏」「颜色偏暗」「点击没反应」「卡顿掉帧」会命中对应篇，结果下方显示该篇的顺读链路。症状映射维护在 `scripts/symptom-map.mjs`，关系图页的「按症状找知识」与错误速查表的「相关篇」列都从它生成。
 

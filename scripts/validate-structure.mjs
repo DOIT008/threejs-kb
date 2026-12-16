@@ -85,8 +85,17 @@ for (const f of files) {
   const iMis = findH2(/^## .*(常见误区|容易踩的坑|常见错误|避坑)/)
   const iSelf = findH2(/^## (读后自检|自检|自检与常见误区|读完验收)/)
 
+  // 正文首个 H2（排除前置知识/下一站/误区/自检/附录这些结构性小节）
+  const iBody = lines.findIndex((l, i) =>
+    !fenceLines.has(i) && /^##\s/.test(l) &&
+    !/^(前置知识|下一站|常见误区|读后自检|自检|自检与常见误区|读完验收)/.test(l.replace(/^##\s*/, '')))
+
   if (ip < 0) issues.push(`${rel} 缺少 ## 前置知识`)
-  else if (d0 >= 0 && ip > d0) issues.push(`${rel} 前置知识在附录内/后`)
+  else {
+    if (d0 >= 0 && ip > d0) issues.push(`${rel} 前置知识在附录内/后`)
+    // 前置知识应在正文之前：读者开局先判断是否需要先修
+    if (iBody >= 0 && ip > iBody) issues.push(`${rel} 前置知识在正文之后（应在开篇引用块后、正文前）`)
+  }
   if (inx < 0) issues.push(`${rel} 缺少 ## 下一站`)
   else if (d0 >= 0 && inx > d0) issues.push(`${rel} 下一站在附录内/后`)
   if (ip >= 0 && inx >= 0 && ip > inx) issues.push(`${rel} 前置知识在下一站之后`)
@@ -95,8 +104,10 @@ for (const f of files) {
   else {
     if (iSelf < 0) issues.push(`${rel} 缺少 读后自检 小节`)
     else if (iMis > iSelf) issues.push(`${rel} 常见误区在自检之后`)
-    if (ip >= 0 && iMis > ip) issues.push(`${rel} 常见误区在附录/前置知识之后`)
-    if (ip >= 0 && iSelf > ip) issues.push(`${rel} 读后自检在附录/前置知识之后`)
+    if (d0 >= 0 && iMis > d0) issues.push(`${rel} 常见误区在附录之后`)
+    if (d0 >= 0 && iSelf > d0) issues.push(`${rel} 读后自检在附录之后`)
+    if (inx >= 0 && iMis > inx) issues.push(`${rel} 常见误区在下一站之后`)
+    if (inx >= 0 && iSelf > inx) issues.push(`${rel} 读后自检在下一站之后`)
   }
 }
 console.log(JSON.stringify({ stat, issuesCount: issues.length, issues }, null, 1))

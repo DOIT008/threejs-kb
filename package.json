@@ -14,6 +14,7 @@
     "verify:coverage": "node scripts/verify-coverage.mjs",
     "verify:api": "node scripts/verify-api.mjs --offline",
     "refresh:relations": "node scripts/inject-knowledge-path.mjs && node scripts/inject-authority.mjs && node scripts/inject-symptom-links.mjs && node scripts/gen-relation-map.mjs",
+    "inject:oneliner": "node scripts/inject-oneliner.mjs",
     "bump:version": "node scripts/bump-version.mjs"
   },
   "dependencies": {

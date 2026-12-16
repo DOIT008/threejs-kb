@@ -19,6 +19,28 @@ const HUB = new Set([
 const { docs, incoming, outgoing, titleMap } = buildGraph()
 const byRoute = new Map(docs.map((r) => [r.replace(/\.md$/, ''), r]))
 
+// 从精读路线块里取「→ 下一站」那条：形如 **[xx · 起点]** ｜ [下一站 →](link)
+// 这是编者精心安排的顺读下一步，优先于块外的补充阅读链接。
+function studyPathNext(lines, heading) {
+  const i = lines.findIndex((l) => l.trim() === `## ${heading}`)
+  if (i < 0) return []
+  let inBlock = false
+  for (let j = i + 1; j < lines.length; j++) {
+    if (lines[j].includes('<!-- study-path -->')) { inBlock = true; continue }
+    if (inBlock && lines[j].includes('<!-- /study-path -->')) break
+    if (!inBlock) continue
+    // 只认带「→」箭头的链接（下一站），跳过「上一篇」和「7 天路线图」这类横向入口
+    if (/→/.test(lines[j])) {
+      const m = lines[j].match(/\[[^\]]*→[^\]]*\]\(<\/([^>]+)>\)/)
+      if (m) {
+        const r = byRoute.get(m[1].replace(/\.md$/, ''))
+        return r ? [r] : []
+      }
+    }
+  }
+  return []
+}
+
 function sectionLinks(lines, heading) {
   const i = lines.findIndex((l) => l.trim() === `## ${heading}`)
   if (i < 0) return []
@@ -51,9 +73,21 @@ for (const rel of docs) {
   if (h1 < 0) { skipped++; continue }
 
   const up = sectionLinks(lines, '前置知识')
-  const down = sectionLinks(lines, '下一站')
+  const downAll = sectionLinks(lines, '下一站')
   const upClean = up.filter((r) => !HUB.has(r))
   const upFinal = upClean.length ? upClean.slice(0, 1) : rank(rel, incoming.get(rel) || [])
+
+  // 下游优先级：精读路线里的「→ 下一站」（编者安排的顺读下一步）
+  //   → 普通「下一站」链接 → 引用图兜底。
+  // 关键：入门/基础阶段不直接把「原理解释」当下一步——读者还没建立直觉，
+  // 跳过渡篇会劝退；把它留到块外的补充链接，顺读链路只走同阶段的下一站。
+  const isEarly = /^(00|01|02|03)-/.test(rel)
+  const studyNext = studyPathNext(lines, '下一站')
+  let down = studyNext.length ? studyNext : downAll
+  if (isEarly) {
+    const gentle = down.filter((r) => !r.startsWith('13-原理解释/'))
+    if (gentle.length) down = gentle
+  }
   const downFinal = (down.length ? down : [...(outgoing.get(rel) || [])].map((r) => byRoute.get(r)).filter(Boolean))
     .filter((r) => !HUB.has(r) && !upFinal.includes(r)).slice(0, 1)
   if (!upFinal.length && !downFinal.length) { skipped++; continue }
