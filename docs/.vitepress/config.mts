@@ -317,6 +317,7 @@ export default defineConfig({
           { text: "API 22 · 辅助器与场景增强", link: "/06-API速查手册/API 22 · 辅助器与场景增强" },
           { text: "API 23 · 导出器全参考", link: "/06-API速查手册/API 23 · 导出器全参考" },
           { text: "API 24 · WebGPU 与 TSL 节点体系", link: "/06-API速查手册/API 24 · WebGPU 与 TSL 节点体系" },
+          { text: "API 25 · ColorManagement 全参考", link: "/06-API速查手册/API 25 · ColorManagement 全参考" },
         ]
       },
     ]

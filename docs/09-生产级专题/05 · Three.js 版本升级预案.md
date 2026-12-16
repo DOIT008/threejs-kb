@@ -150,3 +150,14 @@ Three.js 没有传统意义的「大版本」，每次发布叫一个 **revision
 **依据与校验**：Three.js r187 ｜ WebGLRenderer 文档：[官方文档](https://threejs.org/docs/pages/WebGLRenderer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
 
 :::
+
+<!-- kb-backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [04 · WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>)
+- [08 · 从演示到落地](</10-数字孪生与数字工厂/08 · 从演示到落地>)
+
+:::
+<!-- /kb-backlinks -->

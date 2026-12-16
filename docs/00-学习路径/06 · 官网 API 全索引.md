@@ -153,6 +153,7 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 | `Quaternion` | 四元数（无万向锁） | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Matrix3` / `Matrix4` / `Matrix2` | 矩阵 | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>)、[API 20](</06-API速查手册/API 20 · 数学与几何工具全参考>) |
 | `Color` | 颜色（sRGB/线性） | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
+| `ColorManagement` | 全局色彩管理单例（开关/工作空间/转换） | [API 25](</06-API速查手册/API 25 · ColorManagement 全参考>)、[13-03 原理](</13-原理解释/03 · 色彩管理：为什么画面会偏暗偏色>) |
 | `Box3` / `Box2` | 包围盒 | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>)、[API 20](</06-API速查手册/API 20 · 数学与几何工具全参考>) |
 | `Sphere` | 球（包围球） | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |
 | `Plane` | 平面 | [API 11](</06-API速查手册/API 11 · 数学工具类全参考>) |

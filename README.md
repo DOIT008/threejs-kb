@@ -54,7 +54,7 @@ https://DOIT008.github.io/threejs-kb/
 
 ## 内容分组
 
-学习路径(6，含知识关系图与官网 API 全索引) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(8) · 实战与排错(3) · API 速查手册(24) · 实战案例集(14) · Vue3 集成案例(11) · 生产级专题(5) · 数字孪生与数字工厂(8) · 交互实验室(8，含 11 个实时演示) · 更多实战案例(10) · 原理解释(4)
+学习路径(6，含知识关系图与官网 API 全索引) · 基础入门(4) · 核心概念(3) · 动画与交互(3) · 进阶特性(8) · 实战与排错(3) · API 速查手册(25，含 ColorManagement) · 实战案例集(14) · Vue3 集成案例(11) · 生产级专题(5) · 数字孪生与数字工厂(8) · 交互实验室(8，含 11 个实时演示) · 更多实战案例(10) · 原理解释(4)
 
 ## 交互组件怎么加
 
@@ -98,7 +98,8 @@ node scripts/add-api-pairings.mjs    # 重点 API 手册加「常见搭配」，
 node scripts/deep-dives.mjs          # 为 15 篇精读专题注入路线标识与验收区块（幂等）
 node scripts/add-study-path.mjs      # 给 15 篇精读专题页首注入「精读路线 第N/15站」前后导航（幂等；依赖 deep-dive-guide 编号）
 node scripts/scan-links.mjs          # 公共模块：扫描全站 Markdown 内链，构建正反向引用图（供下面两个脚本复用）
-node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建）
+node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建；跳过手写模板页）
+node scripts/inject-backlinks-weak.mjs # 给「无回指」的模板页补标准反链块（幂等；用 kb-backlinks 标记，与 add-backlinks 互不干扰）
 node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链/症状索引/覆盖矩阵
 node scripts/inject-knowledge-path.mjs # 给每篇注入「上游 → 本篇 → 下游」知识链路（幂等；下游优先取精读路线下一站，入门段不直跳原理篇）
 node scripts/inject-authority.mjs    # 给每篇注入「依据与校验」落款：版本 + 官方源 + 校验日期 + 复现方式（幂等）

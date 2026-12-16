@@ -149,3 +149,17 @@ renderer.setAnimationLoop(() => {
 - [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>) —— `info`、`setPixelRatio`、`shadowMap` 等参数
 
 **依据与校验**：Three.js r187 ｜ 官方 API：[官方文档](https://threejs.org/docs/pages/) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+<!-- kb-backlinks -->
+
+::: info 被这些文档引用
+这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
+
+- [03 · 常见错误速查](</00-学习路径/03 · 常见错误速查>)
+- [13 · 后期处理](</04-进阶特性/13 · 后期处理>)
+- [16 · 性能优化](</04-进阶特性/16 · 性能优化>)
+- [02 · glTF 优化管线](</09-生产级专题/02 · glTF 优化管线>)
+- [03 · 性能剖析与调优](</09-生产级专题/03 · 性能剖析与调优>)
+
+:::
+<!-- /kb-backlinks -->
