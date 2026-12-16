@@ -96,9 +96,9 @@ hits.forEach(hit => {
 
 ```js
 const mouse = new THREE.Vector2();
-addEventListener('pointermove', e => {
-  mouse.x =  (e.clientX / innerWidth)  * 2 - 1;
-  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+window.addEventListener('pointermove', e => {
+  mouse.x =  (e.clientX / window.innerWidth)  * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 });
 
 // 检测：NDC → setFromCamera → intersectObjects，顺序不能反

@@ -30,11 +30,11 @@ import * as THREE from 'three';
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x11151f);
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 0, 6);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
@@ -130,7 +130,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   mx = e.clientX; my = e.clientY;
   updateHud();
 });
-addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointerup', () => { dragging = false; });
 renderer.domElement.addEventListener('wheel', e => {
   e.preventDefault();
   model.scale.multiplyScalar(e.deltaY > 0 ? 0.92 : 1.08);
@@ -141,11 +141,11 @@ renderer.domElement.addEventListener('wheel', e => {
 renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>
-</html>
+</html>

@@ -21,12 +21,12 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a1a2a);
 scene.fog = new THREE.Fog(0x0a1a2a, 12, 45);   // 远处融进背景
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 5, 14);
 camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // 海面：一个被切成 80×80 小格的平面（格子越多波浪越细腻，但越吃性能）
@@ -60,10 +60,10 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>

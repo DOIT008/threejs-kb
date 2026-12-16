@@ -40,10 +40,10 @@
   // ===== 基础场景 =====
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1117);
-  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(11, 9, 14);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.appendChild(renderer.domElement);
@@ -98,12 +98,12 @@
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let downX = 0, downY = 0;
-  addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
-  addEventListener('pointerup', e => {
+  window.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+  window.addEventListener('pointerup', e => {
     // 移动超过 5px 视为拖拽，不算点击
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
-    pointer.x = (e.clientX / innerWidth) * 2 - 1;
-    pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(deviceGroup.children, true);
     const root = hits.length ? findDeviceRoot(hits[0].object) : null;
@@ -180,8 +180,8 @@
         panel.style.display = 'none';
       } else {
         panel.style.display = 'block';
-        panel.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px';
-        panel.style.top  = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
+        panel.style.left = (v.x * 0.5 + 0.5) * window.innerWidth + 'px';
+        panel.style.top  = (-v.y * 0.5 + 0.5) * window.innerHeight + 'px';
         panel.style.transform = 'translate(-50%, -100%)';
       }
     }
@@ -190,10 +190,10 @@
     renderer.render(scene, camera);
   });
 
-  addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(window.innerWidth, window.innerHeight);
   });
   </script>
 </body>

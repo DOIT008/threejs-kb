@@ -99,15 +99,15 @@ new THREE.PerspectiveCamera(fov, aspect, near, far)
 | `updateProjectionMatrix()` | — | 改 fov/aspect/near/far/zoom 后调用 |
 
 ```js
-const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
 camera.position.set(0, 2, 5);
 camera.lookAt(0, 0, 0);
 
 // 窗口变化时
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix(); // 必须！
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 ```
 
@@ -152,7 +152,7 @@ new THREE.OrthographicCamera(left, right, top, bottom, near, far)
 | `updateProjectionMatrix()` | — | 改 left/right/top/bottom/near/far/zoom 后调用 |
 
 ```js
-const aspect = innerWidth / innerHeight;
+const aspect = window.innerWidth / window.innerHeight;
 const d = 5; // 半高
 const camera = new THREE.OrthographicCamera(-d*aspect, d*aspect, d, -d, 0.1, 100);
 ```

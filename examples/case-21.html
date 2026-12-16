@@ -107,14 +107,14 @@
     output: 40 + Math.floor(Math.random() * 60)
   }));
 
-  // ===== 3D 场景（注意：用容器的宽高，不是 innerWidth） =====
+  // ===== 3D 场景（注意：用容器的宽高，不是 window.innerWidth） =====
   const container = document.getElementById('scene');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1117);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
   camera.position.set(11, 9, 14);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);

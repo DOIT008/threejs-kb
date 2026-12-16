@@ -20,11 +20,11 @@ import * as THREE from 'three';
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050510);
 
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 500);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
 camera.position.set(0, 0, 90);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // 一个 Points 装下所有烟花的粒子（最多 3000 颗）
@@ -112,16 +112,16 @@ renderer.setAnimationLoop(() => {
 });
 
 // 点击哪儿就在哪儿放一朵
-addEventListener('pointerdown', e => {
-  const x = (e.clientX / innerWidth - 0.5) * 90;
-  const y = -(e.clientY / innerHeight - 0.5) * 55;
+window.addEventListener('pointerdown', e => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 90;
+  const y = -(e.clientY / window.innerHeight - 0.5) * 55;
   launch(x, y, 0);
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>

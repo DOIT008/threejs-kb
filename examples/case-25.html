@@ -43,11 +43,11 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fd3ff);
 scene.fog = new THREE.Fog(0x9fd3ff, 20, 45);
 
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, EYE, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -94,11 +94,11 @@ controls.addEventListener('unlock', () => {
 });
 
 const keys = {};
-addEventListener('keydown', e => {
+window.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyR') camera.position.set(0, EYE, 8);
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
 
 // 相机当作一个半径 RADIUS 的圆柱，和墙的轴对齐方盒做重叠测试
 function hits(x, z) {
@@ -132,11 +132,11 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>
-</html>
+</html>
