@@ -47,7 +47,7 @@ const material = new THREE.Material();
 | `uuid` | `string` | 自动 | 只读 |
 | `name` | `string` | `''` | 材质名 |
 | `type` | `string` | `'Material'` | 只读，类型标识 |
-| `color` | `Color` | 白色 | 材质颜色（部分材质有） |
+| `color` | `Color` | 白色 | 材质颜色（部分材质有）；是 Color 对象，改色用 `color.set(0xff0000)`，**别整体赋值 `color = 0xff0000`**（不报错但颜色不对） |
 | `opacity` | `number` | `1` | 透明度 0~1 |
 | `transparent` | `boolean` | `false` | 是否启用透明（改 opacity 必须开这个） |
 | `alphaTest` | `number` | `0` | alpha 阈值，低于它的像素被丢弃（做镂空，比 transparent 快） |
@@ -73,7 +73,7 @@ const material = new THREE.Material();
 | `clipIntersection` | `boolean` | `false` | 裁剪相交/相交取反 |
 | `clipShadows` | `boolean` | `false` | 裁剪是否影响阴影 |
 | `shadowSide` | `constant \| null` | `null` | 阴影渲染用哪面 |
-| `needsUpdate` | `boolean` | `false` | 设 true 时重新编译着色器 |
+| `needsUpdate` | `boolean` | `false` | 设 true 时重新编译着色器；换贴图 / 改 `defines` 后要打，改颜色 / 数值 / 透明度不用（自动生效） |
 | `version` | `number` | 0 | 只读，每次 needsUpdate 会 +1 |
 | `userData` | `object` | `{}` | 自定义数据 |
 

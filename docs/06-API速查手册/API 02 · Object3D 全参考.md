@@ -53,14 +53,14 @@ const obj = new THREE.Object3D();
 
 | 属性 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `position` | `Vector3` | `(0,0,0)` | 局部位置 |
-| `rotation` | `Euler` | `(0,0,0)` | 局部旋转（**弧度**） |
-| `quaternion` | `Quaternion` | `(0,0,0,1)` | 局部旋转（四元数），与 rotation 同步 |
-| `scale` | `Vector3` | `(1,1,1)` | 局部缩放 |
+| `position` | `Vector3` | `(0,0,0)` | 局部位置（对象，改分量用 `position.set(...)` 或 `position.x = 1`） |
+| `rotation` | `Euler` | `(0,0,0)` | 局部旋转（**弧度**）；与 quaternion 双向同步，改一个另一个跟着变，**别两个都设** |
+| `quaternion` | `Quaternion` | `(0,0,0,1)` | 局部旋转（四元数）；同上，二选一设置即可 |
+| `scale` | `Vector3` | `(1,1,1)` | 局部缩放（对象，改分量用 `scale.set(...)`） |
 | `up` | `Vector3` | `(0,1,0)` | 「上方」方向，`lookAt()` 用它 |
-| `matrix` | `Matrix4` | 单位矩阵 | 局部变换矩阵 |
+| `matrix` | `Matrix4` | 单位矩阵 | 局部变换矩阵；**手动直接写它要先设 `matrixAutoUpdate = false`，再调 `updateMatrix()`**，否则每帧被 position/rotation/scale 覆盖 |
 | `matrixWorld` | `Matrix4` | 单位矩阵 | 世界变换矩阵（含所有父级） |
-| `matrixAutoUpdate` | `boolean` | `true` | 每帧自动由 position/rotation/scale 重算 matrix |
+| `matrixAutoUpdate` | `boolean` | `true` | 每帧自动由 position/rotation/scale 重算 matrix；手动改 `matrix` 时设 `false` |
 | `matrixWorldAutoUpdate` | `boolean` | `true` | 自动更新世界矩阵 |
 
 ### 可见性与渲染
