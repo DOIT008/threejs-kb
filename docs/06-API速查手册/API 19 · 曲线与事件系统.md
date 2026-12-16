@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Curve 家族、EventDispatcher、Clock 与核心内存管理清单速查。 官方 API 可对照：[Curve](https://threejs.org/docs/pages/Curve.html) · [CatmullRomCurve3](https://threejs.org/docs/pages/CatmullRomCurve3.html) · [CubicBezierCurve3](https://threejs.org/docs/pages/CubicBezierCurve3.html) · [QuadraticBezierCurve3](https://threejs.org/docs/pages/QuadraticBezierCurve3.html) · [EllipseCurve](https://threejs.org/docs/pages/EllipseCurve.html) · [LineCurve3](https://threejs.org/docs/pages/LineCurve3.html) · [ArcCurve](https://threejs.org/docs/pages/ArcCurve.html) · [EventDispatcher](https://threejs.org/docs/pages/EventDispatcher.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：用曲线生成路径、自定义事件或了解 Clock 时 ｜ **什么时候跳过**：还没用到曲线——先看 [15 · 粒子系统](</04-进阶特性/15 · 粒子系统>)
+> **知识链路**：[06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>) → **本篇 API 19 · 曲线与事件系统** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -206,5 +207,13 @@ Three.js 的事件系统和 DOM 事件几乎一样——`addEventListener` 注�
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+**依据与校验**：Three.js r187 ｜ Curve 文档：[官方文档](https://threejs.org/docs/pages/Curve.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

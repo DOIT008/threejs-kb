@@ -9,6 +9,7 @@ template: manual
 > **查什么**：颜色写法、色彩空间、混合模式、面朝向、色调映射与阴影类型等全局常量速查。 官方 API 可对照：[MathUtils](https://threejs.org/docs/pages/MathUtils.html) · [Color](https://threejs.org/docs/pages/Color.html) · [Object3D](https://threejs.org/docs/pages/Object3D.html) · [常量源码 constants.js（r187）](https://github.com/mrdoob/three.js/blob/r187/src/constants.js)（便于后续版本升级比对）。
 >
 > **什么时候看**：设置颜色、贴图色彩空间、材质面朝向、混合模式或色调映射时 ｜ **什么时候跳过**：还没写过第一个场景——先看 [01 · 基础入门](</01-基础入门/03 · 第一个 3D 场景>)
+> **知识链路**：[API 10 · 纹理与加载器全参考](</06-API速查手册/API 10 · 纹理与加载器全参考>) → **本篇 API 01 · 全局约定与常量** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -237,5 +238,13 @@ Three.js 有一批全局约定——颜色怎么写、面朝哪边、单位是�
 
 - [API 10 · 纹理与加载器全参考](</06-API速查手册/API 10 · 纹理与加载器全参考>)
 - [API 11 · 数学工具类全参考](</06-API速查手册/API 11 · 数学工具类全参考>)
+
+**依据与校验**：Three.js r187 ｜ MathUtils 文档：[官方文档](https://threejs.org/docs/pages/MathUtils.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

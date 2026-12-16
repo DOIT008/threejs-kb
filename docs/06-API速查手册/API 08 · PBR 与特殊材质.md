@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Standard、Physical、Normal、Depth、Distance、Shader、RawShader 材质速查。 官方 API 可对照：[MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html) · [MeshPhysicalMaterial](https://threejs.org/docs/pages/MeshPhysicalMaterial.html) · [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html) · [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html) · [MeshDistanceMaterial](https://threejs.org/docs/pages/MeshDistanceMaterial.html) · [ShaderMaterial](https://threejs.org/docs/pages/ShaderMaterial.html) · [RawShaderMaterial](https://threejs.org/docs/pages/RawShaderMaterial.html) · [SpriteMaterial](https://threejs.org/docs/pages/SpriteMaterial.html) · [PointsMaterial](https://threejs.org/docs/pages/PointsMaterial.html) · [LineBasicMaterial](https://threejs.org/docs/pages/LineBasicMaterial.html) · [LineDashedMaterial](https://threejs.org/docs/pages/LineDashedMaterial.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：调 Standard / Physical 材质，或用法线/深度/着色器材质时 ｜ **什么时候跳过**：还没用过 Standard 材质——先看 [API 07 · 基础材质](</06-API速查手册/API 07 · Material 基类与基础材质>)
+> **知识链路**：[05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>) → **本篇 API 08 · PBR 与特殊材质** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -356,5 +357,13 @@ PBR 材质让物体有真实的金属、粗糙、透光质感，是现代 3D 画
 - [06 · 粒子系统实验室](</11-交互实验室/06 · 粒子系统实验室>)
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
 - [案例 23 · 后期处理自定义 ShaderPass](</12-更多实战案例/案例 23 · 后期处理自定义 ShaderPass>)
+
+**依据与校验**：Three.js r187 ｜ MeshStandardMaterial 文档：[官方文档](https://threejs.org/docs/pages/MeshStandardMaterial.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

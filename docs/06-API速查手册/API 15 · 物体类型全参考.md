@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Mesh、Line、Points、Sprite、InstancedMesh、BatchedMesh、LOD 等可渲染物体速查。 官方 API 可对照：[Mesh](https://threejs.org/docs/pages/Mesh.html) · [Points](https://threejs.org/docs/pages/Points.html) · [Line](https://threejs.org/docs/pages/Line.html) · [LineSegments](https://threejs.org/docs/pages/LineSegments.html) · [LineLoop](https://threejs.org/docs/pages/LineLoop.html) · [Sprite](https://threejs.org/docs/pages/Sprite.html) · [InstancedMesh](https://threejs.org/docs/pages/InstancedMesh.html) · [SkinnedMesh](https://threejs.org/docs/pages/SkinnedMesh.html) · [BatchedMesh](https://threejs.org/docs/pages/BatchedMesh.html) · [Bone](https://threejs.org/docs/pages/Bone.html) · [LOD](https://threejs.org/docs/pages/LOD.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：在 Mesh / Line / Points / Sprite / InstancedMesh 等物体类型间选型时 ｜ **什么时候跳过**：还没建过 Mesh——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
+> **知识链路**：[API 06 · 几何体全参考](</06-API速查手册/API 06 · 几何体全参考>) → **本篇 API 15 · 物体类型全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -296,5 +297,13 @@ mesh.bind(skeleton);
 - [案例 19 · 音频可视化](</12-更多实战案例/案例 19 · 音频可视化>)
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
 - [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
+
+**依据与校验**：Three.js r187 ｜ Mesh 文档：[官方文档](https://threejs.org/docs/pages/Mesh.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

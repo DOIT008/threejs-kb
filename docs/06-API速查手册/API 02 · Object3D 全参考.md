@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Object3D 的构造、属性、变换/遍历/查找方法与常用事件速查。 官方 API 可对照：[Object3D](https://threejs.org/docs/pages/Object3D.html) · [Group](https://threejs.org/docs/pages/Group.html) · [Scene](https://threejs.org/docs/pages/Scene.html) · [Layers](https://threejs.org/docs/pages/Layers.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：给物体设位置/旋转/缩放、遍历场景树、挂父子层级时 ｜ **什么时候跳过**：还不清楚场景里有什么——先看 [04 · 三件套详解](</01-基础入门/04 · 三件套详解>)
+> **知识链路**：[API 03 · Scene - Group - Layers](</06-API速查手册/API 03 · Scene - Group - Layers>) → **本篇 API 02 · Object3D 全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -283,5 +284,13 @@ mesh.addEventListener('added', () => console.log('进场景了'));
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
 - [案例 18 · 分形粒子树](</12-更多实战案例/案例 18 · 分形粒子树>)
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
+
+**依据与校验**：Three.js r187 ｜ Object3D 文档：[官方文档](https://threejs.org/docs/pages/Object3D.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

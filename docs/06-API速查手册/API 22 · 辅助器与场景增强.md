@@ -9,6 +9,7 @@ template: manual
 > **查什么**：ArrowHelper、PlaneHelper、Sky、Water、Reflector 与宽线等辅助工具速查。 官方 API 可对照：[ArrowHelper](https://threejs.org/docs/pages/ArrowHelper.html)、[PlaneHelper](https://threejs.org/docs/pages/PlaneHelper.html) · [Sky](https://threejs.org/docs/#examples/en/objects/Sky)、[Water](https://threejs.org/docs/#examples/en/objects/Water)、[Reflector](https://threejs.org/docs/#examples/en/objects/Reflector) · [Line2](https://threejs.org/docs/#examples/en/lines/Line2)（便于后续版本升级比对）。
 >
 > **什么时候看**：要加调试辅助器或天空、水面、镜面等现成场景增强时 ｜ **什么时候跳过**：还在搭基础场景——先从核心章节开始
+> **知识链路**：[API 04 · 相机全参考](</06-API速查手册/API 04 · 相机全参考>) → **本篇 API 22 · 辅助器与场景增强** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -244,5 +245,13 @@ window.addEventListener('resize', () => {
 
 - [API 04 · 相机全参考](</06-API速查手册/API 04 · 相机全参考>)
 - [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>)
+
+**依据与校验**：Three.js r187 ｜ ArrowHelper 文档：[官方文档](https://threejs.org/docs/pages/ArrowHelper.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

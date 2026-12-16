@@ -10,6 +10,7 @@ template: manual
 > **这篇做出什么**：用 Pinia 管理跨组件的场景状态（只放普通配置，不放 Three 对象）。
 >
 > **什么时候看**：多个组件要共享场景配置 / 选中状态，想用 Pinia 统一管理时 ｜ **什么时候跳过**：组件之间还没共享状态——先看 [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)
+> **知识链路**：[Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>) → **本篇 Vue3-06 · Pinia 管理场景状态** → [Vue3-07 · GLTF 加载与进度条](</08-Vue3集成案例/Vue3-07 · GLTF 加载与进度条>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 为什么需要 Pinia
 
@@ -221,5 +222,13 @@ Pinia 也支持组合式写法：`defineStore('scene', () => { const color = ref
 常见搭配：
 - 渲染闭环就是 `renderer.render(scene, camera)`：渲染器、场景、相机三者缺一不可。
 - `MeshStandardMaterial` 是受光材质，至少要有一盏灯或环境贴图；只有环境光时配合方向光才有明暗层次。
+
+**依据与校验**：Three.js r187 ｜ 官方示例：[官方文档](https://threejs.org/examples/) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

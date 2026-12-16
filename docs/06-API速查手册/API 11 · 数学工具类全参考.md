@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Vector、Color、Euler、Quaternion、Matrix、Box3、Sphere 等数学类的构造与方法速查。 官方 API 可对照：[Vector2](https://threejs.org/docs/pages/Vector2.html) · [Vector3](https://threejs.org/docs/pages/Vector3.html) · [Vector4](https://threejs.org/docs/pages/Vector4.html) · [Matrix3](https://threejs.org/docs/pages/Matrix3.html) · [Matrix4](https://threejs.org/docs/pages/Matrix4.html) · [Quaternion](https://threejs.org/docs/pages/Quaternion.html) · [Euler](https://threejs.org/docs/pages/Euler.html) · [Color](https://threejs.org/docs/pages/Color.html) · [Box3](https://threejs.org/docs/pages/Box3.html) · [Box2](https://threejs.org/docs/pages/Box2.html) · [Sphere](https://threejs.org/docs/pages/Sphere.html) · [Plane](https://threejs.org/docs/pages/Plane.html) · [Ray](https://threejs.org/docs/pages/Ray.html) · [Frustum](https://threejs.org/docs/pages/Frustum.html) · [MathUtils](https://threejs.org/docs/pages/MathUtils.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：做向量运算、旋转四元数、矩阵变换或包围盒判断时 ｜ **什么时候跳过**：还没用过 Vector3——先看 [06 · 坐标与变换](</02-核心概念/06 · 坐标与变换>)
+> **知识链路**：[11 · 纹理贴图](</04-进阶特性/11 · 纹理贴图>) → **本篇 API 11 · 数学工具类全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -497,5 +498,13 @@ Vector3 和 Matrix4 是最高频的两个，先把它们的方法表过一遍。
 - [案例 19 · 音频可视化](</12-更多实战案例/案例 19 · 音频可视化>)
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
 - 另有 2 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
+
+**依据与校验**：Three.js r187 ｜ Vector2 文档：[官方文档](https://threejs.org/docs/pages/Vector2.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

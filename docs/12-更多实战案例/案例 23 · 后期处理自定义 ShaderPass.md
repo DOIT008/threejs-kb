@@ -10,6 +10,7 @@ template: manual
 > **这篇做出什么**：自定义 ShaderPass 实现 CRT 扫描线与故障错位效果。
 >
 > **什么时候看**：想写自定义 ShaderPass，给画面加 CRT 扫描线、故障错位等后处理效果时 ｜ **什么时候跳过**：只会用内置 Bloom——先看 [13 · 后期处理](</04-进阶特性/13 · 后期处理>)
+> **知识链路**：[13 · 后期处理](</04-进阶特性/13 · 后期处理>) → **本篇 案例 23 · 后期处理自定义 ShaderPass** → [03 · 性能剖析与调优](</09-生产级专题/03 · 性能剖析与调优>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 <!-- case-pg-start -->
 <CasePlayground case-id="c12-23" />
@@ -261,5 +262,13 @@ addEventListener('resize', () => {
 常见搭配：
 - `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
 - 控制器改的是相机位置，构造时必须同时传 `camera` 和 `domElement`。
+
+**依据与校验**：Three.js r187 ｜ 官方示例：[官方文档](https://threejs.org/examples/) ｜ 校验 2026-12-16 ｜ 复现：本页交互演示可直接改参数复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

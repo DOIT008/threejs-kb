@@ -9,6 +9,7 @@ template: manual
 > **查什么**：AudioListener、Audio、PositionalAudio、AudioAnalyser、AudioLoader 的用法速查。 官方 API 可对照：[Audio](https://threejs.org/docs/pages/Audio.html) · [AudioListener](https://threejs.org/docs/pages/AudioListener.html) · [AudioLoader](https://threejs.org/docs/pages/AudioLoader.html) · [PositionalAudio](https://threejs.org/docs/pages/PositionalAudio.html) · [AudioAnalyser](https://threejs.org/docs/pages/AudioAnalyser.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：在场景里放 2D/3D 音频或做频谱分析时 ｜ **什么时候跳过**：项目不需要声音——直接跳过
+> **知识链路**：[案例 19 · 音频可视化](</12-更多实战案例/案例 19 · 音频可视化>) → **本篇 API 17 · 音频系统全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 Three.js 用 Web Audio API 封装了一套 3D 音频系统。
 
@@ -224,5 +225,13 @@ Three.js 基于 Web Audio 封装了 3D 音频，PositionalAudio 能随距离和�
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [案例 19 · 音频可视化](</12-更多实战案例/案例 19 · 音频可视化>)
+
+**依据与校验**：Three.js r187 ｜ Audio 文档：[官方文档](https://threejs.org/docs/pages/Audio.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

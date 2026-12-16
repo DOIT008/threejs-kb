@@ -10,6 +10,7 @@ template: manual
 > **这篇做出什么**：用 useThree composable 复用创建、resize、动画与清理逻辑。
 >
 > **什么时候看**：多个组件都要用同一套「创建场景 + resize + 动画 + 清理」逻辑，想抽成 composable 时 ｜ **什么时候跳过**：还没拆组件——先看 [Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>)
+> **知识链路**：[Vue3-03 · 组件化拆分与 provide-inject](</08-Vue3集成案例/Vue3-03 · 组件化拆分与 provide-inject>) → **本篇 Vue3-04 · 用 composable 复用渲染循环** → [Vue3-05 · 点击拾取联动 UI](</08-Vue3集成案例/Vue3-05 · 点击拾取联动 UI>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 为什么需要 composable
 
@@ -200,5 +201,13 @@ function addCube(ctx) {
 **延伸阅读**
 
 - [Vue3 数字工厂完整实战](</10-数字孪生与数字工厂/07 · Vue3 数字工厂完整实战>) —— 把本章的 `useThree()` composable 放到真实的产线监控项目里，看它如何承载设备、数据和交互
+
+**依据与校验**：Three.js r187 ｜ 官方示例：[官方文档](https://threejs.org/examples/) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

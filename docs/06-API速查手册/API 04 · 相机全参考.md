@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Camera 基类与透视/正交/立方体/阵列相机的构造参数、属性与选择速查。 官方 API 可对照：[Camera](https://threejs.org/docs/pages/Camera.html) · [PerspectiveCamera](https://threejs.org/docs/pages/PerspectiveCamera.html) · [OrthographicCamera](https://threejs.org/docs/pages/OrthographicCamera.html) · [ArrayCamera](https://threejs.org/docs/pages/ArrayCamera.html) · [CubeCamera](https://threejs.org/docs/pages/CubeCamera.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：选相机类型或调 fov / near / far 等投影参数时 ｜ **什么时候跳过**：还没理解相机是什么——先看 [04 · 三件套详解](</01-基础入门/04 · 三件套详解>)
+> **知识链路**：[API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>) → **本篇 API 04 · 相机全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -287,5 +288,13 @@ renderer.render(scene, arrayCam); // 一次渲染两个视角
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [03 · 相机实验室](</11-交互实验室/03 · 相机实验室>)
 - [案例 16 · 第一人称漫游](</12-更多实战案例/案例 16 · 第一人称漫游>)
+
+**依据与校验**：Three.js r187 ｜ Camera 文档：[官方文档](https://threejs.org/docs/pages/Camera.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

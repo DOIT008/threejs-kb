@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Timer、AnimationMixer、AnimationClip、AnimationAction、KeyframeTrack 等动画系统速查。 官方 API 可对照：[AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) · [AnimationClip](https://threejs.org/docs/pages/AnimationClip.html) · [AnimationAction](https://threejs.org/docs/pages/AnimationAction.html) · [KeyframeTrack](https://threejs.org/docs/pages/KeyframeTrack.html) · [NumberKeyframeTrack](https://threejs.org/docs/pages/NumberKeyframeTrack.html) · [QuaternionKeyframeTrack](https://threejs.org/docs/pages/QuaternionKeyframeTrack.html) · [BooleanKeyframeTrack](https://threejs.org/docs/pages/BooleanKeyframeTrack.html) · [StringKeyframeTrack](https://threejs.org/docs/pages/StringKeyframeTrack.html) · [PropertyBinding](https://threejs.org/docs/pages/PropertyBinding.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：播放骨骼动画、混合动作或做时间线控制时 ｜ **什么时候跳过**：还没跑过动画循环——先看 [08 · 动画循环](</03-动画与交互/08 · 动画循环（r187 新写法）>)
+> **知识链路**：[05 · 动画缓动实验室](</11-交互实验室/05 · 动画缓动实验室>) → **本篇 API 13 · 动画系统全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -299,5 +300,13 @@ r183 之后 Timer 成为推荐的计时器，AnimationMixer 负责播放模型�
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [05 · 动画缓动实验室](</11-交互实验室/05 · 动画缓动实验室>)
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
+
+**依据与校验**：Three.js r187 ｜ AnimationMixer 文档：[官方文档](https://threejs.org/docs/pages/AnimationMixer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

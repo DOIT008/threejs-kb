@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Material 基类及 Basic、Lambert、Phong、Matcap、Toon、Shadow 等基础材质速查。 官方 API 可对照：[Material](https://threejs.org/docs/pages/Material.html) · [MeshBasicMaterial](https://threejs.org/docs/pages/MeshBasicMaterial.html) · [MeshLambertMaterial](https://threejs.org/docs/pages/MeshLambertMaterial.html) · [MeshPhongMaterial](https://threejs.org/docs/pages/MeshPhongMaterial.html) · [MeshMatcapMaterial](https://threejs.org/docs/pages/MeshMatcapMaterial.html) · [MeshToonMaterial](https://threejs.org/docs/pages/MeshToonMaterial.html) · [MeshNormalMaterial](https://threejs.org/docs/pages/MeshNormalMaterial.html) · [MeshDepthMaterial](https://threejs.org/docs/pages/MeshDepthMaterial.html) · [ShadowMaterial](https://threejs.org/docs/pages/ShadowMaterial.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：在 Basic / Lambert / Phong / Matcap / Toon 等基础材质间选型或查参数时 ｜ **什么时候跳过**：还不了解材质概念——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
+> **知识链路**：[05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>) → **本篇 API 07 · Material 基类与基础材质** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -396,5 +397,13 @@ Lambert 是最简单的「吃光」材质——光从正面照就亮，斜着照
 - [API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>)
 - [案例 15 · 拖拽摆放物体](</12-更多实战案例/案例 15 · 拖拽摆放物体>)
 - [案例 17 · 布料模拟](</12-更多实战案例/案例 17 · 布料模拟>)
+
+**依据与校验**：Three.js r187 ｜ Material 文档：[官方文档](https://threejs.org/docs/pages/Material.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

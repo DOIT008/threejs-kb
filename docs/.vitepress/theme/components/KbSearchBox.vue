@@ -42,10 +42,10 @@ const hasQuery = computed(() => query.value.trim().length > 0)
 
 function loadIndexOptions() {
   return {
-    fields: ['title', 'titles', 'text'],
-    storeFields: ['title', 'titles'],
+    fields: ['title', 'titles', 'text', 'symptoms'],
+    storeFields: ['title', 'titles', 'symptoms'],
     tokenize: searchTokenize,
-    searchOptions: { fuzzy: 0.2, prefix: true, boost: { title: 4, text: 2, titles: 1 } }
+    searchOptions: { fuzzy: 0.2, prefix: true, boost: { title: 4, symptoms: 3, text: 2, titles: 1 } }
   }
 }
 
@@ -125,7 +125,7 @@ const results = computed(() => {
   for (const [, index] of groups.value) {
     let hits = []
     try {
-      hits = index.search(q, { fuzzy: 0.2, prefix: true, boost: { title: 4, text: 2, titles: 1 } })
+      hits = index.search(q, { fuzzy: 0.2, prefix: true, boost: { title: 4, symptoms: 3, text: 2, titles: 1 } })
     } catch (e) {
       hits = []
     }
@@ -144,6 +144,13 @@ const results = computed(() => {
 function hrefOf(r) {
   const [route, anchor] = String(r.id).split('#')
   return withBase('/' + route) + (anchor ? '#' + anchor : '')
+}
+function chainOf(meta, title) {
+  if (!meta) return ''
+  const up = (meta.up || []).map((n) => n.t)
+  const down = (meta.down || []).map((n) => n.t)
+  if (!up.length && !down.length) return ''
+  return [...up, title, ...down].join(' → ')
 }
 
 watch([query, typeFilter, levelFilter], () => {
@@ -219,7 +226,7 @@ onBeforeUnmount(() => {
             v-model="query"
             type="search"
             class="kb-search-input"
-            placeholder="搜索教程、案例、API…（支持中英文与同义词）"
+            placeholder="搜索教程、案例、现象、API…（支持中英文与同义词）"
             aria-label="搜索关键词"
             autocomplete="off"
             autocapitalize="off"
@@ -291,6 +298,7 @@ onBeforeUnmount(() => {
                 <span class="kb-result-tag">{{ TYPE_TEXT[r.meta.type] || r.meta.type }}</span>
                 <span v-if="r.meta.level" class="kb-result-tag ghost">{{ r.meta.level }}</span>
               </span>
+              <span v-if="chainOf(r.meta, r.title)" class="kb-result-chain">链路：{{ chainOf(r.meta, r.title) }}</span>
             </a>
           </li>
           <li v-if="hasQuery && !results.length" class="kb-search-empty">
@@ -531,6 +539,16 @@ onBeforeUnmount(() => {
   font-size: 11px;
   font-family: var(--vp-font-family-mono, monospace);
   background: var(--vp-c-bg-soft);
+}
+.kb-result-chain {
+  flex: 1 0 100%;
+  padding-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--vp-c-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kb-search-progress {
   margin-left: auto;

@@ -9,6 +9,7 @@ template: manual
 > **查什么**：EffectComposer、RenderPass 及常用 Pass 与立体效果的参数用法速查。 官方 API 可对照：[EffectComposer](https://threejs.org/docs/pages/EffectComposer.html) · [RenderPass](https://threejs.org/docs/pages/RenderPass.html) · [ShaderPass](https://threejs.org/docs/pages/ShaderPass.html) · [UnrealBloomPass](https://threejs.org/docs/pages/UnrealBloomPass.html) · [OutputPass](https://threejs.org/docs/pages/OutputPass.html) · [SMAAPass](https://threejs.org/docs/pages/SMAAPass.html) · [FilmPass](https://threejs.org/docs/pages/FilmPass.html) · [GlitchPass](https://threejs.org/docs/pages/GlitchPass.html) · [AfterimagePass](https://threejs.org/docs/pages/AfterimagePass.html) · [StereoEffect](https://threejs.org/docs/pages/StereoEffect.html) · [StereoCamera](https://threejs.org/docs/pages/StereoCamera.html) · [AnaglyphEffect](https://threejs.org/docs/pages/AnaglyphEffect.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：组合 EffectComposer 与各个 Pass、查参数时 ｜ **什么时候跳过**：还没用过后期处理——先看 [13 · 后期处理](</04-进阶特性/13 · 后期处理>)
+> **知识链路**：[04 · WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>) → **本篇 API 16 · 后期处理全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -315,5 +316,13 @@ renderer.setAnimationLoop(() => {
 - [04 · WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>)
 - [07 · 后期辉光实验室](</11-交互实验室/07 · 后期辉光实验室>)
 - [案例 23 · 后期处理自定义 ShaderPass](</12-更多实战案例/案例 23 · 后期处理自定义 ShaderPass>)
+
+**依据与校验**：Three.js r187 ｜ EffectComposer 文档：[官方文档](https://threejs.org/docs/pages/EffectComposer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

@@ -9,6 +9,7 @@ template: manual
 > **查什么**：BufferGeometry、BufferAttribute 与全部内置几何体的构造参数速查。 官方 API 可对照：[BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html) · [BufferAttribute](https://threejs.org/docs/pages/BufferAttribute.html) · [BoxGeometry](https://threejs.org/docs/pages/BoxGeometry.html) · [SphereGeometry](https://threejs.org/docs/pages/SphereGeometry.html) · [PlaneGeometry](https://threejs.org/docs/pages/PlaneGeometry.html) · [CylinderGeometry](https://threejs.org/docs/pages/CylinderGeometry.html) · [TorusGeometry](https://threejs.org/docs/pages/TorusGeometry.html) · [ExtrudeGeometry](https://threejs.org/docs/pages/ExtrudeGeometry.html) · [LatheGeometry](https://threejs.org/docs/pages/LatheGeometry.html) · [TubeGeometry](https://threejs.org/docs/pages/TubeGeometry.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：选内置几何体、查构造参数或自定义 BufferGeometry 时 ｜ **什么时候跳过**：还没用过任何几何体——先看 [05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>)
+> **知识链路**：[05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>) → **本篇 API 06 · 几何体全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -509,5 +510,13 @@ GPU 要的就是这种「整齐、连续、纯数字」的内存块——它能�
 - [案例 15 · 拖拽摆放物体](</12-更多实战案例/案例 15 · 拖拽摆放物体>)
 - [案例 16 · 第一人称漫游](</12-更多实战案例/案例 16 · 第一人称漫游>)
 - 另有 7 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
+
+**依据与校验**：Three.js r187 ｜ BufferGeometry 文档：[官方文档](https://threejs.org/docs/pages/BufferGeometry.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

@@ -9,6 +9,7 @@ template: manual
 > **查什么**：WebGLRenderer 构造参数、常用属性与方法、渲染统计与能力检测速查。 官方 API 可对照：[WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html) · [WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html) · [Scene](https://threejs.org/docs/pages/Scene.html) · [Camera](https://threejs.org/docs/pages/Camera.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：调渲染器参数（抗锯齿/像素比/阴影/色调映射）或查渲染统计时 ｜ **什么时候跳过**：还没跑起第一个场景——先看 [03 · 第一个 3D 场景](</01-基础入门/03 · 第一个 3D 场景>)
+> **知识链路**：[API 18 · 渲染目标与调试](</06-API速查手册/API 18 · 渲染目标与调试>) → **本篇 API 05 · WebGLRenderer 全参数** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -260,5 +261,13 @@ WebGPURenderer **只支持 Node Material**——传统 `ShaderMaterial` 和 `onB
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
 - [案例 23 · 后期处理自定义 ShaderPass](</12-更多实战案例/案例 23 · 后期处理自定义 ShaderPass>)
+
+**依据与校验**：Three.js r187 ｜ WebGLRenderer 文档：[官方文档](https://threejs.org/docs/pages/WebGLRenderer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

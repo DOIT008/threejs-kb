@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Scene、Fog、Group、Layers 的构造、属性、方法与分层渲染用法。 官方 API 可对照：[Scene](https://threejs.org/docs/pages/Scene.html) · [Group](https://threejs.org/docs/pages/Group.html) · [Layers](https://threejs.org/docs/pages/Layers.html) · [Object3D](https://threejs.org/docs/pages/Object3D.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：组织场景层级、配雾效、给物体分组或做分层渲染时 ｜ **什么时候跳过**：还没搭过完整场景——先看 [02 · 核心概念](</02-核心概念/05 · 几何体与材质>)
+> **知识链路**：[API 02 · Object3D 全参考](</06-API速查手册/API 02 · Object3D 全参考>) → **本篇 API 03 · Scene - Group - Layers** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -197,5 +198,13 @@ Scene 是所有物体的容器，Group 用来给物体分组管理，Layers 控�
 - [案例 16 · 第一人称漫游](</12-更多实战案例/案例 16 · 第一人称漫游>)
 - [案例 20 · 多点触控手势](</12-更多实战案例/案例 20 · 多点触控手势>)
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
+
+**依据与校验**：Three.js r187 ｜ Scene 文档：[官方文档](https://threejs.org/docs/pages/Scene.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

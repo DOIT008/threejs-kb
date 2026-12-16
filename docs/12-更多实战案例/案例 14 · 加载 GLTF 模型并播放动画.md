@@ -10,6 +10,7 @@ template: manual
 > **这篇做出什么**：加载带骨骼动画的 GLTF 模型，用 AnimationMixer 切换与暂停动作。
 >
 > **什么时候看**：想加载带骨骼动画的 GLB 模型，并用 AnimationMixer 切换、暂停动作时 ｜ **什么时候跳过**：还没加载过模型——先看 [12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>)
+> **知识链路**：[12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>) → **本篇 案例 14 · 加载 GLTF 模型并播放动画** → [案例 15 · 拖拽摆放物体](</12-更多实战案例/案例 15 · 拖拽摆放物体>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 <!-- case-pg-start -->
 <CasePlayground case-id="c12-14" />
@@ -252,5 +253,13 @@ glTF 是「3D 模型界的 JPEG」，`.glb` 是把几何体、材质、贴图、
 常见搭配：
 - `GLTFLoader` 拿到 `gltf.animations` → `AnimationMixer` 播放，模型里的动画片段才动得起来。
 - `OrbitControls` 要绑在 `renderer.domElement` 上才能收到鼠标/触摸事件，绑错元素就拖不动。
+
+**依据与校验**：Three.js r187 ｜ 官方示例：[官方文档](https://threejs.org/examples/) ｜ 校验 2026-12-16 ｜ 复现：本页交互演示可直接改参数复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

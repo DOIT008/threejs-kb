@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Line3、Triangle、Spherical、Cylindrical、Interpolant、Shape 等工具类速查。 官方 API 可对照：[Line3](https://threejs.org/docs/pages/Line3.html) · [Triangle](https://threejs.org/docs/pages/Triangle.html) · [Spherical](https://threejs.org/docs/pages/Spherical.html) · [Cylindrical](https://threejs.org/docs/pages/Cylindrical.html) · [Matrix2](https://threejs.org/docs/pages/Matrix2.html) · [SphericalHarmonics3](https://threejs.org/docs/pages/SphericalHarmonics3.html) · [Interpolant](https://threejs.org/docs/pages/Interpolant.html) · [LinearInterpolant](https://threejs.org/docs/pages/LinearInterpolant.html) · [CubicInterpolant](https://threejs.org/docs/pages/CubicInterpolant.html) · [DiscreteInterpolant](https://threejs.org/docs/pages/DiscreteInterpolant.html) · [BezierInterpolant](https://threejs.org/docs/pages/BezierInterpolant.html) · [QuaternionLinearInterpolant](https://threejs.org/docs/pages/QuaternionLinearInterpolant.html) · [Path](https://threejs.org/docs/pages/Path.html) · [ShapePath](https://threejs.org/docs/pages/ShapePath.html) · [ShapeUtils](https://threejs.org/docs/pages/ShapeUtils.html) · [CurvePath](https://threejs.org/docs/pages/CurvePath.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：需要线段、三角形、球坐标、插值或 2D 路径等工具类时 ｜ **什么时候跳过**：只做常规向量计算——看 [API 11 · 数学工具类](</06-API速查手册/API 11 · 数学工具类全参考>)
+> **知识链路**：[06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>) → **本篇 API 20 · 数学与几何工具全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -273,5 +274,13 @@ Vector3 解决不了所有几何问题：点在线段上吗、点在三角形内
 这篇内容被以下页面引用，点过去可以看到它在真实场景里怎么用：
 
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+**依据与校验**：Three.js r187 ｜ Line3 文档：[官方文档](https://threejs.org/docs/pages/Line3.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

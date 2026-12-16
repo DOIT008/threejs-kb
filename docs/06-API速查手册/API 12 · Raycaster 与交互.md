@@ -9,6 +9,7 @@ template: manual
 > **查什么**：`Raycaster` 的构造参数、属性、方法、拾取结果字段与性能选项。官方 API 可对照：[Raycaster](https://threejs.org/docs/pages/Raycaster.html) · [Vector2](https://threejs.org/docs/pages/Vector2.html) · [Object3D](https://threejs.org/docs/pages/Object3D.html) · [Mesh](https://threejs.org/docs/pages/Mesh.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：已经在写拾取，要查某个参数、返回值或性能选项 ｜ **什么时候跳过**：还没做过一次射线拾取——先看教程 [10 · 鼠标交互与射线拾取](</03-动画与交互/10 · 鼠标交互与射线拾取>)
+> **知识链路**：[09 · 鼠标控制器](</03-动画与交互/09 · 鼠标控制器>) → **本篇 API 12 · Raycaster 与交互** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 **一句话理解**：`Raycaster` 像一支从相机（或枪口、手指）射出的激光笔。`intersectObject` 是瞄一个靶，`intersectObjects` 是一排靶一起打；`Layers` 是给靶子分组、只让激光认某一组；`near/far` 是激光的有效射程；`threshold` 是给细线和点套一根“粗管”好瞄准。
 
@@ -198,5 +199,13 @@ controls.moveRight(distance);
 <!-- backlinks -->
 **被这些文档引用**：[01 · 7 天学习路线图](</00-学习路径/01 · 7 天学习路线图>) · [02 · API 速查总表](</00-学习路径/02 · API 速查总表>) · [04 · 术语表](</00-学习路径/04 · 术语表>) · [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>) · [09 · 鼠标控制器](</03-动画与交互/09 · 鼠标控制器>) · [API 14 · 控制器全参考](</06-API速查手册/API 14 · 控制器全参考>) · [04 · 射线拾取实验室](</11-交互实验室/04 · 射线拾取实验室>) · [案例 15 · 拖拽摆放物体](</12-更多实战案例/案例 15 · 拖拽摆放物体>) · [案例 17 · 布料模拟](</12-更多实战案例/案例 17 · 布料模拟>) · [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
 <!-- /backlinks -->
+
+**依据与校验**：Three.js r187 ｜ Raycaster 文档：[官方文档](https://threejs.org/docs/pages/Raycaster.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

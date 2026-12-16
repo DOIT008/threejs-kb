@@ -9,6 +9,7 @@ template: manual
 > **查什么**：WebGLRenderTarget、CubeRenderTarget、DepthTexture、DataTexture 与调试工具速查。 官方 API 可对照：[WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html) · [WebGLCubeRenderTarget](https://threejs.org/docs/pages/WebGLCubeRenderTarget.html) · [DataTexture](https://threejs.org/docs/pages/DataTexture.html) · [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html) · [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：做离屏渲染、深度/数据纹理或需要调试工具时 ｜ **什么时候跳过**：还没遇到离屏或后处理需求——先看 [16 · 后期处理](</04-进阶特性/13 · 后期处理>)
+> **知识链路**：[API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>) → **本篇 API 18 · 渲染目标与调试** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -282,5 +283,13 @@ scene.add(new THREE.PolarGridHelper(10, 16));
 - [API 05 · WebGLRenderer 全参数](</06-API速查手册/API 05 · WebGLRenderer 全参数>)
 - [API 09 · 光照与阴影全参考](</06-API速查手册/API 09 · 光照与阴影全参考>)
 - [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
+
+**依据与校验**：Three.js r187 ｜ WebGLRenderTarget 文档：[官方文档](https://threejs.org/docs/pages/WebGLRenderTarget.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

@@ -9,6 +9,7 @@ template: manual
 > **查什么**：GLTF、OBJ、STL、PLY、USDZ、DRACO 等导出器的用法与参数速查。 官方 API 可对照：[GLTFExporter](https://threejs.org/docs/pages/GLTFExporter.html) · [OBJExporter](https://threejs.org/docs/pages/OBJExporter.html) · [STLExporter](https://threejs.org/docs/pages/STLExporter.html) · [PLYExporter](https://threejs.org/docs/pages/PLYExporter.html) · [USDZExporter](https://threejs.org/docs/pages/USDZExporter.html) · [DRACOExporter](https://threejs.org/docs/pages/DRACOExporter.html) · [EXRExporter](https://threejs.org/docs/pages/EXRExporter.html) · [KTX2Exporter](https://threejs.org/docs/pages/KTX2Exporter.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：把场景导出成 GLTF / OBJ / STL 等文件时 ｜ **什么时候跳过**：不需要把场景导出下载——直接跳过
+> **知识链路**：[02 · glTF 优化管线](</09-生产级专题/02 · glTF 优化管线>) → **本篇 API 23 · 导出器全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -237,6 +238,14 @@ function download(data, filename) {
 
 - [04 · 术语表](</00-学习路径/04 · 术语表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+**依据与校验**：Three.js r187 ｜ GLTFExporter 文档：[官方文档](https://threejs.org/docs/pages/GLTFExporter.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 
 :::

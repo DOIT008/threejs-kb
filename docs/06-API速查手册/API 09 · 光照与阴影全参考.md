@@ -9,6 +9,7 @@ template: manual
 > **查什么**：各类灯光（环境/半球/平行/点/聚光/面光）与阴影配置的参数速查。 官方 API 可对照：[Light](https://threejs.org/docs/pages/Light.html) · [AmbientLight](https://threejs.org/docs/pages/AmbientLight.html) · [DirectionalLight](https://threejs.org/docs/pages/DirectionalLight.html) · [PointLight](https://threejs.org/docs/pages/PointLight.html) · [SpotLight](https://threejs.org/docs/pages/SpotLight.html) · [HemisphereLight](https://threejs.org/docs/pages/HemisphereLight.html) · [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html) · [LightShadow](https://threejs.org/docs/pages/LightShadow.html) · [DirectionalLightShadow](https://threejs.org/docs/pages/DirectionalLightShadow.html) · [PointLightShadow](https://threejs.org/docs/pages/PointLightShadow.html) · [SpotLightShadow](https://threejs.org/docs/pages/SpotLightShadow.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：布光、调灯参数或配置阴影时 ｜ **什么时候跳过**：场景还没亮起来——先看 [07 · 光照与阴影](</02-核心概念/07 · 光照与阴影>)
+> **知识链路**：[07 · 光照与阴影](</02-核心概念/07 · 光照与阴影>) → **本篇 API 09 · 光照与阴影全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -422,5 +423,13 @@ shadowHelper.update();  // CameraHelper 也要更新
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
 - [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
+
+**依据与校验**：Three.js r187 ｜ Light 文档：[官方文档](https://threejs.org/docs/pages/Light.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

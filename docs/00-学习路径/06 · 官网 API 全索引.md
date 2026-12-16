@@ -9,6 +9,7 @@ template: manual
 > **查什么**：按官网分类列出核心类与常用 Addons，并标注本库对应讲解篇章。
 >
 > **什么时候看**：想找某个类在官网文档的位置，或从 Addons 大全里看本库讲了哪些时 ｜ **什么时候跳过**：只查用法——直接用 [API 速查总表](</00-学习路径/02 · API 速查总表>)
+> **知识链路**：[05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>) → **本篇 06 · 官网 API 全索引** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ::: info 这篇解决什么问题
 Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights / Materials / Math / Objects / Textures / Addons 等分类，有几百个类。这篇把**官网能查到的核心类与常用 Addons 全部列出**，并标注本库在哪一篇讲了它——做到「官网有的，这里能查到；想深挖，一点就到详解」。基于 **r187** 官方文档分类整理。
@@ -249,5 +250,13 @@ Three.js 官网（threejs.org/docs）的 API 列表按 Core / Helpers / Lights /
 
 - [API 22 · 辅助器与场景增强](</06-API速查手册/API 22 · 辅助器与场景增强>)
 - [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
+
+**依据与校验**：Three.js r187 ｜ 官方手册：[官方文档](https://threejs.org/manual/) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

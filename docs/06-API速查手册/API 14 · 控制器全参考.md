@@ -9,6 +9,7 @@ template: manual
 > **查什么**：OrbitControls、MapControls、FlyControls、PointerLockControls、TransformControls 等控制器速查。 官方 API 可对照：[OrbitControls](https://threejs.org/docs/pages/OrbitControls.html) · [MapControls](https://threejs.org/docs/pages/MapControls.html) · [TrackballControls](https://threejs.org/docs/pages/TrackballControls.html) · [FlyControls](https://threejs.org/docs/pages/FlyControls.html) · [PointerLockControls](https://threejs.org/docs/pages/PointerLockControls.html) · [TransformControls](https://threejs.org/docs/pages/TransformControls.html) · [DragControls](https://threejs.org/docs/pages/DragControls.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：选 Orbit / Fly / PointerLock / Transform 控制器或查参数时 ｜ **什么时候跳过**：还没加过鼠标控制——先看 [09 · 鼠标控制器](</03-动画与交互/09 · 鼠标控制器>)
+> **知识链路**：[API 01 · 全局约定与常量](</06-API速查手册/API 01 · 全局约定与常量>) → **本篇 API 14 · 控制器全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 所有控制器都在 `three/addons/controls/` 下。
 
@@ -318,5 +319,13 @@ drag.addEventListener('dragend',   () => orbit.enabled = true);
 - [案例 21 · 昼夜切换](</12-更多实战案例/案例 21 · 昼夜切换>)
 - [案例 22 · 物理弹跳](</12-更多实战案例/案例 22 · 物理弹跳>)
 - 另有 1 篇，见 [知识关系图](</00-学习路径/05 · 知识关系图>)
+
+**依据与校验**：Three.js r187 ｜ OrbitControls 文档：[官方文档](https://threejs.org/docs/pages/OrbitControls.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

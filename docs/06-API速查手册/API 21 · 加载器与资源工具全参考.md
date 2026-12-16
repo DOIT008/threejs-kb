@@ -9,6 +9,7 @@ template: manual
 > **查什么**：专用加载器、Uniform、PMREMGenerator 与渲染目标家族的参数用法速查。 官方 API 可对照：[Loader](https://threejs.org/docs/pages/Loader.html) · [LoaderUtils](https://threejs.org/docs/pages/LoaderUtils.html) · [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html) · [Cache](https://threejs.org/docs/pages/Cache.html) · [ObjectLoader](https://threejs.org/docs/pages/ObjectLoader.html) · [MaterialLoader](https://threejs.org/docs/pages/MaterialLoader.html) · [AnimationLoader](https://threejs.org/docs/pages/AnimationLoader.html) · [BufferGeometryLoader](https://threejs.org/docs/pages/BufferGeometryLoader.html) · [ImageBitmapLoader](https://threejs.org/docs/pages/ImageBitmapLoader.html) · [CubeTextureLoader](https://threejs.org/docs/pages/CubeTextureLoader.html) · [CompressedTextureLoader](https://threejs.org/docs/pages/CompressedTextureLoader.html) · [DataTextureLoader](https://threejs.org/docs/pages/DataTextureLoader.html) · [PMREMGenerator](https://threejs.org/docs/pages/PMREMGenerator.html) · [Uniform](https://threejs.org/docs/pages/Uniform.html) · [UniformsGroup](https://threejs.org/docs/pages/UniformsGroup.html) · [Source](https://threejs.org/docs/pages/Source.html) · [DataUtils](https://threejs.org/docs/pages/DataUtils.html) · [ImageUtils](https://threejs.org/docs/pages/ImageUtils.html) · [TextureUtils](https://threejs.org/docs/pages/TextureUtils.html) · [RenderTarget](https://threejs.org/docs/pages/RenderTarget.html) · [RenderTarget3D](https://threejs.org/docs/pages/RenderTarget3D.html) · [WebGL3DRenderTarget](https://threejs.org/docs/pages/WebGL3DRenderTarget.html) · [WebGLArrayRenderTarget](https://threejs.org/docs/pages/WebGLArrayRenderTarget.html) · [CubeDepthTexture](https://threejs.org/docs/pages/CubeDepthTexture.html) · [Data3DTexture](https://threejs.org/docs/pages/Data3DTexture.html) · [DataArrayTexture](https://threejs.org/docs/pages/DataArrayTexture.html) · [CompressedArrayTexture](https://threejs.org/docs/pages/CompressedArrayTexture.html) · [CompressedCubeTexture](https://threejs.org/docs/pages/CompressedCubeTexture.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：用专用加载器（Cube/ImageBitmap/Compressed）或 PMREM 环境预处理时 ｜ **什么时候跳过**：只加载常规贴图或 GLTF——看 [API 10 · 纹理与加载器](</06-API速查手册/API 10 · 纹理与加载器全参考>)
+> **知识链路**：[12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>) → **本篇 API 21 · 加载器与资源工具全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -225,5 +226,13 @@ TextureLoader 和 GLTFLoader 覆盖了 80% 的场景，但天空盒、压缩纹�
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [12 · 加载外部模型](</04-进阶特性/12 · 加载外部模型>)
 - [17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)
+
+**依据与校验**：Three.js r187 ｜ Loader 文档：[官方文档](https://threejs.org/docs/pages/Loader.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

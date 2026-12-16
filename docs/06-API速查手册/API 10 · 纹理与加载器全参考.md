@@ -9,6 +9,7 @@ template: manual
 > **查什么**：Texture 基类、纹理子类、Loader 基类与常用加载器的参数用法速查。 官方 API 可对照：[Texture](https://threejs.org/docs/pages/Texture.html) · [CanvasTexture](https://threejs.org/docs/pages/CanvasTexture.html) · [DataTexture](https://threejs.org/docs/pages/DataTexture.html) · [DepthTexture](https://threejs.org/docs/pages/DepthTexture.html) · [VideoTexture](https://threejs.org/docs/pages/VideoTexture.html) · [CompressedTexture](https://threejs.org/docs/pages/CompressedTexture.html) · [TextureLoader](https://threejs.org/docs/pages/TextureLoader.html) · [ImageLoader](https://threejs.org/docs/pages/ImageLoader.html) · [FileLoader](https://threejs.org/docs/pages/FileLoader.html) · [LoadingManager](https://threejs.org/docs/pages/LoadingManager.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：加载贴图、调纹理参数或挑选 Loader 时 ｜ **什么时候跳过**：还没贴过一张图——先看 [11 · 纹理贴图](</04-进阶特性/11 · 纹理贴图>)
+> **知识链路**：[17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>) → **本篇 API 10 · 纹理与加载器全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 选型速查
 
@@ -274,5 +275,13 @@ loader.load(url, (gltf) => {
 - [17 · 3D 文字与字体](</04-进阶特性/17 · 3D 文字与字体>)
 - [08 · 字体实验室](</11-交互实验室/08 · 字体实验室>)
 - [案例 14 · 加载 GLTF 模型并播放动画](</12-更多实战案例/案例 14 · 加载 GLTF 模型并播放动画>)
+
+**依据与校验**：Three.js r187 ｜ Texture 文档：[官方文档](https://threejs.org/docs/pages/Texture.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

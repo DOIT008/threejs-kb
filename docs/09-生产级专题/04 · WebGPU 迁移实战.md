@@ -10,6 +10,7 @@ template: manual
 > **解决什么问题**：从 WebGLRenderer 渐进迁移到 WebGPURenderer 的步骤与兼容清单。
 >
 > **什么时候看**：准备从 WebGLRenderer 迁到 WebGPURenderer，或想先了解 TSL 节点材质时 ｜ **什么时候跳过**：项目还在 WebGL 阶段、用不到新渲染器——先看 [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
+> **知识链路**：[API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>) → **本篇 04 · WebGPU 迁移实战** → [05 · Three.js 版本升级预案](</09-生产级专题/05 · Three.js 版本升级预案>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 一、WebGLRenderer vs WebGPURenderer
 
@@ -389,5 +390,13 @@ await renderer.init() // 关键：WebGPURenderer 必须等初始化完成
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
 - [14 · 着色器入门](</04-进阶特性/14 · 着色器入门>)
 - [API 24 · WebGPU 与 TSL 节点体系](</06-API速查手册/API 24 · WebGPU 与 TSL 节点体系>)
+
+**依据与校验**：Three.js r187 ｜ WebGLRenderer 文档：[官方文档](https://threejs.org/docs/pages/WebGLRenderer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 :::

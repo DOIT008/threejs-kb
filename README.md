@@ -46,9 +46,9 @@ https://DOIT008.github.io/threejs-kb/
 
 | 目录 | 内容 | 篇数 |
 |---|---|---|
-| `docs/` | Markdown 源文件（VitePress 用） | 109（含 README、首页与知识关系图） |
+| `docs/` | Markdown 源文件（VitePress 用） | 113（含 README、首页与知识关系图） |
 | `docs/.vitepress/theme/components/` | 14 个组件源码（材质/几何体/变换/Playground/案例Playground/光照/相机/拾取/缓动/粒子/辉光/字体/主题切换/站内搜索） | 14 |
-| `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/链接校验/官链补全/三维度补全/精读专题/API 搭配/API 真实性校验/弃用审计/案例抽取/案例Playground 数据与注入/结构校验/搜索索引拆分/浏览器校验等） | 32 |
+| `scripts/` | 维护脚本（配置生成/索引生成/链接扫描/反向引用/关系图/症状映射/知识链路/权威落款/覆盖矩阵/链接校验/官链补全/精读专题/API 搭配/API 真实性校验/弃用审计/案例抽取/案例Playground 数据与注入/结构校验/搜索索引拆分/浏览器校验等） | 38 |
 | `docs/.vitepress/theme/composables/` | 通用舞台 composable（WebGL 初始化/循环/清理） | 1 |
 | `examples/` | 从文档抽取的可运行案例 HTML（供浏览器批量校验） | 32 |
 
@@ -99,10 +99,17 @@ node scripts/deep-dives.mjs          # 为 15 篇精读专题注入路线标识�
 node scripts/add-study-path.mjs      # 给 15 篇精读专题页首注入「精读路线 第N/15站」前后导航（幂等；依赖 deep-dive-guide 编号）
 node scripts/scan-links.mjs          # 公共模块：扫描全站 Markdown 内链，构建正反向引用图（供下面两个脚本复用）
 node scripts/add-backlinks.mjs       # 给被引用文档文末注入「被这些文档引用」（幂等，先删旧块再重建）
-node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链
+node scripts/gen-relation-map.mjs    # 生成 05 · 知识关系图：高频节点/API 反查/常用搭配/主题链/症状索引/覆盖矩阵
+node scripts/inject-knowledge-path.mjs # 给每篇注入「上游 → 本篇 → 下游」知识链路（幂等；数据源是前置知识/下一站）
+node scripts/inject-authority.mjs    # 给每篇注入「依据与校验」落款：版本 + 官方源 + 校验日期 + 复现方式（幂等）
+node scripts/symptom-map.mjs         # 数据源：36 条症状词、别名与对应篇（被下面两个脚本与搜索索引共用）
+node scripts/inject-symptom-links.mjs # 给常见错误速查表补「相关篇」列（幂等）
+node scripts/verify-coverage.mjs     # 完整性门禁：每篇必须有权威落款/知识链路/学习闭环（可进 CI）
+npm run refresh:relations            # 一键重跑：知识链路 → 权威落款 → 症状链接 → 关系图
 node scripts/verify.mjs              # 校验容器/代码块闭合、组件标签
 node scripts/check-links.mjs         # 检查站内链接是否死链
-node scripts/verify-api.mjs          # API 真实性校验：从当前版本源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache-rNNN.json 按版本隔离，可删，脚本会重建）
+node scripts/verify-api.mjs          # API 真实性校验：从当前版本源码抽方法清单，扫描手册里声称的 API（报告在 api-verify-report.json；缓存 api-methods-cache-rNNN.json 按版本隔离，在线运行可重建）
+node scripts/verify-api.mjs --offline # CI 门禁模式：只用仓库内按版本提交的缓存，发现可疑 API 即失败退出
 node scripts/audit-deprecated.mjs    # 弃用 API 审计：扫描文档涉及的核心类与 addons，列出当前版本的 @deprecated 标记（报告在 deprecated-audit.json；临时审计其他版本设 THREE_TAG=r188）
 node scripts/extract-cases.mjs       # 从 Markdown 抽取完整 HTML 案例到 examples/
 node scripts/verify-cases.mjs        # 用 playwright-core + 系统 Chrome 批量打开案例，检查控制台报错；自动用本地 node_modules/three 拦截 CDN，避免网络抖动（本机需装 Chrome/Edge）
@@ -127,7 +134,9 @@ node scripts/bump-version.mjs r188             # 执行（要求工作区干净�
 
 ## 统一单篇结构
 
-每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 回答什么问题 + 什么时候看 ｜ 什么时候跳过）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 前置知识` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读与被引用）。附录内的小标题用加粗段落，避免混入右侧目录；搜索索引构建时剥离整个附录块。这套顺序由 `scripts/validate-structure.mjs` 在 CI 中强制校验。
+每篇正文页（`template: manual`）统一为：开篇引用块（这篇做出什么 / 回答什么问题 + 什么时候看 ｜ 什么时候跳过 + **知识链路**：上游 → 本篇 → 下游 ｜ 出问题看错误速查）→ 正文主线 → `## 常见误区` → `## 读后自检` → `## 前置知识` → `## 下一站` → 页尾单个 `::: details 附录`（精读定位、大白话、设计意图、验收、延伸阅读、被引用、**依据与校验**：版本 + 官方源 + 校验日期 + 复现方式）。附录内的小标题用加粗段落，避免混入右侧目录；搜索索引构建时剥离整个附录块。结构顺序由 `scripts/validate-structure.mjs` 校验，知识链路与权威落款的完整性由 `scripts/verify-coverage.mjs` 校验，两者都在 CI 中执行。
+
+搜索除了标题与正文，还索引「现象 → 知识」的症状词与别名：直接搜「黑屏」「颜色偏暗」「点击没反应」「卡顿掉帧」会命中对应篇，结果下方显示该篇的顺读链路。症状映射维护在 `scripts/symptom-map.mjs`，关系图页的「按症状找知识」与错误速查表的「相关篇」列都从它生成。
 
 早先按篇注入的 `**什么时候用 / 为什么用 / 怎么用**` 三维度块已从正文与附录移除——开篇的「什么时候看 / 跳过」与附录的「精读定位 / 读完验收」已覆盖同样的信息，不再重复。旧脚本 `when-why-how.mjs` / `notes.mjs` 保留但会跳过已加 `type` 的手写模板页；参考页（API 速查手册、00-学习路径 02–06）保持速查形态，不套此结构。
 

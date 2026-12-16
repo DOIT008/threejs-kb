@@ -9,6 +9,7 @@ template: manual
 > **查什么**：WebGPURenderer、NodeMaterial 家族、TSL 节点与 Compute 的体系地图与入口速查。 官方 API 可对照：[WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) · [Renderer](https://threejs.org/docs/pages/Renderer.html) · [NodeMaterial](https://threejs.org/docs/pages/NodeMaterial.html) · [官方 Manual · WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer.html) · [官方 Manual · WebGPU Post-Processing](https://threejs.org/manual/pages/webgpu-postprocessing.html)（便于后续版本升级比对）。
 >
 > **什么时候看**：想了解 WebGPU 节点体系、NodeMaterial 或找 TSL 入口时 ｜ **什么时候跳过**：还在 WebGL 基础阶段——先看核心章节
+> **知识链路**：[13 · 后期处理](</04-进阶特性/13 · 后期处理>) → **本篇 API 24 · WebGPU 与 TSL 节点体系** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 这篇解决什么问题
 
@@ -225,6 +226,14 @@ Compute 需要浏览器真正支持 WebGPU（不能靠 WebGL2 回退）。用它
 
 - [04 · 术语表](</00-学习路径/04 · 术语表>)
 - [06 · 官网 API 全索引](</00-学习路径/06 · 官网 API 全索引>)
+
+**依据与校验**：Three.js r187 ｜ WebGPURenderer 文档：[官方文档](https://threejs.org/docs/pages/WebGPURenderer.html) ｜ 校验 2026-12-16 ｜ 复现：按正文最小代码新建场景复现 <!-- authority -->
+
+
+
+
+
+
 
 
 :::
