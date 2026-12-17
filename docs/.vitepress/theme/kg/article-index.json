@@ -633,5 +633,40 @@
   "route": "14-GLSL教程/index",
   "title": "GLSL 从零到进阶教程总览",
   "type": "guide"
+ },
+ {
+  "route": "15-核心专题/01 · 渲染与后期专题",
+  "title": "渲染与后期专题：从一帧到滤镜链",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/02 · 光照与材质专题",
+  "title": "光照与材质专题：选材质、布灯、阴影与调色",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/03 · 交互与拾取专题",
+  "title": "交互与拾取专题：点中、拖拽与漫游",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/04 · 模型与资源专题",
+  "title": "模型与资源专题：从 glTF 到可释放的场景资产",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/05 · 动画与时间专题",
+  "title": "动画与时间专题：从一个 delta 到四种动画做法",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/06 · 性能与工程专题",
+  "title": "性能与工程专题：测量、分类瓶颈与上线检查",
+  "type": "tutorial"
+ },
+ {
+  "route": "15-核心专题/index",
+  "title": "核心专题总览：把散落的 Three.js 知识串成六张地图",
+  "type": "guide"
  }
 ]

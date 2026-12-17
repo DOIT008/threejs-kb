@@ -111,5 +111,19 @@
    "glsl-debug"
   ],
   "note": "先建立管线与语言直觉，再进入数据通道、Three.js 材质、高级效果与调试闭环。"
+ },
+ {
+  "id": "topics",
+  "name": "核心专题六张地图",
+  "goal": "跨章节补齐渲染、光照、交互、模型、动画与性能六条线",
+  "nodeIds": [
+   "topic-render",
+   "topic-light",
+   "topic-interact",
+   "topic-assets",
+   "topic-anim",
+   "topic-perf"
+  ],
+  "note": "每张地图按「知识地图 → 决策表 → 最小模板 → 排错」组织，指回主线原文，不替代循序学习。"
  }
 ]

@@ -1285,5 +1285,155 @@
   "threeVersion": "r187",
   "status": "published",
   "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-render",
+  "title": "渲染与后期专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "把直接渲染、EffectComposer、Pass 顺序、OutputPass 与色彩管理串成一条渲染链。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "渲染链",
+   "后期处理专题"
+  ],
+  "aliases": [
+   "渲染链",
+   "后期处理专题",
+   "EffectComposer"
+  ],
+  "articleIds": [
+   "15-核心专题/01 · 渲染与后期专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-light",
+  "title": "光照与材质专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "把材质选择、灯光布置、阴影配置、环境贴图与色彩管理串成一条线。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "光照材质",
+   "PBR 专题"
+  ],
+  "aliases": [
+   "光照材质",
+   "PBR 专题",
+   "阴影专题"
+  ],
+  "articleIds": [
+   "15-核心专题/02 · 光照与材质专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-interact",
+  "title": "交互与拾取专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "从 pointer 事件、NDC 换算、Raycaster 到点击、拖拽与相机控制的完整交互链。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "交互专题",
+   "拾取专题"
+  ],
+  "aliases": [
+   "交互专题",
+   "拾取专题",
+   "拖拽专题"
+  ],
+  "articleIds": [
+   "15-核心专题/03 · 交互与拾取专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-assets",
+  "title": "模型与资源专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "从 glTF 导出、压缩解码、加载归一化、动画播放到资源释放的完整资产链。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "模型资源专题",
+   "glTF 专题"
+  ],
+  "aliases": [
+   "模型资源专题",
+   "glTF 专题",
+   "资源释放"
+  ],
+  "articleIds": [
+   "15-核心专题/04 · 模型与资源专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-anim",
+  "title": "动画与时间专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "以主循环的时间源为核心，串起 delta、缓动补间、AnimationMixer 与数据平滑。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "动画专题",
+   "时间专题"
+  ],
+  "aliases": [
+   "动画专题",
+   "时间专题",
+   "缓动专题"
+  ],
+  "articleIds": [
+   "15-核心专题/05 · 动画与时间专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "topic-perf",
+  "title": "性能与工程专题",
+  "type": "workflow",
+  "categoryId": "topics",
+  "summary": "测量、四类瓶颈分类、对症优化、资源释放与上线检查的完整优化循环。",
+  "difficulty": 3,
+  "tags": [
+   "核心专题",
+   "性能专题",
+   "工程专题"
+  ],
+  "aliases": [
+   "性能专题",
+   "工程专题",
+   "瓶颈判断"
+  ],
+  "articleIds": [
+   "15-核心专题/06 · 性能与工程专题",
+   "15-核心专题/index"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
  }
 ]

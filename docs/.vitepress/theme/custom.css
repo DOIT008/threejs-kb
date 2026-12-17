@@ -445,6 +445,67 @@ html:root {
   }
 }
 
+/* ---------- 核心专题：与 GLSL 教程一致的宽阅读栏、等高插图与可换行表格 ---------- */
+@media (min-width: 960px) {
+  .topic-page .VPDoc .content,
+  .topic-page .VPDoc .content-container {
+    max-width: 1100px !important;
+  }
+  .topic-page .VPDoc:not(.has-aside) .container {
+    max-width: 1180px !important;
+  }
+}
+
+.topic-page .vp-doc img[src*="/topics/figures/"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 22px auto 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.topic-page .vp-doc img[src*="/topics/figures/"] + p {
+  margin-top: 8px;
+  margin-bottom: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+}
+
+.topic-page .vp-doc table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.topic-page .vp-doc th,
+.topic-page .vp-doc td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+.topic-page .vp-doc pre {
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.topic-page .vp-doc h2 {
+  margin-top: 42px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.topic-page .vp-doc h2:first-of-type {
+  border-top: 0;
+}
+
 .glsl-page .vp-doc img[src*="/glsl/figures/"] {
   display: block;
   width: 100%;

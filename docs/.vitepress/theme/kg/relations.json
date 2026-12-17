@@ -726,5 +726,205 @@
   "type": "related",
   "description": "调试流程常与性能排查同时出现。",
   "confidence": "medium"
+ },
+ {
+  "id": "tp001",
+  "sourceId": "topic-render",
+  "targetId": "postfx",
+  "type": "contains",
+  "description": "专题总览后期处理链：RenderPass、常用 Pass 与 OutputPass。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp002",
+  "sourceId": "topic-render",
+  "targetId": "render3d",
+  "type": "contains",
+  "description": "渲染目标与离屏缓冲是后期处理的载体。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp003",
+  "sourceId": "topic-render",
+  "targetId": "depth",
+  "type": "contains",
+  "description": "深度测试与渲染管线决定后期前画面的正确性。",
+  "confidence": "medium"
+ },
+ {
+  "id": "tp004",
+  "sourceId": "topic-render",
+  "targetId": "color",
+  "type": "contains",
+  "description": "色彩管理决定线性空间加工与最终 sRGB 输出。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp005",
+  "sourceId": "topic-light",
+  "targetId": "light",
+  "type": "contains",
+  "description": "灯光类型、强度与布置方式是专题的第一条线。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp006",
+  "sourceId": "topic-light",
+  "targetId": "shadow",
+  "type": "contains",
+  "description": "阴影四件事与 shadow camera 范围。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp007",
+  "sourceId": "topic-light",
+  "targetId": "material",
+  "type": "contains",
+  "description": "材质基类与材质选择决策。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp008",
+  "sourceId": "topic-light",
+  "targetId": "pbr",
+  "type": "contains",
+  "description": "PBR 的 roughness / metalness 与物理材质。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp009",
+  "sourceId": "topic-light",
+  "targetId": "envmap",
+  "type": "contains",
+  "description": "环境贴图为 PBR 提供反射与间接光。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp010",
+  "sourceId": "topic-light",
+  "targetId": "texture",
+  "type": "contains",
+  "description": "颜色贴图与数据贴图的色彩空间差异。",
+  "confidence": "medium"
+ },
+ {
+  "id": "tp011",
+  "sourceId": "topic-light",
+  "targetId": "color",
+  "type": "contains",
+  "description": "色调映射与色彩管理是材质光照的最后一关。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp012",
+  "sourceId": "topic-interact",
+  "targetId": "raycast",
+  "type": "contains",
+  "description": "Raycaster 是点击、悬停与拖拽的核心。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp013",
+  "sourceId": "topic-interact",
+  "targetId": "control",
+  "type": "contains",
+  "description": "OrbitControls 等相机控制与拾取共存。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp014",
+  "sourceId": "topic-interact",
+  "targetId": "camera",
+  "type": "contains",
+  "description": "相机投影与 NDC 换算决定射线起点与方向。",
+  "confidence": "medium"
+ },
+ {
+  "id": "tp015",
+  "sourceId": "topic-assets",
+  "targetId": "gltf",
+  "type": "contains",
+  "description": "glTF / GLB 加载与自带动画。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp016",
+  "sourceId": "topic-assets",
+  "targetId": "gltfopt",
+  "type": "contains",
+  "description": "Draco / Meshopt / KTX2 压缩优化管线。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp017",
+  "sourceId": "topic-assets",
+  "targetId": "memory",
+  "type": "contains",
+  "description": "几何体、材质、贴图与渲染目标的释放。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp018",
+  "sourceId": "topic-assets",
+  "targetId": "texture",
+  "type": "contains",
+  "description": "颜色贴图与 KTX2 压缩贴图的加载。",
+  "confidence": "medium"
+ },
+ {
+  "id": "tp019",
+  "sourceId": "topic-anim",
+  "targetId": "animation",
+  "type": "contains",
+  "description": "AnimationMixer 驱动模型关键帧动画。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp020",
+  "sourceId": "topic-anim",
+  "targetId": "loop",
+  "type": "contains",
+  "description": "setAnimationLoop 与 Timer 提供统一时间源。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp021",
+  "sourceId": "topic-anim",
+  "targetId": "interp",
+  "type": "contains",
+  "description": "插值、缓动与数据平滑都依赖时间推进。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp022",
+  "sourceId": "topic-perf",
+  "targetId": "perf",
+  "type": "contains",
+  "description": "性能优化手段与测量流程。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp023",
+  "sourceId": "topic-perf",
+  "targetId": "drawcall",
+  "type": "contains",
+  "description": "draw call 是 CPU 侧最关键的瓶颈指标。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp024",
+  "sourceId": "topic-perf",
+  "targetId": "memory",
+  "type": "contains",
+  "description": "内存与 GC 抖动属于性能排查的第四类瓶颈。",
+  "confidence": "high"
+ },
+ {
+  "id": "tp025",
+  "sourceId": "topic-perf",
+  "targetId": "webgpu",
+  "type": "contains",
+  "description": "WebGPU 迁移与版本演进属于工程上线方向。",
+  "confidence": "medium"
  }
 ]

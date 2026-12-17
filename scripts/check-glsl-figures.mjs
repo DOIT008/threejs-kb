@@ -1,4 +1,4 @@
-// GLSL 插图质量检测：越界、文字互相重叠、文字压图形、容器内溢出、画布留白失衡。
+// 插图质量检测（GLSL 教程 + 核心专题）：越界、文字互相重叠、文字压图形、容器内溢出、画布留白失衡。
 // 用法：node scripts/check-glsl-figures.mjs [--json]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,17 +6,21 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const DIR = path.join(ROOT, 'docs/public/glsl/figures');
+const DIRS = [
+  ['glsl', path.join(ROOT, 'docs/public/glsl/figures')],
+  ['topics', path.join(ROOT, 'docs/public/topics/figures')],
+];
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
-const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.svg')).sort();
+const files = DIRS.flatMap(([prefix, dir]) =>
+  fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).sort().map((f) => ({ f: `${prefix}/${f}`, p: path.join(dir, f) })) : []);
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 
 const report = [];
-for (const f of files) {
-  await page.goto(pathToFileURL(path.join(DIR, f)).href, { waitUntil: 'load' });
+for (const { f, p } of files) {
+  await page.goto(pathToFileURL(p).href, { waitUntil: 'load' });
   const r = await page.evaluate(() => {
     const svg = document.querySelector('svg');
     const vb = svg.viewBox.baseVal;

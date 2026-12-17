@@ -25,14 +25,18 @@ const groups = collect(ROOT);
 const total = groups.reduce((s, g) => s + g.files.length, 0);
 
 // VitePress 版索引
-let vp = '# Three.js 知识库\n\n';
+let vp = '---\ntype: guide\ndescription: Three.js 知识库项目说明：目录结构、写作规范、校验脚本与部署方式。\n---\n\n# Three.js 知识库\n\n';
 vp += `> 通俗易懂的 Three.js 学习手册，基于 ${REVISION}（three@${NPM_VERSION}）。共 ${total} 篇，每个概念都配「大白话」解释与可运行代码。\n\n`;
 vp += '> 完整体验请在项目根目录运行 `npm run docs:dev`（Vue 官网同款样式 + 交互 3D 演示）。\n\n## 目录\n\n';
 for (const g of groups) {
   vp += `### ${g.dir.replace(/^\d+-/, '')}\n\n`;
   for (const f of g.files) {
     const name = f.replace(/\.md$/, '');
-    vp += `- [${name}](</${g.dir}/${name}>)\n`;
+    if (f === 'index.md') {
+      vp += `- [总览](</${g.dir}/>)\n`;
+    } else {
+      vp += `- [${name}](</${g.dir}/${name}>)\n`;
+    }
   }
   vp += '\n';
 }

@@ -45,26 +45,24 @@ export function wrap(str, size, maxW, weight = 400, maxLines = 99) {
   const text = String(str);
   if (tw(text, size, weight) <= maxW) return [text];
   const tokens = text.match(/[\u2e80-\uffff]|[A-Za-z0-9_.\-+*/=<>()[\]{}'"&|^%!?:;]+|\s+|\S/g) || [text];
-  const lines = [];
+  const raw = [];
   let cur = '';
   for (const tk of tokens) {
     const next = cur + tk;
     if (cur && tw(next.trimEnd(), size, weight) > maxW) {
-      lines.push(cur.trimEnd());
+      raw.push(cur.trimEnd());
       cur = tk.trimStart();
-      if (lines.length === maxLines - 1) {
-        // 最后一行硬截断并加省略号
-        let rest = cur + tokens.slice(tokens.indexOf(tk) + 1).join('');
-        while (rest.length > 1 && tw(`${rest}…`, size, weight) > maxW) rest = rest.slice(0, -1);
-        lines.push(`${rest.trimEnd()}…`);
-        return lines;
-      }
     } else {
       cur = next;
     }
   }
-  if (cur.trim()) lines.push(cur.trimEnd());
-  return lines.length ? lines : [text];
+  if (cur.trim()) raw.push(cur.trimEnd());
+  if (raw.length <= maxLines) return raw.length ? raw : [text];
+  const out = raw.slice(0, maxLines);
+  let last = out[maxLines - 1];
+  while (last.length > 1 && tw(`${last}…`, size, weight) > maxW) last = last.slice(0, -1);
+  out[maxLines - 1] = `${last.trimEnd()}…`;
+  return out;
 }
 
 /** 自动缩小字号直到能放进 maxW（不低于 min） */
@@ -122,7 +120,7 @@ export function panelSpec({ w, title, sub = '', tag = '', accent = INK.indigo, f
   const tagH = tag ? 24 : 0;
   const titleH = tLines.length * titleSize * 1.42;
   const subH = sLines.length * subSize * 1.55;
-  const h = Math.ceil(pad + tagH + (tagH ? 8 : 0) + titleH + (sLines.length ? 6 : 0) + subH + pad);
+  let h = Math.ceil(pad + tagH + (tagH ? 8 : 0) + titleH + (sLines.length ? 6 : 0) + subH + pad);
   const render = (x, y) => {
     let s = `<g filter="url(#soft)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fill}" stroke="${INK.line}"/><rect x="${x}" y="${y}" width="6" height="${h}" rx="3" fill="${accent}"/>`;
     let cy = y + pad;
@@ -140,7 +138,7 @@ export function panelSpec({ w, title, sub = '', tag = '', accent = INK.indigo, f
     }
     return `${s}</g>`;
   };
-  return { h, w, render };
+  return { get h() { return h; }, w, render, setHeight(v) { h = v; return this; } };
 }
 
 /** 代码卡片：高度随行数自适应，标题栏独立 */

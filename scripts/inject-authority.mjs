@@ -23,6 +23,8 @@ const GROUP_SOURCE = {
   '11': ['https://threejs.org/examples/', '官方示例'],
   '12': ['https://threejs.org/examples/', '官方示例'],
   '13': ['https://threejs.org/docs/pages/', '官方 API'],
+  '14': ['https://threejs.org/docs/pages/', '官方 API'],
+  '15': ['https://threejs.org/docs/pages/', '官方 API'],
 }
 const DEMO_TAGS = /<(MaterialLab|GeometryGallery|TransformLab|CodePlayground|CasePlayground|LightLab|CameraLab|RaycastLab|EasingLab|ParticleLab|BloomLab|FontLab)\b/
 

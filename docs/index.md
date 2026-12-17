@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Three.js 知识库"
   text: "从零到实战，讲人话的 3D 教程"
-  tagline: 通俗易懂 · 大白话解释 · 128 篇内容 · 基于最新版 r187
+  tagline: 通俗易懂 · 大白话解释 · 134 篇内容 · 基于最新版 r187
   image:
     src: /logo.svg
     alt: Three.js
@@ -41,6 +41,9 @@ features:
   - icon: 🚀
     title: 生产级专题
     details: 内存泄漏排查、glTF 优化管线、性能剖析、WebGPU 迁移——从 demo 到上线。
+  - icon: 🧭
+    title: 核心专题
+    details: 六张跨章节地图：渲染与后期、光照与材质、交互与拾取、模型与资源、动画与时间、性能与工程。
   - icon: ✨
     title: GLSL 系统教程
     details: 30 章循序渐进、6 个综合项目、27 张矢量图解，从着色器语法到程序化材质与工程落地。
