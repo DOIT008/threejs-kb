@@ -32,21 +32,40 @@ const REL_META = {
 }
 const VIEWS = [
   { id: 'map',       label: '知识地图', hint: '全部 10 个知识集群的全景，点集群或节点深入' },
-  { id: 'concept',   label: '概念关系', hint: '概念与数学：组成、关联、易混对比' },
-  { id: 'api',       label: 'API 关系', hint: 'API 之间的使用、组合与协作' },
-  { id: 'principle', label: '原理网络', hint: '从 API 深入到底层渲染机制' },
+  { id: 'concept',   label: '概念关系', hint: '以概念/数学为中心，连同它们的邻居与全部关系（虚线为关联的邻居）' },
+  { id: 'api',       label: 'API 关系', hint: '以 API 为中心，展示它与其它 API 及知识的全部关联（虚线为关联的邻居）' },
+  { id: 'principle', label: '原理网络', hint: '以原理为中心，展示连接它的 API 与底层机制（虚线为关联的邻居）' },
   { id: 'path',      label: '学习路径', hint: '按前置依赖排出顺序，并解释每一步' },
   { id: 'progress',  label: '学习进度', hint: '四级掌握状态、笔记与复习计划' },
   { id: 'admin',     label: '数据维护', hint: '检查关系、文章与数据健康度' },
 ]
 const GRAPH_VIEWS = ['map', 'concept', 'api', 'principle']
-// 每个图谱视图默认展示的节点类型与关系类型
+// 每个图谱视图的锚点类型：以锚点为中心，连同它的一跳邻居和全部关系一起展示。
+// 这样 API↔知识、API↔API、概念↔原理的关联不会因为「另一端类型不同」而被过滤掉。
+// 只设锚点类型，不再限制关系类型——关系由「两端是否可见」自然决定。
 const VIEW_SCOPE = {
-  map:       { nodeTypes: null, relTypes: null },
-  concept:   { nodeTypes: ['concept', 'math'], relTypes: ['related', 'contrasts', 'contains', 'prerequisite'] },
-  api:       { nodeTypes: ['api', 'workflow'], relTypes: ['uses', 'contains', 'implements'] },
-  principle: { nodeTypes: ['principle'], relTypes: ['explains', 'related'] },
+  map:       { anchors: null },                    // 全景：全部节点
+  concept:   { anchors: ['concept', 'math'] },
+  api:       { anchors: ['api', 'workflow'] },
+  principle: { anchors: ['principle'] },
 }
+// 锚点集合（按当前视图）
+const anchorIds = computed(() => {
+  const a = VIEW_SCOPE[view.value]?.anchors
+  if (!a) return null
+  return new Set(allNodes.filter((n) => a.includes(n.type)).map((n) => n.id))
+})
+// 锚点 + 一跳邻居的可见 id 集合
+const scopeIds = computed(() => {
+  const anchor = anchorIds.value
+  if (!anchor) return null
+  const ids = new Set(anchor)
+  for (const e of relations) {
+    if (anchor.has(e.sourceId)) ids.add(e.targetId)
+    else if (anchor.has(e.targetId)) ids.add(e.sourceId) // 一跳即可
+  }
+  return ids
+})
 
 /* ---------------- 数据索引 ---------------- */
 const nodeById = Object.fromEntries(allNodes.map((n) => [n.id, n]))
@@ -146,17 +165,12 @@ async function importData(e) {
 }
 
 /* ---------------- 图谱元素构建 ---------------- */
-function scopeFor(viewId) {
-  const s = VIEW_SCOPE[viewId]
-  return {
-    nodeTypes: typeFilter.value !== 'all' ? [typeFilter.value] : s.nodeTypes,
-    relTypes: relFilter.value !== 'all' ? [relFilter.value] : s.relTypes,
-  }
-}
 const visibleNodes = computed(() => {
-  const scope = scopeFor(view.value)
+  const ids = GRAPH_VIEWS.includes(view.value) ? scopeIds.value : null
   return allNodes.filter((n) => {
-    if (GRAPH_VIEWS.includes(view.value) && scope.nodeTypes && !scope.nodeTypes.includes(n.type)) return false
+    // 锚点视图：锚点 + 一跳邻居都在内；手工「类型筛选」可进一步收窄
+    if (ids && !ids.has(n.id)) return false
+    if (typeFilter.value !== 'all' && n.type !== typeFilter.value) return false
     if (domainFilter.value !== 'all' && n.categoryId !== domainFilter.value) return false
     if (masteryFilter.value !== 'all' && masteryOf(n.id) !== masteryFilter.value) return false
     if (search.value.trim()) {
@@ -169,13 +183,18 @@ const visibleNodes = computed(() => {
 })
 const visibleNodeIds = computed(() => new Set(visibleNodes.value.map((n) => n.id)))
 const visibleEdges = computed(() => {
-  const scope = scopeFor(view.value)
   return relations.filter((e) => {
     if (!visibleNodeIds.value.has(e.sourceId) || !visibleNodeIds.value.has(e.targetId)) return false
-    if (GRAPH_VIEWS.includes(view.value) && scope.relTypes && !scope.relTypes.includes(e.type)) return false
+    // 关系类型筛选（默认 all，展示全部关系，保证关联不丢）
+    if (relFilter.value !== 'all' && e.type !== relFilter.value) return false
     return true
   })
 })
+// 节点是否为当前视图锚点（用于视觉区分：锚点实心、邻居弱化）
+const isAnchor = (n) => {
+  const a = anchorIds.value
+  return !a || a.has(n.id)
+}
 // 一层邻居
 const neighborSet = computed(() => {
   if (!oneHop.value || !selected.value) return null
@@ -217,6 +236,7 @@ function buildElements() {
           id: n.id, label: n.title, parent: `cat:${c.id}`, color: c.color,
           mastery: masteryOf(n.id), type: n.type, isParent: false,
         },
+        classes: isAnchor(n) ? '' : 'neighbor',
         position: { x, y },
       })
     })
@@ -315,9 +335,13 @@ const CY_STYLE = [
   { selector: 'edge[relType = "contrasts"]', style: { 'line-style': 'dotted', 'target-arrow-shape': 'none' } },
   { selector: 'edge[relType = "related"]',   style: { 'target-arrow-shape': 'none', 'opacity': 0.32 } },
   { selector: 'edge[relType = "explains"]',  style: { 'line-style': 'dashed' } },
+  // 当前视图的邻居节点（非锚点）：弱化但仍可读，让锚点关系更突出
+  { selector: 'node.neighbor', style: { 'opacity': 0.72 } },
+  // 高亮关系两端的节点：加粗高亮边框，明确「关联目标」
+  { selector: 'node.rel-end', style: { 'border-width': 3.5, 'border-color': '#ffffff', 'color': '#ffffff' } },
   { selector: 'edge:selected', style: { 'width': 4, 'opacity': 1, 'color': '#fff' } },
   { selector: 'edge.hi', style: { 'width': 3, 'opacity': 1 } },
-  { selector: 'edge.faded', style: { 'opacity': 0.06 } },
+  { selector: 'edge.faded', style: { 'opacity': 0.08 } },
 ]
 
 /* ---------------- 图谱实例与交互 ---------------- */
@@ -402,15 +426,42 @@ function focusNode(id) {
 }
 function applyHighlight() {
   if (!cyInst) return
-  cyInst.elements().removeClass('faded hi')
+  cyInst.elements().removeClass('faded hi rel-end')
   if (selected.value) {
     const node = cyInst.getElementById(selected.value)
-    const nb = node.length ? node.closedNeighborhood() : cyInst.collection()
-    cyInst.nodes().not(nb.nodes()).addClass('faded')
-    cyInst.edges().not(nb.edges()).addClass('faded')
-    nb.edges().addClass('hi')
+    // 用 relations 数据显式收集一跳邻居，避免 compound 图下 closedNeighborhood() 漏掉
+    // 跨集群的端点，以及把集群父框误判为「非邻居」而整体置灰。
+    const keepNodes = new Set([selected.value])
+    const keepEdges = new Set()
+    for (const e of relations) {
+      if (e.sourceId === selected.value || e.targetId === selected.value) {
+        keepNodes.add(e.sourceId)
+        keepNodes.add(e.targetId)
+        keepEdges.add(e.id)
+      }
+    }
+    // 普通节点：不在 keep 里的才灰；集群父框（:parent）永不置灰，否则目标节点所在的框会一起变暗
+    cyInst.nodes(':parent').removeClass('faded')
+    cyInst.nodes().not(':parent').forEach((n) => {
+      if (!keepNodes.has(n.id())) n.addClass('faded')
+    })
+    cyInst.edges().forEach((e) => {
+      if (!keepEdges.has(e.id())) e.addClass('faded')
+      else {
+        e.addClass('hi')
+        e.source().addClass('rel-end')
+        e.target().addClass('rel-end')
+      }
+    })
   } else if (selectedRel.value) {
     const edge = cyInst.getElementById(selectedRel.value)
+    // 关系高亮时，两端节点也要保持可见（否则关联线「目标灰掉」）
+    const s = edge.source(), t = edge.target()
+    cyInst.nodes(':parent').removeClass('faded')
+    cyInst.nodes().not(':parent').forEach((n) => {
+      if (!n.same(s) && !n.same(t)) n.addClass('faded')
+      else n.removeClass('faded')
+    })
     cyInst.edges().not(edge).addClass('faded')
     edge.addClass('hi')
   }
