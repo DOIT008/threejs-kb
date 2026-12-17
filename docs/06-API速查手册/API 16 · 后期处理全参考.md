@@ -19,7 +19,7 @@ template: manual
 | 自定义画面滤镜（黑白、色差、扭曲） | `ShaderPass({ uniforms, vertexShader, fragmentShader })`，输入纹理 uniform 默认叫 `tDiffuse` | 别去改 `renderer` 的输出设置——效果要在 Pass 链里做 |
 | 角色描边/选中高亮 | `OutlinePass(resolution, scene, camera, selectedObjects)`，设 `edgeStrength`/`visibleEdgeColor` | 别用 bloom 代替——bloom 是发光，不是描边轮廓 |
 | 景深（背景虚化） | `BokehPass(scene, camera, { focus, aperture, maxblur })` | 别随便拿 `ShaderPass` 糊一下——景深要深度信息，BokehPass 才带 |
-| 开了 composer 后锯齿变明显 | 末尾加 `SMAAPass(w,h)` 或 `ShaderPass(FXAAShader)` | 别只指望 `antialias: true`——用了 composer 后它不再作用于最终输出 |
+| 开了 composer 后锯齿变明显 | 末尾加 `new SMAAPass()` 或 `new ShaderPass(FXAAShader)` | 别只指望 `antialias: true`——用了 composer 后它不再作用于最终输出 |
 | 切到 composer 后画面发灰/偏暗 | 最后加 `OutputPass()`（r152+ 负责 sRGB 转换与色调映射） | 别指望 `renderer.outputColorSpace` 自动处理——链里必须显式加 OutputPass |
 
 ::: warning 一个高频误区
@@ -168,14 +168,31 @@ new THREE.ShaderPass(shader, textureID)
 
 ### FXAA / SMAA（抗锯齿）
 
+::: tip 先搞懂在解决什么
+**锯齿**是斜线边缘上的「台阶」——屏幕像素是方的，一条斜边只能一格一格地近似，看着像楼梯。抗锯齿就是消除这些台阶。
+
+没上后期处理时，渲染器自带的 `antialias: true`（MSAA）就够了；**一旦用了 `EffectComposer`，场景先被画进一张离屏纹理，MSAA 就不再作用到最终输出**，锯齿会重新明显起来——所以要在 Pass 链末尾补一个抗锯齿 Pass。这里两种都是「画完之后再修图」的屏幕空间方案，不重新渲染几何：
+
+- **FXAA**（Fast Approximate AA）：扫一遍成品图，靠亮度对比找边缘、就地模糊掉台阶。只有一个全屏 pass，**最快、最省**，但会让整体略微发糊，细线和文字容易变软。
+- **SMAA**（Subpixel Morphological AA）：同样找边缘，但用边缘模式匹配 + 亚像素重建，保住细节的能力更好、更锐利。代价是内部要多张 render target 和查找纹理，**比 FXAA 贵**，但仍远低于 MSAA 的多重采样。
+
+怎么选：性能紧张或移动端到此为止就用 FXAA；追求画质、边缘干净就用 SMAA。两者都放在 Pass 链**末尾**（`OutputPass` 前后看效果，通常抗锯齿放在它之前）。真要几何级精度，就别走屏幕空间方案——直接给 composer 的 render target 开 MSAA（自定义带 `samples` 的 `WebGLRenderTarget` 传进 `EffectComposer`）。
+:::
+
 ```js
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 const fxaa = new ShaderPass(FXAAShader);
-fxaa.material.uniforms.resolution.value.set(1/w, 1/h);
+fxaa.material.uniforms.resolution.value.set(1 / w, 1 / h); // 传像素尺寸的倒数
 
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-const smaa = new SMAAPass(w, h);
+const smaa = new SMAAPass(); // r187 构造无参数，内部尺寸由 composer.setSize() 驱动
 ```
+
+::: warning r187 的两个坑
+- **`SMAAPass` 已经不收 `w, h`**：老教程里的 `new SMAAPass(w, h)` 在 r187 是无效参数（源码构造签名就是空的），尺寸在 `composer.addPass()` / `composer.setSize()` 时由合成器调用 `pass.setSize()` 传入。自己手写 `new SMAAPass(256, 256)` 不会报错，但那两个数被忽略。
+- **FXAA 的 `resolution` 要手动设**：`EffectComposer` 虽然会调 `setSize()`，但 `ShaderPass` 不会替你更新自定义 uniform 里的 `resolution`，不设就用 shader 默认值 `(1/1024, 1/512)`，分辨率不对时抗锯齿会发糊或失效。窗口 resize 时要重设一次。
+:::
 
 ### 其他 Pass
 
