@@ -419,3 +419,18 @@ html:root {
   color: var(--vp-c-text-3);
 }
 
+/* ---------- 知识图谱独立页：占满整页宽度（pageClass: kg-page） ----------
+   VitePress 默认正文限宽 860px，图谱挤在窄栏里节点文字会缩到 4-5px。
+   这一页放开限宽、去掉两侧留白，让图谱画布接近视口宽度。 */
+@media (min-width: 960px) {
+  .kg-page .VPDoc .content,
+  .kg-page .VPDoc .content-container {
+    max-width: none !important;
+  }
+  .kg-page .VPDoc:not(.has-aside) .container {
+    max-width: none !important;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+

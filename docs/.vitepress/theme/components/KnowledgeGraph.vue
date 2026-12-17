@@ -5,7 +5,7 @@
  *          智能知识导航 / 掌握程度系统 / 学习路径生成。
  * 掌握状态存 localStorage，仅本机生效。布局用固定种子，SSR 与客户端一致。
  */
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { withBase } from 'vitepress'
 import { NODES, EDGES, DOMAINS, RELATION_LABEL, NAV_RULES } from '../kg-data.mjs'
 
@@ -25,11 +25,21 @@ const navQuery = ref('')
 const navResult = ref(null)
 const ready = ref(false)
 
+const rootEl = ref(null)
+const isFull = ref(false)
+async function toggleFull() {
+  try {
+    if (!document.fullscreenElement) { await rootEl.value?.requestFullscreen?.() }
+    else { await document.exitFullscreen?.() }
+  } catch (e) {}
+}
+function syncFull() { isFull.value = !!document.fullscreenElement }
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) mastery.value = JSON.parse(raw) || {} } catch (e) {}
   ready.value = true
 }
-onMounted(load)
+onMounted(() => { load(); document.addEventListener('fullscreenchange', syncFull) })
+onUnmounted(() => document.removeEventListener('fullscreenchange', syncFull))
 function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery.value)) } catch (e) {} }
 function stateOf(id) { return mastery.value[id] || 0 }
 function setState(id, s) { mastery.value = { ...mastery.value, [id]: s }; persist() }
@@ -165,7 +175,7 @@ const visibleEdges = computed(() => EDGES.filter(edgeVisible))
 </script>
 
 <template>
-  <div class="kg">
+  <div class="kg" :class="{ 'kg-full': isFull }" ref="rootEl">
     <!-- 标题条 -->
     <div class="kg-head">
       <div class="kg-title">
@@ -180,6 +190,7 @@ const visibleEdges = computed(() => EDGES.filter(edgeVisible))
         <span class="kg-m kg-m1">{{ counts[1] }} 学习中</span>
         <span class="kg-m kg-m2">{{ counts[2] }} 已掌握</span>
         <b class="kg-pct">{{ masteredPct }}%</b>
+        <button class="kg-btn kg-fullbtn" @click="toggleFull" :title="isFull ? '退出全屏 (Esc)' : '全屏查看'">{{ isFull ? '退出全屏' : '⛶ 全屏' }}</button>
         <button class="kg-btn" @click="resetAll">清空</button>
       </div>
     </div>
@@ -423,7 +434,21 @@ const visibleEdges = computed(() => EDGES.filter(edgeVisible))
 .kg-node.dim { opacity: .16; }
 .kg-box { fill: #16263d; stroke-width: 1.6; }
 .kg-node.sel .kg-box { stroke: #fff !important; stroke-width: 2.5; filter: drop-shadow(0 0 6px #22d3eeaa); }
-.kg-txt { fill: var(--tx); font-size: 11px; pointer-events: none; }
+.kg-txt { fill: var(--tx); font-size: 12px; pointer-events: none; }
+.kg-fullbtn { color: var(--cy); border-color: var(--cy); font-weight: 700; }
+.kg-copyhint { color: var(--dim); font-size: 11px; cursor: pointer; background: transparent; border: none; padding: 0 4px; }
+.kg-copyhint:hover { color: var(--cy); }
+
+/* 全屏：占满视口，画布与节点等比放大数倍，文字清晰 */
+.kg.kg-full {
+  position: fixed; inset: 0; z-index: 9999; margin: 0; border: none; border-radius: 0;
+  width: 100vw; height: 100vh; overflow: auto; padding: 14px 20px;
+}
+.kg.kg-full .kg-body { grid-template-columns: 200px minmax(0, 1fr) 300px; gap: 16px; }
+.kg.kg-full .kg-side, .kg.kg-full .kg-detail { max-height: calc(100vh - 190px); }
+.kg.kg-full .kg-canvas { min-height: calc(100vh - 190px); }
+.kg.kg-full .kg-svg { max-height: calc(100vh - 210px); }
+@media (max-width: 1000px) { .kg.kg-full .kg-body { grid-template-columns: 1fr; } }
 .kg-detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .kg-detail-head strong { font-size: 15px; color: #fff; }
 .kg-tag { display: inline-block; font-size: 10px; border: 1px solid; border-radius: 10px; padding: 1px 8px; margin-bottom: 10px; }
