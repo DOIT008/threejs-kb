@@ -13,6 +13,7 @@ const STAGES = [
   { title: '进阶 · 练手感', collapsed: true, groups: ['04-进阶特性', '11-交互实验室'] },
   { title: '实战 · 做作品', collapsed: true, groups: ['07-实战案例集', '12-更多实战案例', '08-Vue3集成案例', '10-数字孪生与数字工厂'] },
   { title: '深入 · 懂原理', collapsed: true, groups: ['13-原理解释', '09-生产级专题', '05-实战与排错'] },
+  { title: '专题 · GLSL 系统教程', collapsed: true, groups: ['14-GLSL教程'] },
   { title: '查阅 · 随手翻', collapsed: true, groups: ['00-学习路径', '06-API速查手册'] },
 ];
 
@@ -21,7 +22,7 @@ const linkLine = ([text, link], indent) =>
 
 const filesOf = (g) =>
   fs.readdirSync(path.join(docs, g))
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => f.endsWith('.md') && f !== 'index.md' && f !== 'README.md')
     .sort()
     .map((f) => {
       const name = f.replace(/\.md$/, '');

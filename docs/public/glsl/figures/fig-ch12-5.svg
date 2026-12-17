@@ -1,0 +1,54 @@
+<svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 12-1　完整管线：顶点数据 → ①Vertex Shader → ②图元装配 → ③光栅化 → ④Fragment Shader → ⑤混合与测试 → 屏幕。你能编程控制的是 ① 和 ④ 两步。</title>
+      <defs>
+        <marker id="pArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+        <linearGradient id="vsG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="fsG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fae8ff"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient>
+      </defs>
+      <text x="400" y="24" text-anchor="middle" font-size="16" font-weight="800" fill="#1f2733">GPU 渲染管线：从顶点数据到屏幕像素</text>
+
+      <!-- row 1 -->
+      <g font-size="12" text-anchor="middle">
+        <rect x="28" y="60" width="120" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="88" y="84" font-weight="700" fill="#334155">顶点数据</text><text x="88" y="102" font-size="10.5" fill="#64748b">position/uv/normal</text>
+        <line x1="150" y1="89" x2="182" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="185" y="60" width="128" height="58" rx="10" fill="url(#vsG)" stroke="#3b82f6" stroke-width="2"/>
+        <text x="249" y="82" font-weight="800" fill="#1e40af">① Vertex Shader</text><text x="249" y="100" font-size="10.5" fill="#1d4ed8">顶点着色器（你写）</text>
+        <line x1="315" y1="89" x2="347" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="350" y="60" width="110" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="405" y="84" font-weight="700" fill="#334155">② 图元装配</text><text x="405" y="102" font-size="10.5" fill="#64748b">拼成三角形</text>
+        <line x1="462" y1="89" x2="494" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="497" y="60" width="110" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="552" y="84" font-weight="700" fill="#334155">③ 光栅化</text><text x="552" y="102" font-size="10.5" fill="#64748b">切成片元</text>
+        <line x1="609" y1="89" x2="641" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="644" y="60" width="128" height="58" rx="10" fill="url(#fsG)" stroke="#c026d3" stroke-width="2"/>
+        <text x="708" y="82" font-weight="800" fill="#86198f">④ Fragment Shader</text><text x="708" y="100" font-size="10.5" fill="#a21caf">片元着色器（你写）</text>
+      </g>
+
+      <!-- 三角形->像素 示意 -->
+      <g transform="translate(0,140)">
+        <text x="150" y="14" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">一个三角形 → 覆盖的像素格</text>
+        <polygon points="90,90 210,30 215,100" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+        <g fill="#93c5fd" opacity=".85">
+          <rect x="100" y="60" width="10" height="10"/><rect x="112" y="54" width="10" height="10"/><rect x="124" y="50" width="10" height="10"/>
+          <rect x="112" y="66" width="10" height="10"/><rect x="124" y="62" width="10" height="10"/><rect x="136" y="58" width="10" height="10"/>
+          <rect x="136" y="70" width="10" height="10"/><rect x="148" y="66" width="10" height="10"/><rect x="160" y="62" width="10" height="10"/>
+          <rect x="160" y="74" width="10" height="10"/><rect x="172" y="70" width="10" height="10"/><rect x="184" y="76" width="10" height="10"/>
+          <rect x="196" y="80" width="10" height="10"/><rect x="124" y="74" width="10" height="10"/><rect x="148" y="78" width="10" height="10"/>
+        </g>
+        <line x1="235" y1="65" x2="300" y2="65" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+        <text x="320" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a21caf">每个格子 = 一个片元</text>
+        <text x="320" y="60" text-anchor="middle" font-size="11" fill="#6b7280">Fragment Shader 对每个片元</text>
+        <text x="320" y="76" text-anchor="middle" font-size="11" fill="#6b7280">各执行一次，算出颜色</text>
+        <g transform="translate(390,10)">
+          <g fill="#f472b6"><rect x="0" y="0" width="16" height="16"/><rect x="18" y="0" width="16" height="16" fill="#ec4899"/></g>
+          <g><rect x="0" y="18" width="16" height="16" fill="#db2777"/><rect x="18" y="18" width="16" height="16" fill="#be185d"/></g>
+        </g>
+        <line x1="450" y1="65" x2="510" y2="65" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+        <text x="600" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">⑤ 混合 / 深度测试 → 最终像素颜色</text>
+        <text x="600" y="82" text-anchor="middle" font-size="11" fill="#64748b">写入帧缓冲，显示到屏幕</text>
+      </g>
+    </svg>

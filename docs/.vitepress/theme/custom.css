@@ -434,3 +434,97 @@ html:root {
   }
 }
 
+/* ---------- GLSL 系统教程：更宽的阅读栏 + 矢量插图卡片 ---------- */
+@media (min-width: 960px) {
+  .glsl-page .VPDoc .content,
+  .glsl-page .VPDoc .content-container {
+    max-width: 1100px !important;
+  }
+  .glsl-page .VPDoc:not(.has-aside) .container {
+    max-width: 1180px !important;
+  }
+}
+
+.glsl-page .vp-doc img[src*="/glsl/figures/"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 22px auto 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.glsl-page .vp-doc img[src*="/glsl/figures/"] + p {
+  margin-top: 8px;
+  margin-bottom: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+}
+
+.glsl-page .vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 14px;
+}
+
+.glsl-page .vp-doc pre {
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.glsl-page .vp-doc h2 {
+  margin-top: 42px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.glsl-page .vp-doc h2:first-of-type {
+  border-top: 0;
+}
+
+/* PDF 打印：隐藏站点外壳，保留插图颜色，按章节换页 */
+@media print {
+  .VPNav, .VPSidebar, .VPFooter, .VPLocalNav, .VPDocFooter,
+  .VPSwitchAppearance, .back-to-top, .edit-link, .kb-access-overlay {
+    display: none !important;
+  }
+  .glsl-page .VPDoc .container,
+  .glsl-page .VPDoc .content,
+  .glsl-page .VPDoc .content-container {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .glsl-page .vp-doc {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #111827;
+  }
+  .glsl-page .vp-doc h1 { font-size: 26px; page-break-before: avoid; }
+  .glsl-page .vp-doc h2 { font-size: 19px; break-before: page; page-break-before: always; }
+  .glsl-page .vp-doc h3 { font-size: 15px; break-after: avoid; page-break-after: avoid; }
+  .glsl-page .vp-doc img[src*="/glsl/figures/"] {
+    max-height: 68vh;
+    object-fit: contain;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .glsl-page .vp-doc pre,
+  .glsl-page .vp-doc table,
+  .glsl-page .vp-doc blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .glsl-page .vp-doc pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #111827 !important;
+    color: #e5e7eb !important;
+  }
+  .glsl-page-break { break-before: page; page-break-before: always; }
+}
+

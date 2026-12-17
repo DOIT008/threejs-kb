@@ -14,6 +14,8 @@
     "verify:coverage": "node scripts/verify-coverage.mjs",
     "verify:api": "node scripts/verify-api.mjs --offline",
     "verify:kg": "node scripts/verify-kg.mjs",
+    "gen:glsl": "node scripts/gen-glsl-figures.mjs && node scripts/gen-glsl-tutorial.mjs",
+    "pdf:glsl": "node scripts/build-glsl-pdf.mjs",
     "gen:kg-articles": "node scripts/gen-kg-articles.mjs",
     "refresh:relations": "node scripts/inject-knowledge-path.mjs && node scripts/inject-authority.mjs && node scripts/inject-symptom-links.mjs && node scripts/gen-relation-map.mjs",
     "inject:oneliner": "node scripts/inject-oneliner.mjs",

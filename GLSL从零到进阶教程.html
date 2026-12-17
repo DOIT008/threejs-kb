@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLSL 从零到进阶 · 面向 Three.js 的系统学习教程</title>
+<style>
+:root{
+  --bg:#eef1f6; --card:#ffffff; --ink:#1f2733; --muted:#657083; --line:#e2e7ef;
+  --brand:#4f46e5; --brand2:#0ea5e9; --accent:#f59e0b;
+  --code-bg:#161b26; --code-ink:#dbe4f0; --code-line:#2a3345;
+  --green:#0f9d6e; --blue:#2563eb; --red:#dc2626; --purple:#7c3aed; --teal:#0891b2;
+  --shadow:0 8px 30px rgba(30,45,80,.08); --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.85;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;min-height:100vh}
+
+/* ============ 侧边目录 ============ */
+.toc{width:288px;flex:0 0 288px;position:sticky;top:0;height:100vh;overflow-y:auto;background:#111827;color:#cbd5e1;padding:22px 0 40px;border-right:1px solid #1f2937}
+.toc::-webkit-scrollbar{width:7px}.toc::-webkit-scrollbar-thumb{background:#374151;border-radius:4px}
+.toc-brand{padding:4px 22px 16px;border-bottom:1px solid #1f2937;margin-bottom:12px}
+.toc-brand .b1{font-size:12px;letter-spacing:.14em;color:#64748b;text-transform:uppercase}
+.toc-brand .b2{font-size:17px;font-weight:800;color:#fff;margin-top:6px;line-height:1.4}
+.toc-brand .b2 em{font-style:normal;color:#7dd3fc}
+.toc-group{padding:12px 0 2px}
+.toc-group .gt{font-size:11.5px;letter-spacing:.1em;color:#64748b;font-weight:700;padding:6px 22px;text-transform:uppercase}
+.toc a{display:block;padding:6px 22px 6px 30px;color:#aab6c8;text-decoration:none;font-size:13.5px;transition:.15s;border-left:2px solid transparent;position:relative}
+.toc a:hover{color:#fff;background:rgba(255,255,255,.04)}
+.toc a.active{color:#7dd3fc;border-left-color:#38bdf8;background:rgba(56,189,248,.08);font-weight:600}
+.toc a .num{color:#64748b;font-variant-numeric:tabular-nums;margin-right:8px;font-size:12px}
+.toc a.active .num{color:#38bdf8}
+.progress{position:sticky;top:0;height:3px;background:linear-gradient(90deg,#4f46e5,#0ea5e9);width:0;z-index:99;transition:width .1s}
+
+/* ============ 主体 ============ */
+.main{flex:1;min-width:0;padding:0 42px 100px}
+.wrap{max-width:880px;margin:0 auto}
+
+/* 封面 */
+.cover{margin:34px 0 40px;padding:56px 48px 48px;border-radius:22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(79,70,229,.22);background:linear-gradient(135deg,#312e81 0%,#4f46e5 45%,#0284c7 100%)}
+.cover:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.55),transparent 45%),radial-gradient(circle at 10% 90%,rgba(167,139,250,.45),transparent 40%)}
+.cover>*{position:relative;z-index:1}
+.cover .kicker{display:inline-block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:100px;margin-bottom:20px}
+.cover h1{font-size:42px;line-height:1.25;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+.cover h1 span{background:linear-gradient(90deg,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .sub{font-size:17px;color:#e0e7ff;margin:0 0 26px;max-width:620px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.cover .meta div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 16px;font-size:13px}
+.cover .meta b{display:block;font-size:19px;font-weight:800}
+.cover .meta span{color:#c7d2fe;font-size:11.5px}
+.cover-art{position:absolute;right:-40px;bottom:-50px;width:300px;height:300px;opacity:.5;z-index:0}
+
+/* 章节卡片 */
+.chapter{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px 38px;margin:0 0 26px;box-shadow:var(--shadow)}
+.stage-title{margin:56px 0 20px;padding:22px 28px;border-radius:14px;background:linear-gradient(100deg,#1e293b,#0f172a);color:#fff;display:flex;align-items:center;gap:18px;box-shadow:var(--shadow)}
+.stage-title .sn{font-size:13px;letter-spacing:.16em;color:#7dd3fc;font-weight:700}
+.stage-title h2{margin:0;font-size:24px;font-weight:800}
+.stage-title .sd{color:#94a3b8;font-size:13px;margin-top:3px}
+.stage-title .ic{font-size:30px;opacity:.9}
+
+h2.ch-title{font-size:25px;font-weight:850;margin:0 0 6px;display:flex;align-items:baseline;gap:13px;letter-spacing:-.01em}
+h2.ch-title .cnum{font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));padding:5px 11px;border-radius:8px;white-space:nowrap}
+.ch-lead{color:var(--muted);font-size:15px;margin:0 0 24px;padding-bottom:18px;border-bottom:1px dashed var(--line)}
+h3{font-size:18px;font-weight:750;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--brand2)}
+h4{font-size:15.5px;font-weight:700;margin:20px 0 8px;color:var(--ink)}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:24px}
+li{margin:5px 0}
+strong{color:#111827}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.88em;background:#eef2f9;color:#b91c1c;padding:2px 6px;border-radius:5px}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 20px;overflow-x:auto;margin:16px 0;font-size:13.5px;line-height:1.7;box-shadow:inset 0 0 0 1px var(--code-line)}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .lang{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;margin-bottom:8px;font-family:system-ui,sans-serif}
+pre::-webkit-scrollbar{height:8px}pre::-webkit-scrollbar-thumb{background:#3a465c;border-radius:4px}
+/* 代码高亮 token */
+.tk-kw{color:#c792ea}.tk-ty{color:#82aaff}.tk-fn{color:#7dd3fc}.tk-num{color:#f78c6c}.tk-str{color:#c3e88d}.tk-com{color:#5f6b7d;font-style:italic}.tk-pre{color:#ffcb6b}.tk-op{color:#89ddff}
+
+/* 提示框 */
+.box{border-radius:12px;padding:16px 20px;margin:16px 0;font-size:14.5px;border:1px solid}
+.box .bt{font-weight:800;font-size:13px;letter-spacing:.03em;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.box.goal{background:#ecfdf5;border-color:#a7f3d0}.box.goal .bt{color:var(--green)}
+.box principle{background:#eff6ff;border-color:#bfdbfe}.box.principle .bt{color:var(--blue)}
+.box warn{background:#fef2f2;border-color:#fecaca}.box.warn .bt{color:var(--red)}
+.box practice{background:#f5f3ff;border-color:#ddd6fe}.box.practice .bt{color:var(--purple)}
+.box tip{background:#ecfeff;border-color:#a5f3fc}.box.tip .bt{color:var(--teal)}
+.box .bt .em{font-size:15px}
+
+/* 插图 */
+.figure{margin:22px 0;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:18px 20px 14px;text-align:center}
+.figure svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.figure figcaption{font-size:12.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.figure figcaption b{color:var(--ink)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-weight:700;color:#334155}
+tr:nth-child(even) td{background:#fafbfe}
+
+/* 章节导航 */
+.ch-nav{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.ch-nav a{flex:1;text-align:center;text-decoration-none;color:var(--brand);font-size:13.5px;font-weight:600;background:#f5f7ff;border:1px solid #e0e7ff;padding:11px;border-radius:9px;transition:.15s}
+.ch-nav a:hover{background:#eef2ff;border-color:#c7d2fe}
+.ch-nav a.disabled{opacity:.35;pointer-events:none}
+
+/* 测验 */
+.quiz{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 20px;margin:16px 0}
+.quiz .qt{font-weight:800;color:#b45309;font-size:13px;margin-bottom:8px}
+.quiz details{margin:6px 0}
+.quiz summary{cursor:pointer;color:#92400e;font-weight:600}
+.quiz .ans{color:#78350f;background:#fef3c7;padding:8px 12px;border-radius:8px;margin-top:6px;font-size:13.5px}
+
+/* 尾声 */
+.ending{background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;border-radius:18px;padding:40px;text-align:center;margin-top:40px}
+.ending h2{color:#fff;margin:0 0 12px}
+.ending p{color:#94a3b8;max-width:600px;margin:8px auto}
+
+/* 移动端 */
+.mtoggle{display:none;position:fixed;top:12px;left:12px;z-index:200;background:#111827;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:16px;box-shadow:var(--shadow)}
+@media(max-width:960px){
+  .toc{position:fixed;left:-300px;top:0;z-index:150;transition:left .25s;box-shadow:8px 0 40px rgba(0,0,0,.3)}
+  .toc.open{left:0}
+  .mtoggle{display:block}
+  .main{padding:70px 18px 60px}
+  .cover{padding:38px 26px}.cover h1{font-size:30px}
+  .chapter{padding:24px 20px}
+}
+
+/* ============ 打印 / 存 PDF ============ */
+@media print{
+  :root{--shadow:none}
+  body{background:#fff;font-size:11pt;line-height:1.6}
+  .toc,.mtoggle,.progress,.ch-nav{display:none!important}
+  .layout{display:block}.main{padding:0}
+  .wrap{max-width:none}
+  .cover{box-shadow:none;margin:0 0 24px;padding:36px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chapter,.stage-title,.box,.figure,table,pre{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .chapter{border:1px solid #ddd;margin-bottom:18px;padding:20px 22px}
+  .stage-title{break-before:page;page-break-before:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .stage-title:first-of-type{break-before:auto;page-break-before:auto}
+  .box,.figure,pre,.tk-kw,.tk-ty,.tk-fn,.tk-num,.tk-str,.tk-com,.tk-pre,.tk-op{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2.ch-title{break-after:avoid;page-break-after:avoid}
+  h3{break-after:avoid;page-break-after:avoid}
+  .ending{break-before:page;page-break-before:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+  @page{margin:14mm 12mm}
+}
+</style>
+</head>
+<body>
+<button class="mtoggle" onclick="document.querySelector('.toc').classList.toggle('open')">☰ 目录</button>
+<div class="progress" id="progress"></div>
+<div class="layout">
+
+<!-- ============ 侧边目录 ============ -->
+<nav class="toc" id="toc">
+  <div class="toc-brand">
+    <div class="b1">Three.js · Shader 系列</div>
+    <div class="b2">GLSL 从零到进阶<em>系统教程</em></div>
+  </div>
+  <div class="toc-group"><div class="gt">导读</div>
+    <a href="#preface"><span class="num">·</span>教程定位与学习原则</a>
+    <a href="#roadmap"><span class="num">·</span>学习路线总览</a>
+  </div>
+  <div class="toc-group"><div class="gt">第一阶段 · 认识 GLSL</div>
+    <a href="#ch1"><span class="num">01</span>GLSL 是什么</a>
+    <a href="#ch2"><span class="num">02</span>Shader 程序结构</a>
+  </div>
+  <div class="toc-group"><div class="gt">第二阶段 · 基础语法</div>
+    <a href="#ch3"><span class="num">03</span>变量与数据类型</a>
+    <a href="#ch4"><span class="num">04</span>运算符</a>
+    <a href="#ch5"><span class="num">05</span>条件判断</a>
+    <a href="#ch6"><span class="num">06</span>循环</a>
+    <a href="#ch7"><span class="num">07</span>函数</a>
+  </div>
+  <div class="toc-group"><div class="gt">第三阶段 · 向量与矩阵</div>
+    <a href="#ch8"><span class="num">08</span>向量基础</a>
+    <a href="#ch9"><span class="num">09</span>向量数学</a>
+    <a href="#ch10"><span class="num">10</span>矩阵基础</a>
+    <a href="#ch11"><span class="num">11</span>常用数学函数</a>
+  </div>
+  <div class="toc-group"><div class="gt">第四阶段 · GPU 与管线</div>
+    <a href="#ch12"><span class="num">12</span>渲染管线</a>
+    <a href="#ch13"><span class="num">13</span>Vertex Shader</a>
+    <a href="#ch14"><span class="num">14</span>Fragment Shader</a>
+  </div>
+  <div class="toc-group"><div class="gt">第五阶段 · 数据传递</div>
+    <a href="#ch15"><span class="num">15</span>Attribute</a>
+    <a href="#ch16"><span class="num">16</span>Uniform</a>
+    <a href="#ch17"><span class="num">17</span>Varying</a>
+  </div>
+  <div class="toc-group"><div class="gt">第六阶段 · 纹理与图形</div>
+    <a href="#ch18"><span class="num">18</span>UV 坐标</a>
+    <a href="#ch19"><span class="num">19</span>纹理采样</a>
+    <a href="#ch20"><span class="num">20</span>程序化图形</a>
+  </div>
+  <div class="toc-group"><div class="gt">第七阶段 · 自定义 Shader</div>
+    <a href="#ch21"><span class="num">21</span>ShaderMaterial</a>
+    <a href="#ch22"><span class="num">22</span>RawShaderMaterial</a>
+    <a href="#ch23"><span class="num">23</span>Shader 动画</a>
+  </div>
+  <div class="toc-group"><div class="gt">第八阶段 · 高级技术</div>
+    <a href="#ch24"><span class="num">24</span>噪声 Noise</a>
+    <a href="#ch25"><span class="num">25</span>SDF 距离场</a>
+    <a href="#ch26"><span class="num">26</span>光照与材质</a>
+    <a href="#ch27"><span class="num">27</span>高级渲染效果</a>
+  </div>
+  <div class="toc-group"><div class="gt">第九阶段 · 工程与性能</div>
+    <a href="#ch28"><span class="num">28</span>Shader 调试</a>
+    <a href="#ch29"><span class="num">29</span>性能优化</a>
+    <a href="#ch30"><span class="num">30</span>GLSL ES 3.00</a>
+  </div>
+  <div class="toc-group"><div class="gt">第十阶段 · 综合实战</div>
+    <a href="#pj1"><span class="num">✦</span>渐变球体</a>
+    <a href="#pj2"><span class="num">✦</span>波浪平面</a>
+    <a href="#pj3"><span class="num">✦</span>扫描设备</a>
+    <a href="#pj4"><span class="num">✦</span>程序化星空</a>
+    <a href="#pj5"><span class="num">✦</span>设备流光</a>
+    <a href="#pj6"><span class="num">✦</span>全息显示</a>
+  </div>
+</nav>
+
+<!-- ============ 正文 ============ -->
+<main class="main"><div class="wrap">
+
+<!-- 封面 -->
+<header class="cover">
+  <svg class="cover-art" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+    <circle cx="150" cy="150" r="120" stroke="url(#cg)" stroke-width="1.5"/>
+    <circle cx="150" cy="150" r="90" stroke="url(#cg)" stroke-width="1.5" stroke-dasharray="4 6"/>
+    <circle cx="150" cy="150" r="60" stroke="url(#cg)" stroke-width="1.5"/>
+    <ellipse cx="150" cy="150" rx="120" ry="42" stroke="url(#cg)" stroke-width="1.5"/>
+    <ellipse cx="150" cy="150" rx="120" ry="42" stroke="url(#cg)" stroke-width="1.5" transform="rotate(60 150 150)"/>
+    <ellipse cx="150" cy="150" rx="120" ry="42" stroke="url(#cg)" stroke-width="1.5" transform="rotate(120 150 150)"/>
+    <circle cx="150" cy="30" r="5" fill="#fff"/><circle cx="254" cy="210" r="5" fill="#fff"/><circle cx="46" cy="210" r="5" fill="#fff"/>
+  </svg>
+  <span class="kicker">从语法到 GPU，再到工程实战</span>
+  <h1>GLSL 从零到进阶<br><span>面向 Three.js 的系统学习教程</span></h1>
+  <p class="sub">一套真正能从零培养 Shader 编程能力的中文教程。不堆砌 API、不照搬语法手册——每个知识点都回答"是什么、为什么、怎么写、每一行什么意思、改了会怎样"。</p>
+  <div class="meta">
+    <div><b>30</b><span>核心章节</span></div>
+    <div><b>6</b><span>综合实战项目</span></div>
+    <div><b>10</b><span>学习阶段</span></div>
+    <div><b>~12</b><span>矢量插图</span></div>
+  </div>
+</header>
+
+<!-- 导读 -->
+<section class="chapter" id="preface">
+  <h2 class="ch-title"><span class="cnum">导读</span>教程定位与学习原则</h2>
+  <p class="ch-lead">先讲清楚这套教程为谁而写、怎么学，以及一个贯穿全书的约定：不混淆两套 GLSL 语法。</p>
+
+  <h3>这套教程面向谁</h3>
+  <p>面向<strong>没有 GLSL 基础、但想给 Three.js 项目写自定义着色器</strong>的学习者。你不需要提前懂 GPU 编程，也不需要背住一堆数学公式。我们会从"变量是什么"开始，一路走到"独立实现数字孪生设备流光效果"。</p>
+
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学完这套教程，你将能够</div>
+    <ol>
+      <li>理解 GLSL 是什么，以及它为什么存在。</li>
+      <li>掌握 GLSL 基础语法：变量、类型、运算符、条件、循环、函数。</li>
+      <li>理解向量、矩阵与图形数学，读懂坐标空间变换。</li>
+      <li>理解 GPU、渲染管线与 Shader 的工作机制。</li>
+      <li>掌握 Vertex Shader 与 Fragment Shader 的分工。</li>
+      <li>掌握 Attribute / Uniform / Varying 三种数据传递方式。</li>
+      <li>用 ShaderMaterial 编写自定义着色器，并制作常见视觉特效。</li>
+      <li>阅读、修改和调试别人的 Shader，定位编译错误与画面异常。</li>
+    </ol>
+  </div>
+
+  <h3>四条贯穿全书的学习原则</h3>
+  <div class="box principle"><div class="bt"><span class="em">◇</span>1. 先理解，再编码</div>
+    每个知识点按固定顺序展开：<strong>它是什么 → 为什么需要 → 解决什么问题 → 工作原理 → 代码怎么写 → 每一行什么意思 → 运行会发生什么 → 改参数会怎样</strong>。凡是只贴代码不解释的地方，都不算讲完。
+  </div>
+  <div class="box principle"><div class="bt"><span class="em">◇</span>2. 不跳跃知识</div>
+    没懂变量就不讲函数，没懂向量就不讲复杂向量运算，没懂 Vertex Shader 就不讲顶点变形。后面的每一章都以前面的章节为前提。
+  </div>
+  <div class="box principle"><div class="bt"><span class="em">◇</span>3. 每章都要动手</div>
+    每章都包含：基础知识、代码示例、逐行解释、常见错误、动手练习、学习检查。看懂 ≠ 会用，只有改过代码、踩过坑，才算掌握。
+  </div>
+  <div class="box principle"><div class="bt"><span class="em">◇</span>4. 把 AI 当助教，不当代笔</div>
+    让 AI 换一种方式解释难懂的概念、帮你分析编译错误、给你出题检查理解。但<strong>不要让它把 Shader 写完然后直接复制运行</strong>——先自己写，再对比差异，那才是真正长能力的方式。
+  </div>
+
+  <h3>一个贯穿全书的约定：GLSL 有两个版本</h3>
+  <p>本教程以 Three.js <code>WebGLRenderer</code> 最常用的 <strong>GLSL ES 1.00</strong> 语法作为入门基础（也就是 <code>attribute</code>、<code>varying</code>、<code>gl_FragColor</code>、<code>texture2D</code> 这套）。现代 GLSL ES 3.00 的差异我们放到<strong>第 30 章</strong>专门讲，不混在前面制造混乱。</p>
+  <table>
+    <tr><th>概念</th><th>GLSL ES 1.00（本书主线）</th><th>GLSL ES 3.00（第 30 章）</th></tr>
+    <tr><td>顶点输入</td><td><code>attribute</code></td><td><code>in</code></td></tr>
+    <tr><td>顶点→片元传递</td><td><code>varying</code></td><td><code>out</code> / <code>in</code></td></tr>
+    <tr><td>片元输出</td><td><code>gl_FragColor</code></td><td>自定义 <code>out vec4</code> 变量</td></tr>
+    <tr><td>纹理采样</td><td><code>texture2D()</code></td><td><code>texture()</code></td></tr>
+  </table>
+  <div class="box tip"><div class="bt"><span class="em">✦</span>怎么学最有效</div>
+    建议按顺序每次学一章：理解 → 敲代码 → 做练习 → 通过自检 → 再进入下一章。同时准备一个能跑的环境：VS Code + Vite + Three.js，配合浏览器开发者工具看编译错误；想单独练片元着色器就用 ShaderToy。
+  </div>
+</section>
+
+<section class="chapter" id="roadmap">
+  <h2 class="ch-title"><span class="cnum">路线</span>学习路线总览</h2>
+  <p class="ch-lead">十个阶段，从"GLSL 是什么"到"独立做数字孪生特效"，每一个阶段都有明确的能力目标。</p>
+  <table>
+    <tr><th>阶段</th><th>章节</th><th>能力目标</th></tr>
+    <tr><td>一 · 认识 GLSL</td><td>1–2</td><td>知道 GLSL 是什么，能读懂最简单的 Shader 程序</td></tr>
+    <tr><td>二 · 基础语法</td><td>3–7</td><td>能用变量、运算、条件、循环、函数写计算逻辑</td></tr>
+    <tr><td>三 · 向量与矩阵</td><td>8–11</td><td>掌握图形数学，理解坐标变换与常用函数</td></tr>
+    <tr><td>四 · GPU 与管线</td><td>12–14</td><td>建立完整渲染流程认知，理解两类 Shader 分工</td></tr>
+    <tr><td>五 · 数据传递</td><td>15–17</td><td>掌握 Attribute / Uniform / Varying 三种通道</td></tr>
+    <tr><td>六 · 纹理与图形</td><td>18–20</td><td>用 UV 与程序化方法不靠图片生成图形</td></tr>
+    <tr><td>七 · 自定义 Shader</td><td>21–23</td><td>用 ShaderMaterial 写材质并做动态效果</td></tr>
+    <tr><td>八 · 高级技术</td><td>24–27</td><td>噪声、SDF、光照模型与一组可复用特效</td></tr>
+    <tr><td>九 · 工程与性能</td><td>28–30</td><td>调试、优化，理解 GLSL ES 3.00 差异</td></tr>
+    <tr><td>十 · 综合实战</td><td>6 项目</td><td>把前面的能力串成完整作品</td></tr>
+  </table>
+  <div class="box tip"><div class="bt"><span class="em">✦</span>毕业标准</div>
+    不要用"看完了"当标准。真正的标准是：不靠教程能解释基础语法、能独立读懂常见 Shader、能写动画与特效、能分析并修复编译错误、能把它用到实际项目里。
+  </div>
+</section>
+
+<!-- ============ 第一阶段 ============ -->
+<div class="stage-title"><div class="ic">🌱</div><div><div class="sn">STAGE 01</div><h2>认识 GLSL</h2><div class="sd">先建立正确认知：它是什么，为什么需要，程序长什么样</div></div></div>
+
+<section class="chapter" id="ch1">
+  <h2 class="ch-title"><span class="cnum">第 1 章</span>GLSL 是什么？</h2>
+  <p class="ch-lead">本章只解决一个问题：为什么我们需要 GLSL？先不写复杂代码，也不讲公式，先建立认知。</p>
+
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>
+    知道 GLSL 是什么，理解它在 Three.js 渲染流程中扮演的角色，能说清 CPU、GPU、Three.js、GLSL 四者的分工。</div>
+
+  <h3>1. 生活化解释：把渲染想象成一家工厂</h3>
+  <p>把电脑绘制一个 3D 场景，理解成一家生产画面的工厂：</p>
+  <ul>
+    <li><strong>CPU</strong> 是厂长——负责组织、调度、下任务，但人手不多。</li>
+    <li><strong>GPU</strong> 是车间里成千上万的工人——每个人干的活很简单，但胜在人多，能同时干。</li>
+    <li><strong>Three.js</strong> 是生产主管——帮你组织场景、相机、材质，把绘制任务整理好交给车间。</li>
+    <li><strong>GLSL</strong> 是写给工人的作业指导书——告诉 GPU 每一个顶点该怎么摆放、每一个像素该是什么颜色。</li>
+  </ul>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs>
+        <linearGradient id="cpuG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+        <linearGradient id="gpuG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="arrowG" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+      </defs>
+      <text x="380" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#1f2733">CPU 少数核心「串行」vs GPU 海量核心「并行」</text>
+      <!-- CPU -->
+      <rect x="30" y="50" width="330" height="235" rx="14" fill="url(#cpuG)" stroke="#f59e0b"/>
+      <text x="48" y="80" font-size="14" font-weight="800" fill="#92400e">CPU · 厂长</text>
+      <text x="48" y="100" font-size="11.5" fill="#a16207">4 个核心，逐个处理任务</text>
+      <g fill="#fff" stroke="#d97706" stroke-width="1.5">
+        <rect x="48" y="118" width="60" height="40" rx="6"/><rect x="122" y="118" width="60" height="40" rx="6"/>
+        <rect x="196" y="118" width="60" height="40" rx="6"/><rect x="270" y="118" width="60" height="40" rx="6"/>
+      </g>
+      <g font-size="11" fill="#92400e" text-anchor="middle">
+        <text x="78" y="143">任务1</text><text x="152" y="143">任务2</text><text x="226" y="143">任务3</text><text x="300" y="143">任务4</text>
+      </g>
+      <path d="M78 168 L78 195 L152 195 L152 168" stroke="#d97706" fill="none" stroke-width="1.6" marker-end="url(#a1)"/>
+      <path d="M226 168 L226 195 L300 195 L300 168" stroke="#d97706" fill="none" stroke-width="1.6"/>
+      <text x="195" y="230" text-anchor="middle" font-size="12" fill="#92400e">一个接一个，排队执行</text>
+      <text x="195" y="255" text-anchor="middle" font-size="11" fill="#a16207">擅长复杂逻辑、调度</text>
+      <!-- GPU -->
+      <rect x="400" y="50" width="330" height="235" rx="14" fill="url(#gpuG)" stroke="#3b82f6"/>
+      <text x="418" y="80" font-size="14" font-weight="800" fill="#1e40af">GPU · 车间工人</text>
+      <text x="418" y="100" font-size="11.5" fill="#1d4ed8">成百上千核心，同时处理像素</text>
+      <g fill="#fff" stroke="#2563eb" stroke-width="1">
+        <!-- 8x4 grid -->
+        <g id="gpuCells"></g>
+      </g>
+      <g fill="#3b82f6">
+        <rect x="416" y="116" width="14" height="14" rx="2"/><rect x="434" y="116" width="14" height="14" rx="2"/><rect x="452" y="116" width="14" height="14" rx="2"/><rect x="470" y="116" width="14" height="14" rx="2"/><rect x="488" y="116" width="14" height="14" rx="2"/><rect x="506" y="116" width="14" height="14" rx="2"/><rect x="524" y="116" width="14" height="14" rx="2"/><rect x="542" y="116" width="14" height="14" rx="2"/><rect x="560" y="116" width="14" height="14" rx="2"/><rect x="578" y="116" width="14" height="14" rx="2"/><rect x="596" y="116" width="14" height="14" rx="2"/><rect x="614" y="116" width="14" height="14" rx="2"/><rect x="632" y="116" width="14" height="14" rx="2"/><rect x="650" y="116" width="14" height="14" rx="2"/><rect x="668" y="116" width="14" height="14" rx="2"/><rect x="686" y="116" width="14" height="14" rx="2"/><rect x="704" y="116" width="14" height="14" rx="2"/>
+        <g opacity=".85">
+        <rect x="416" y="134" width="14" height="14" rx="2"/><rect x="434" y="134" width="14" height="14" rx="2"/><rect x="452" y="134" width="14" height="14" rx="2"/><rect x="470" y="134" width="14" height="14" rx="2"/><rect x="488" y="134" width="14" height="14" rx="2"/><rect x="506" y="134" width="14" height="14" rx="2"/><rect x="524" y="134" width="14" height="14" rx="2"/><rect x="542" y="134" width="14" height="14" rx="2"/><rect x="560" y="134" width="14" height="14" rx="2"/><rect x="578" y="134" width="14" height="14" rx="2"/><rect x="596" y="134" width="14" height="14" rx="2"/><rect x="614" y="134" width="14" height="14" rx="2"/><rect x="632" y="134" width="14" height="14" rx="2"/><rect x="650" y="134" width="14" height="14" rx="2"/><rect x="668" y="134" width="14" height="14" rx="2"/><rect x="686" y="134" width="14" height="14" rx="2"/><rect x="704" y="134" width="14" height="14" rx="2"/>
+        <rect x="416" y="152" width="14" height="14" rx="2"/><rect x="434" y="152" width="14" height="14" rx="2"/><rect x="452" y="152" width="14" height="14" rx="2"/><rect x="470" y="152" width="14" height="14" rx="2"/><rect x="488" y="152" width="14" height="14" rx="2"/><rect x="506" y="152" width="14" height="14" rx="2"/><rect x="524" y="152" width="14" height="14" rx="2"/><rect x="542" y="152" width="14" height="14" rx="2"/><rect x="560" y="152" width="14" height="14" rx="2"/><rect x="578" y="152" width="14" height="14" rx="2"/><rect x="596" y="152" width="14" height="14" rx="2"/><rect x="614" y="152" width="14" height="14" rx="2"/><rect x="632" y="152" width="14" height="14" rx="2"/><rect x="650" y="152" width="14" height="14" rx="2"/><rect x="668" y="152" width="14" height="14" rx="2"/><rect x="686" y="152" width="14" height="14" rx="2"/><rect x="704" y="152" width="14" height="14" rx="2"/>
+        </g>
+      </g>
+      <text x="565" y="200" text-anchor="middle" font-size="12" fill="#1e40af">每个小格 = 一个像素，同时开工</text>
+      <text x="565" y="225" text-anchor="middle" font-size="11" fill="#1d4ed8">擅长大量重复、可并行的计算</text>
+      <text x="565" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">GLSL 就是写给这些小格子的指令</text>
+    </svg>
+    <figcaption><b>图 1-1</b>　CPU 擅长串行调度，GPU 擅长并行计算；Shader 是运行在 GPU 上的小程序，天然面对"海量像素同时计算"。</figcaption>
+  </figure>
+
+  <h3>2. GLSL 的全称与它和 JavaScript 的区别</h3>
+  <p>GLSL 全称是 <strong>OpenGL Shading Language</strong>（OpenGL 着色语言）。它是一门<strong>专门用来编写着色器（Shader）的编程语言</strong>，语法长得有点像 C，但和 JavaScript 有本质区别：</p>
+  <table>
+    <tr><th>对比</th><th>JavaScript</th><th>GLSL</th></tr>
+    <tr><td>运行在</td><td>CPU（主线程）</td><td>GPU（成百上千核心同时跑）</td></tr>
+    <tr><td>执行方式</td><td>基本串行</td><td>高度并行，同一段代码对每个顶点/像素各跑一遍</td></tr>
+    <tr><td>典型用途</td><td>业务逻辑、交互、调度</td><td>计算顶点位置、计算像素颜色</td></tr>
+    <tr><td>数据类型</td><td>动态、弱类型</td><td>强类型，必须写清 float / int / vec3</td></tr>
+    <tr><td>谁调用它</td><td>浏览器</td><td>WebGL / Three.js 提交给 GPU</td></tr>
+  </table>
+
+  <h3>3. 一个 Shader 从编写到运行的全过程</h3>
+  <ol>
+    <li>你在 JavaScript 里用字符串写好 GLSL 源码。</li>
+    <li>Three.js 把源码交给 WebGL，WebGL 调用 GPU 驱动<strong>编译</strong>成 GPU 能执行的程序。</li>
+    <li>当渲染一个物体时，GPU 对<strong>每个顶点</strong>执行一次 Vertex Shader，算出它该出现在屏幕哪里。</li>
+    <li>再对覆盖到的<strong>每个像素（片元）</strong>执行一次 Fragment Shader，算出它的颜色。</li>
+    <li>所有像素颜色组合成最终画面，显示到屏幕。</li>
+  </ol>
+
+  <h3>4. 为什么普通材质不够用</h3>
+  <p>用 Three.js 内置材质创建一个红色球体很简单：</p>
+<pre><code class="js"><span class="lang">JavaScript · 普通内置材质</span>
+<span class="tk-kw">const</span> geometry = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.SphereGeometry(<span class="tk-num">1</span>, <span class="tk-num">32</span>, <span class="tk-num">32</span>);
+<span class="tk-kw">const</span> material  = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.MeshBasicMaterial({ color: <span class="tk-str">'red'</span> });
+<span class="tk-kw">const</span> sphere    = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.Mesh(geometry, material);
+scene.add(sphere);</code></pre>
+  <p>但如果你想要这些效果，内置材质就不够用了：</p>
+  <ul>
+    <li>球体表面不断<strong>流动</strong>的纹理；</li>
+    <li>球体边缘产生<strong>蓝色发光</strong>（边缘光 / Fresnel）；</li>
+    <li>球体表面扫过动态的<strong>扫描线</strong>；</li>
+    <li>球体随时间产生<strong>波浪形变</strong>；</li>
+    <li>球体内部类似<strong>能量流动</strong>的效果。</li>
+  </ul>
+  <p>这时就要<strong>自定义 Shader</strong>——而 GLSL 就是你用来编写这些 GPU 图形程序的语言。上面这些特效，在后面的第 21–27 章和 6 个项目里，你会一个个亲手做出来。</p>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>
+    用你自己的话，向一个不懂编程的朋友解释：为什么"给 100 万个像素各算一次颜色"这种活，GPU 比 CPU 合适？（提示：想想工厂工人多的那个比喻。）</div>
+  <div class="quiz"><div class="qt">✓ 学习检查</div>
+    <details><summary>GLSL 和 JavaScript 最根本的区别是什么？</summary><div class="ans">GLSL 运行在 GPU 上、高度并行、面向顶点和像素计算；JavaScript 运行在 CPU 上、基本串行、面向业务逻辑。</div></details>
+    <details><summary>Shader 是"一段程序"还是"一个文件"？</summary><div class="ans">是一段运行在 GPU 上的小程序。通常有两类：Vertex Shader（算顶点位置）和 Fragment Shader（算像素颜色）。</div></details>
+  </div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>
+    GLSL → Shader → WebGL → Three.js 是层层递进的关系：GLSL 是语言，Shader 是用它写的程序，WebGL 是运行这些程序的接口，Three.js 是帮你更方便地使用 WebGL 的框架。第 12 章会把这条链讲完整。</div>
+  <div class="ch-nav"><a href="#preface">← 教程定位</a><a href="#ch2">第 2 章 · Shader 程序结构 →</a></div>
+</section>
+
+<section class="chapter" id="ch2">
+  <h2 class="ch-title"><span class="cnum">第 2 章</span>认识 Shader 程序结构</h2>
+  <p class="ch-lead">万丈高楼平地起。这一章认识 GLSL 程序最基本的骨架，能读懂最简单的着色器代码。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>能读懂一段最简单的 GLSL 程序，理解 main() 入口、语句、代码块、分号和大括号的作用，掌握注释写法。</div>
+
+  <h3>1. 一个最简单的 GLSL 程序</h3>
+  <p>先看一个 Fragment Shader 的最小例子——它把每个像素都涂成红色：</p>
+<pre><code class="glsl"><span class="lang">GLSL · 最简单的片元着色器</span>
+<span class="tk-com">// 精度声明：告诉 GPU 用多高的精度算浮点数</span>
+<span class="tk-kw">precision</span> <span class="tk-kw">mediump</span> <span class="tk-ty">float</span>;
+
+<span class="tk-com">// 入口函数：GPU 对每个像素都会调用它一次</span>
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-com">// 设置这个像素的最终颜色：红=1, 绿=0, 蓝=0, 不透明=1</span>
+    gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-num">1.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>别急着记，我们逐行拆开看。</p>
+
+  <h3>2. main() 是什么？为什么需要入口函数</h3>
+  <p><code>main()</code> 是程序的<strong>入口函数</strong>——GPU 运行这段 Shader 时，就是从这个函数的第一行开始执行的。就像工厂的作业指导书第一页写着"从这里开始干活"。</p>
+  <p>如果没有 <code>main()</code>，GPU 就不知道该从哪里执行，编译时就会报错。每个 Shader（无论顶点还是片元）<strong>必须有且只有一个</strong> <code>main()</code>。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><linearGradient id="shG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ede9fe"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+      <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6366f1"/></marker></defs>
+      <text x="360" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">Shader 程序的基本骨架</text>
+      <rect x="40" y="46" width="640" height="170" rx="12" fill="url(#shG)" stroke="#818cf8" stroke-width="1.5"/>
+      <text x="60" y="72" font-size="12" font-weight="700" fill="#4338ca">① 精度声明（可选但推荐）</text>
+      <text x="60" y="92" font-size="11.5" fill="#4b5563">precision mediump float;　→ 声明默认浮点精度</text>
+      <line x1="60" y1="104" x2="660" y2="104" stroke="#c7d2fe" stroke-dasharray="4 4"/>
+      <text x="60" y="126" font-size="12" font-weight="700" fill="#4338ca">② 入口函数 main()</text>
+      <text x="60" y="146" font-size="11.5" fill="#4b5563">void main() {　← 大括号 { } 包起来的是「代码块」</text>
+      <text x="86" y="168" font-size="11.5" font-family="monospace" fill="#1e293b">gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);</text>
+      <text x="86" y="186" font-size="10.5" fill="#6b7280">↑ 一条「语句」，以分号 ; 结尾</text>
+      <text x="60" y="206" font-size="11.5" fill="#4b5563">}　← 代码块结束</text>
+      <text x="430" y="150" font-size="11" fill="#6b7280">// 双斜杠后面是注释</text>
+      <text x="430" y="168" font-size="11" fill="#6b7280">// 注释不参与执行，只给人看</text>
+    </svg>
+    <figcaption><b>图 2-1</b>　精度声明 + 入口函数 + 代码块 + 语句，构成了最简单的 Shader 骨架。语句以分号结尾，代码块用大括号包裹。</figcaption>
+  </figure>
+
+  <h3>3. 语句、代码块、分号与大括号</h3>
+  <ul>
+    <li><strong>语句</strong>：一条完整的指令，比如给变量赋值。<strong>每条语句必须以分号 <code>;</code> 结尾</strong>——漏掉分号是最常见的编译错误。</li>
+    <li><strong>代码块</strong>：用一对大括号 <code>{ }</code> 包起来的一组语句，形成一个执行单元。<code>main()</code> 的函数体就是一个代码块。</li>
+    <li><strong>注释</strong>：单行用 <code>//</code>，多行用 <code>/* ... */</code>。注释不参与执行，是写给人看的说明。</li>
+  </ul>
+
+  <h3>4. 逐行解释</h3>
+  <table>
+    <tr><th>代码</th><th>含义</th></tr>
+    <tr><td><code>precision mediump float;</code></td><td>声明浮点数用中等精度。Fragment Shader 必须声明精度，否则报错。</td></tr>
+    <tr><td><code>void main()</code></td><td><code>void</code> 表示这个函数不返回值；<code>main</code> 是固定的入口名。</td></tr>
+    <tr><td><code>gl_FragColor</code></td><td>GLSL 内置变量，代表当前像素的最终颜色，你给它赋值就等于决定了像素颜色。</td></tr>
+    <tr><td><code>vec4(1.0, 0.0, 0.0, 1.0)</code></td><td>一个四维向量，分别表示红、绿、蓝、透明度，取值 0.0–1.0。这里就是"不透明的红色"。</td></tr>
+  </table>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>
+    <ul>
+      <li><strong>漏掉分号</strong>：<code>gl_FragColor = vec4(1.0)</code> 后面忘了 <code>;</code>，编译报 "syntax error"。</li>
+      <li><strong>Fragment Shader 忘记声明精度</strong>：报 "No precision specified for float"。</li>
+      <li><strong>整数和浮点数混用</strong>：<code>vec4(1, 0, 0, 1)</code> 在某些实现会报错，要写成 <code>1.0</code>。</li>
+    </ul>
+  </div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>
+    把上面例子里的 <code>vec4(1.0, 0.0, 0.0, 1.0)</code> 改成 <code>vec4(0.0, 0.0, 1.0, 1.0)</code>，猜猜画面会变成什么颜色？再试试把最后一个 <code>1.0</code> 改成 <code>0.5</code>。</div>
+  <div class="quiz"><div class="qt">✓ 学习检查</div>
+    <details><summary>为什么每条语句要以分号结尾？</summary><div class="ans">分号告诉编译器"这条语句结束了"，是语法要求。漏掉会导致编译错误。</div></details>
+    <details><summary>注释会影响程序运行吗？</summary><div class="ans">不会。注释只给人看，编译器会忽略它们。</div></details>
+  </div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>
+    <code>vec4</code> 是"向量"的一种，第 8 章会系统讲向量；<code>gl_FragColor</code> 是 Fragment Shader 的专属内置变量，第 14 章详解两类 Shader 的分工。</div>
+  <div class="ch-nav"><a href="#ch1">← 第 1 章</a><a href="#ch3">第 3 章 · 变量与数据类型 →</a></div>
+</section>
+
+<!-- ============ 第二阶段 ============ -->
+<div class="stage-title"><div class="ic">🧮</div><div><div class="sn">STAGE 02</div><h2>GLSL 基础语法</h2><div class="sd">变量、运算、条件、循环、函数——用代码写出计算逻辑</div></div></div>
+
+<section class="chapter" id="ch3">
+  <h2 class="ch-title"><span class="cnum">第 3 章</span>变量与数据类型</h2>
+  <p class="ch-lead">变量是装值的盒子，数据类型是盒子的规格。GLSL 是强类型语言，声明变量必须写清类型。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 float / int / bool 三种基本类型，会声明变量与常量、做显式类型转换，理解 GLSL 与 JavaScript 的类型区别。</div>
+
+  <h3>1. 三种基本类型</h3>
+  <table>
+    <tr><th>类型</th><th>含义</th><th>例子</th></tr>
+    <tr><td><code>float</code></td><td>浮点数（带小数）</td><td><code>1.0</code>、<code>0.5</code>、<code>-3.14</code></td></tr>
+    <tr><td><code>int</code></td><td>整数</td><td><code>1</code>、<code>-5</code>、<code>32</code></td></tr>
+    <tr><td><code>bool</code></td><td>布尔值（真/假）</td><td><code>true</code>、<code>false</code></td></tr>
+  </table>
+  <p>此外还有向量 <code>vec2/vec3/vec4</code>（第 8 章）与矩阵 <code>mat2/mat3/mat4</code>（第 10 章）。</p>
+
+  <h3>2. 声明、赋值与常量</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 变量与常量</span>
+<span class="tk-kw">float</span> r = <span class="tk-num">0.8</span>;            <span class="tk-com">// 声明浮点变量并赋值</span>
+<span class="tk-kw">int</span>   count = <span class="tk-num">10</span>;          <span class="tk-com">// 整型</span>
+<span class="tk-kw">bool</span>  isOn = <span class="tk-kw">true</span>;           <span class="tk-com">// 布尔型</span>
+<span class="tk-kw">const</span> <span class="tk-kw">float</span> PI = <span class="tk-num">3.14159</span>;   <span class="tk-com">// 常量：赋值后不能改</span>
+r = r + <span class="tk-num">0.1</span>;                <span class="tk-com">// 修改变量的值</span></code></pre>
+
+  <h3>3. 命名规则</h3>
+  <ul>
+    <li>只用字母、数字、下划线，且<strong>不能以数字开头</strong>；区分大小写。</li>
+    <li>不能和关键字（<code>float</code>、<code>if</code>、<code>return</code> 等）重名。</li>
+    <li>习惯用有意义的驼峰命名，如 <code>baseColor</code>。</li>
+  </ul>
+
+  <h3>4. 类型转换：必须显式</h3>
+  <p>GLSL 不会像 JavaScript 那样偷偷转换类型，必须用类型名当函数显式构造：</p>
+<pre><code class="glsl"><span class="lang">GLSL · 显式类型转换</span>
+<span class="tk-kw">float</span> a = <span class="tk-num">1.0</span>;
+<span class="tk-kw">int</span>   b = <span class="tk-ty">int</span>(a);      <span class="tk-com">// float → int，小数被截断</span>
+<span class="tk-kw">float</span> c = <span class="tk-ty">float</span>(b);    <span class="tk-com">// int → float</span></code></pre>
+
+  <h3>5. 用变量和运算调色（实践）</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 用变量保存中间结果</span>
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-kw">float</span> base = <span class="tk-num">0.2</span>;        <span class="tk-com">// 基础亮度</span>
+    <span class="tk-kw">float</span> red  = base + <span class="tk-num">0.5</span>;  <span class="tk-com">// 红色更亮</span>
+    <span class="tk-kw">float</span> blue = base * <span class="tk-num">2.0</span>;  <span class="tk-com">// 蓝色翻倍</span>
+    gl_FragColor = <span class="tk-ty">vec4</span>(red, base, blue, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>逐行看：<code>base</code> 存基础亮度，<code>red</code> 加 0.5，<code>blue</code> 乘 2，最后拼成颜色。改任何系数，画面颜色跟着变——这就是 Shader 编程最基本的思路：<strong>用数学计算颜色</strong>。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>
+    <ul>
+      <li><code>float x = 1;</code> 可能报错——<code>1</code> 是整数，赋给 float 要写 <code>1.0</code>。养成"浮点数带小数点"的习惯。</li>
+      <li>给 <code>const</code> 常量重新赋值会编译失败。</li>
+    </ul>
+  </div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>声明 float 透明度 0.5、int 循环次数 8、const float 黄金比例 1.618，再试着给常量重新赋值看看发生什么。</div>
+  <div class="ch-nav"><a href="#ch2">← 第 2 章</a><a href="#ch4">第 4 章 · 运算符 →</a></div>
+</section>
+
+<section class="chapter" id="ch4">
+  <h2 class="ch-title"><span class="cnum">第 4 章</span>运算符</h2>
+  <p class="ch-lead">运算符是对变量做计算的符号。掌握它们，你就能用公式描述颜色与运动。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握算术、比较、逻辑、赋值运算符，理解运算优先级与整数除法陷阱。</div>
+
+  <h3>1. 运算符分类</h3>
+  <table>
+    <tr><th>类别</th><th>运算符</th><th>说明</th></tr>
+    <tr><td>算术</td><td><code>+ - * /</code></td><td>加减乘除。两边都是整数时做整数除法。</td></tr>
+    <tr><td>比较</td><td><code>&gt; &lt; &gt;= &lt;= == !=</code></td><td>结果为 bool，常用于条件判断。</td></tr>
+    <tr><td>逻辑</td><td><code>&amp;&amp; || !</code></td><td>与、或、非。</td></tr>
+    <tr><td>赋值</td><td><code>= += -= *= /=</code></td><td><code>x += 1.0</code> 等价于 <code>x = x + 1.0</code>。</td></tr>
+    <tr><td>自增/减</td><td><code>++ --</code></td><td><code>x++</code> 等价于 <code>x += 1</code>。</td></tr>
+  </table>
+
+  <h3>2. 运算优先级</h3>
+  <p>括号 &gt; 乘除 &gt; 加减 &gt; 比较 &gt; 逻辑。不确定就加括号，安全又易读：</p>
+<pre><code class="glsl"><span class="lang">GLSL · 优先级</span>
+<span class="tk-kw">float</span> a = <span class="tk-num">1.0</span> + <span class="tk-num">2.0</span> * <span class="tk-num">3.0</span>;      <span class="tk-com">// = 7.0，先乘后加</span>
+<span class="tk-kw">float</span> b = (<span class="tk-num">1.0</span> + <span class="tk-num">2.0</span>) * <span class="tk-num">3.0</span>;    <span class="tk-com">// = 9.0，括号优先</span>
+<span class="tk-kw">bool</span>  c = a &gt; <span class="tk-num">5.0</span> &amp;&amp; b &lt; <span class="tk-num">10.0</span>;  <span class="tk-com">// true</span></code></pre>
+
+  <h3>3. 与 JavaScript 的区别</h3>
+  <p>GLSL 没有 <code>===</code>（只有 <code>==</code>），没有字符串运算，也不自动转类型。<code>1 / 2</code> 若两边是整数结果是 <code>0</code>，写成 <code>1.0 / 2.0</code> 才是 <code>0.5</code>。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>整数除法陷阱：<code>float x = 1 / 2;</code> 得到 0。把任一操作数写成浮点即可：<code>1.0 / 2.0</code>。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>把 <code>vec4(0.2, 0.4, 0.6, 1.0)</code> 整体调亮（每通道 +0.2），再写一行整体变暗（乘 0.5）。</div>
+  <div class="ch-nav"><a href="#ch3">← 第 3 章</a><a href="#ch5">第 5 章 · 条件判断 →</a></div>
+</section>
+
+<section class="chapter" id="ch5">
+  <h2 class="ch-title"><span class="cnum">第 5 章</span>条件判断</h2>
+  <p class="ch-lead">让 Shader 在不同情况下做不同的事，比如"左半边红、右半边蓝"。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 if / else / else if 与三元运算符，能根据条件输出不同颜色。</div>
+
+  <h3>1. if 语句</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 条件判断</span>
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-kw">float</span> x = <span class="tk-num">0.7</span>;
+    <span class="tk-kw">if</span> (x &gt; <span class="tk-num">0.5</span>) {
+        gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-num">1.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>); <span class="tk-com">// 红</span>
+    } <span class="tk-kw">else</span> {
+        gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>, <span class="tk-num">1.0</span>); <span class="tk-com">// 蓝</span>
+    }
+}</code></pre>
+  <p>判断 <code>x &gt; 0.5</code> 是否成立，成立走 <code>if</code> 分支（红），否则走 <code>else</code> 分支（蓝）。多个条件用 <code>else if</code> 串起来。</p>
+
+  <h3>2. 三元运算符</h3>
+  <p>简单二选一可用 <code>? :</code> 写得更简洁：<code>float brightness = isBright ? 1.0 : 0.2;</code></p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>在 GPU 上分支会让不同像素走不同路径，可能有性能损耗（第 29 章）。简单判断能用 <code>step()</code>、<code>mix()</code>（第 11 章）替代时，优先考虑它们。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>当某值 &lt; 0.3 输出绿色、0.3–0.7 输出黄色、否则红色。</div>
+  <div class="ch-nav"><a href="#ch4">← 第 4 章</a><a href="#ch6">第 6 章 · 循环 →</a></div>
+</section>
+
+<section class="chapter" id="ch6">
+  <h2 class="ch-title"><span class="cnum">第 6 章</span>循环</h2>
+  <p class="ch-lead">循环让你用几行代码生成重复图形——但 GPU 里的循环有一条重要限制。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 for / while 循环，理解 GPU 中循环次数必须是编译期可确定的上限。</div>
+
+  <h3>1. for 循环</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 循环累加</span>
+<span class="tk-kw">float</span> glow = <span class="tk-num">0.0</span>;
+<span class="tk-kw">for</span> (<span class="tk-kw">int</span> i = <span class="tk-num">0</span>; i &lt; <span class="tk-num">5</span>; i++) {
+    glow += <span class="tk-num">0.1</span>;   <span class="tk-com">// 每次循环累加亮度</span>
+}</code></pre>
+  <p><code>i</code> 从 0 开始，只要 <code>i &lt; 5</code> 就重复执行，每轮 <code>i++</code> 加 1，共 5 次，<code>glow</code> 最终 0.5。</p>
+
+  <h3>2. 为什么 GPU 循环特殊</h3>
+  <p>CPU 可以循环到条件满足为止，GPU 的循环却需要<strong>编译期可知的确定上限</strong>。正确做法是设常量上限，再用 <code>break</code> 提前跳出：</p>
+<pre><code class="glsl"><span class="lang">GLSL · 固定上限 + break</span>
+<span class="tk-kw">const</span> <span class="tk-kw">int</span> MAX = <span class="tk-num">8</span>;
+<span class="tk-kw">for</span> (<span class="tk-kw">int</span> i = <span class="tk-num">0</span>; i &lt; MAX; i++) {
+    <span class="tk-kw">if</span> (i &gt;= count) <span class="tk-kw">break</span>;
+    <span class="tk-com">// ...</span>
+}</code></pre>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div><code>for (int i=0; i&lt;count; i++)</code> 且 <code>count</code> 是运行时变量，在很多 WebGL1 环境会编译失败。用固定上限 + <code>break</code> 规避。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用循环画"重复条纹"：让亮度每隔几个像素重复变化（提示：配合第 11 章 <code>mod()</code> 更简单）。</div>
+  <div class="ch-nav"><a href="#ch5">← 第 5 章</a><a href="#ch7">第 7 章 · 函数 →</a></div>
+</section>
+
+<section class="chapter" id="ch7">
+  <h2 class="ch-title"><span class="cnum">第 7 章</span>函数</h2>
+  <p class="ch-lead">函数把常用计算打包复用。GLSL 有内置函数，你也能定义自己的。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>会声明函数、传参、返回值，理解 void 与重载，认识常用内置函数。</div>
+
+  <h3>1. 自定义函数</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 自定义函数</span>
+<span class="tk-com">// 返回类型  函数名(参数类型 参数名) { ... }</span>
+<span class="tk-ty">vec3</span> <span class="tk-fn">makeColor</span>(<span class="tk-kw">float</span> r, <span class="tk-kw">float</span> g) {
+    <span class="tk-kw">return</span> <span class="tk-ty">vec3</span>(r, g, <span class="tk-num">0.0</span>);
+}
+
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec3</span> c = <span class="tk-fn">makeColor</span>(<span class="tk-num">1.0</span>, <span class="tk-num">0.5</span>);
+    gl_FragColor = <span class="tk-ty">vec4</span>(c, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p><code>vec3 makeColor(float r, float g)</code> 定义返回 vec3、接收两个 float 的函数；<code>return</code> 返回结果；<code>void main()</code> 里的 <code>void</code> 表示不返回值。</p>
+
+  <h3>2. 函数重载</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 函数重载</span>
+<span class="tk-kw">float</span> <span class="tk-fn">doubleIt</span>(<span class="tk-kw">float</span> x) { <span class="tk-kw">return</span> x * <span class="tk-num">2.0</span>; }
+<span class="tk-ty">vec2</span>  <span class="tk-fn">doubleIt</span>(<span class="tk-ty">vec2</span> v)  { <span class="tk-kw">return</span> v * <span class="tk-num">2.0</span>; }</code></pre>
+
+  <h3>3. 常用内置函数预览</h3>
+  <p><code>abs()</code>、<code>sin()/cos()</code>、<code>length()</code>、<code>normalize()</code>、<code>mix()</code>、<code>clamp()</code>、<code>smoothstep()</code>……第 9、11 章集中讲解。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>GLSL 函数<strong>不能递归</strong>；调用自定义函数前要先定义它（把函数写在 <code>main()</code> 之前）。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>写函数 <code>float remap(float x)</code> 把 0–1 映射到 -1–1，在 <code>main()</code> 里调用它生成颜色。</div>
+  <div class="quiz"><div class="qt">✓ 第二阶段自检</div>
+    <details><summary><code>1 / 2</code> 和 <code>1.0 / 2.0</code> 结果为何不同？</summary><div class="ans">前者整数除法得 0，后者浮点除法得 0.5。GLSL 强类型，字面量小数点很关键。</div></details>
+    <details><summary>为什么 GPU 循环需要固定上限？</summary><div class="ans">GPU 需在编译期确定循环规模以调度并行计算；正确写法是常量上限 + break 提前跳出。</div></details>
+  </div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>自定义函数是第 24 章噪声、第 25 章 SDF 的基础——那些特效本质就是把数学公式写成函数反复调用。</div>
+  <div class="ch-nav"><a href="#ch6">← 第 6 章</a><a href="#ch8">第 8 章 · 向量基础 →</a></div>
+</section>
+
+<!-- ============ 第三阶段 ============ -->
+<div class="stage-title"><div class="ic">📐</div><div><div class="sn">STAGE 03</div><h2>向量与矩阵</h2><div class="sd">图形学的语言——用数学描述位置、方向、颜色与变换</div></div></div>
+
+<section class="chapter" id="ch8">
+  <h2 class="ch-title"><span class="cnum">第 8 章</span>向量基础</h2>
+  <p class="ch-lead">向量是 GLSL 里最重要的数据类型。颜色是向量，位置是向量，方向也是向量。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 vec2/vec3/vec4 的声明、分量访问与构造，理解 xyzw 与 rgba 两种分量命名。</div>
+
+  <h3>1. 什么是向量</h3>
+  <p>向量就是<strong>一组数</strong>。GLSL 里 <code>vec2</code> 装 2 个 float，<code>vec3</code> 装 3 个，<code>vec4</code> 装 4 个。它既能表示颜色（r/g/b/a），也能表示空间中的位置（x/y/z）或方向。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><marker id="vArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0ea5e9"/></marker>
+      <linearGradient id="vecG" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e0f2fe"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+      <text x="380" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">同一个 vec3，两种语义：位置 / 颜色</text>
+      <!-- 左：向量作为方向 -->
+      <rect x="30" y="44" width="340" height="190" rx="12" fill="url(#vecG)" stroke="#7dd3fc"/>
+      <text x="48" y="70" font-size="13" font-weight="700" fill="#0369a1">① 表示空间位置 / 方向</text>
+      <line x1="90" y1="200" x2="330" y2="200" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#vArr)"/>
+      <line x1="90" y1="200" x2="90" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#vArr)"/>
+      <text x="336" y="204" font-size="11" fill="#64748b">x</text><text x="80" y="64" font-size="11" fill="#64748b">y</text>
+      <line x1="90" y1="200" x2="260" y2="100" stroke="#0ea5e9" stroke-width="3" marker-end="url(#vArr)"/>
+      <circle cx="260" cy="100" r="5" fill="#0ea5e9"/>
+      <text x="200" y="150" font-size="12" fill="#0369a1">vec3(x, y, z)</text>
+      <text x="48" y="222" font-size="11" fill="#475569">分量名：.x .y .z .w</text>
+      <!-- 右：向量作为颜色 -->
+      <rect x="390" y="44" width="340" height="190" rx="12" fill="#fef9c3" stroke="#facc15"/>
+      <text x="408" y="70" font-size="13" font-weight="700" fill="#a16207">② 表示颜色 RGBA</text>
+      <rect x="410" y="86" width="60" height="48" rx="6" fill="#dc2626"/>
+      <rect x="478" y="86" width="60" height="48" rx="6" fill="#16a34a"/>
+      <rect x="546" y="86" width="60" height="48" rx="6" fill="#2563eb"/>
+      <rect x="614" y="86" width="60" height="48" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+      <g font-size="11" text-anchor="middle" fill="#78716c">
+        <text x="440" y="150">R</text><text x="508" y="150">G</text><text x="576" y="150" fill="#1d4ed8">B</text><text x="644" y="150">A</text>
+      </g>
+      <text x="410" y="178" font-size="12" fill="#854d0e">vec4(r, g, b, a)</text>
+      <text x="408" y="222" font-size="11" fill="#78747e">分量名：.r .g .b .a　取值 0.0–1.0</text>
+    </svg>
+    <figcaption><b>图 8-1</b>　向量的分量既可以用 x/y/z/w（空间语义），也可以用 r/g/b/a（颜色语义）访问，两者等价：<code>.x</code> 就是 <code>.r</code>。</figcaption>
+  </figure>
+
+  <h3>2. 声明、赋值与分量访问</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 向量的声明与分量</span>
+<span class="tk-ty">vec3</span> pos = <span class="tk-ty">vec3</span>(<span class="tk-num">1.0</span>, <span class="tk-num">2.0</span>, <span class="tk-num">3.0</span>);
+<span class="tk-kw">float</span> x = pos.x;        <span class="tk-com">// 取第一个分量 = 1.0</span>
+<span class="tk-kw">float</span> y = pos.y;        <span class="tk-com">// = 2.0</span>
+pos.x = <span class="tk-num">5.0</span>;              <span class="tk-com">// 修改分量</span>
+<span class="tk-ty">vec3</span> color = <span class="tk-ty">vec3</span>(<span class="tk-num">1.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>);
+<span class="tk-kw">float</span> r = color.r;      <span class="tk-com">// = 1.0，等价于 color.x</span></code></pre>
+
+  <h3>3. 向量构造函数</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 构造技巧</span>
+<span class="tk-ty">vec3</span> a = <span class="tk-ty">vec3</span>(<span class="tk-num">1.0</span>);          <span class="tk-com">// 三个分量都填 1.0</span>
+<span class="tk-ty">vec3</span> b = <span class="tk-ty">vec3</span>(<span class="tk-num">0.5</span>, <span class="tk-num">0.2</span>, <span class="tk-num">0.8</span>);
+<span class="tk-ty">vec4</span> c = <span class="tk-ty">vec4</span>(b, <span class="tk-num">1.0</span>);       <span class="tk-com">// 用 vec3 + 一个 float 拼成 vec4</span>
+<span class="tk-ty">vec2</span> d = b.xy;            <span class="tk-com">// 取前两个分量，叫 swizzle（分量重组）</span>
+<span class="tk-ty">vec3</span> e = b.xxx;          <span class="tk-com">// = vec3(0.5, 0.5, 0.5)</span></code></pre>
+  <p><code>.xy</code>、<code>.xxx</code> 这种写法叫 <strong>swizzle（分量重组）</strong>，是 GLSL 里非常方便的特性。</p>
+
+  <h3>4. 向量之间的运算</h3>
+  <p>向量可以整体加减，也可以和标量（单个数字）运算：<code>v * 2.0</code> 表示每个分量都乘 2；<code>v1 + v2</code> 表示对应分量相加。<strong>注意：<code>vec3 * vec3</code> 是逐分量相乘，不是数学上的点积</strong>（点积要用 <code>dot()</code>）。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div><code>vec3 c = a * b;</code> 得到的是逐分量相乘，很多人误以为是点积。求点积要写 <code>float d = dot(a, b);</code>。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>vec3</code> 定义一个颜色，再用 <code>color.rgb * 0.5</code> 把它整体变暗一半，最后输出。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>你在第 1–2 章看到的 <code>vec4(1.0,0.0,0.0,1.0)</code> 就是 vec4 表示颜色；<code>gl_Position</code> 也是 vec4，表示裁剪空间位置（第 13 章）。</div>
+  <div class="ch-nav"><a href="#ch7">← 第 7 章</a><a href="#ch9">第 9 章 · 向量数学 →</a></div>
+</section>
+
+<section class="chapter" id="ch9">
+  <h2 class="ch-title"><span class="cnum">第 9 章</span>向量数学</h2>
+  <p class="ch-lead">长度、归一化、点积、叉积——这些函数是把向量真正用起来的钥匙。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 length / normalize / dot / cross / distance / reflect 等函数及其几何意义。</div>
+
+  <h3>核心函数速查</h3>
+  <table>
+    <tr><th>函数</th><th>作用</th><th>典型用途</th></tr>
+    <tr><td><code>length(v)</code></td><td>向量长度</td><td>算点到中心的距离</td></tr>
+    <tr><td><code>normalize(v)</code></td><td>归一化（长度变 1，方向不变）</td><td>得到纯方向，用于光照</td></tr>
+    <tr><td><code>dot(a,b)</code></td><td>点积，返回 float</td><td>判断方向夹角、Lambert 光照</td></tr>
+    <tr><td><code>cross(a,b)</code></td><td>叉积，返回向量</td><td>求垂直于两向量的法线</td></tr>
+    <tr><td><code>distance(a,b)</code></td><td>两点距离</td><td>径向渐变、衰减</td></tr>
+    <tr><td><code>reflect(I,N)</code></td><td>反射向量</td><td>镜面反射、环境贴图</td></tr>
+    <tr><td><code>mix(a,b,t)</code></td><td>线性插值</td><td>颜色渐变</td></tr>
+  </table>
+
+  <h3>点积的几何意义</h3>
+  <p><code>dot(a, b)</code> 等于两向量长度乘以夹角余弦。所以当两者都归一化后：<strong>同向≈1，垂直=0，反向≈-1</strong>。这个性质是光照计算的核心——表面法线和光线方向的点积，决定了这个像素有多亮。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 最简单的漫反射</span>
+<span class="tk-ty">vec3</span> N = normalize(normal);      <span class="tk-com">// 表面法线方向</span>
+<span class="tk-ty">vec3</span> L = normalize(lightDir);   <span class="tk-com">// 指向光源方向</span>
+<span class="tk-kw">float</span> diff = max(dot(N, L), <span class="tk-num">0.0</span>); <span class="tk-com">// 夹角越小越亮</span>
+gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-ty">vec3</span>(diff), <span class="tk-num">1.0</span>);</code></pre>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>length(uv - 0.5)</code> 算每个像素到中心的距离，距离越远颜色越暗，做一个径向渐变圆。</div>
+  <div class="ch-nav"><a href="#ch8">← 第 8 章</a><a href="#ch10">第 10 章 · 矩阵基础 →</a></div>
+</section>
+
+<section class="chapter" id="ch10">
+  <h2 class="ch-title"><span class="cnum">第 10 章</span>矩阵基础</h2>
+  <p class="ch-lead">矩阵负责"变换"——把顶点从模型空间一步步搬到屏幕空间。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解矩阵的作用，掌握矩阵与向量相乘，认识 3D 渲染里的四个变换矩阵。</div>
+
+  <h3>1. 什么是矩阵，为什么需要它</h3>
+  <p>矩阵是一个按行列的数字方阵，可以理解为<strong>一个"变换操作"的打包</strong>：旋转、缩放、平移、投影都能写成矩阵。把顶点（向量）乘上矩阵，就完成了对应的变换。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><marker id="mArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6366f1"/></marker></defs>
+      <text x="380" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">矩阵乘法：一个顶点经过多个变换到达屏幕</text>
+      <g font-size="12" text-anchor="middle">
+        <rect x="30" y="70" width="120" height="56" rx="10" fill="#ecfdf5" stroke="#10b981"/><text x="90" y="94" fill="#065f46" font-weight="700">顶点</text><text x="90" y="112" fill="#047857">vec3 位置</text>
+        <line x1="152" y1="98" x2="200" y2="98" stroke="#6366f1" stroke-width="2" marker-end="url(#mArr)"/>
+        <rect x="203" y="70" width="130" height="56" rx="10" fill="#eef2ff" stroke="#6366f1"/><text x="268" y="94" fill="#3730a3" font-weight="700">模型矩阵</text><text x="268" y="112" fill="#4338ca">modelMatrix</text>
+        <line x1="335" y1="98" x2="383" y2="98" stroke="#6366f1" stroke-width="2" marker-end="url(#mArr)"/>
+        <rect x="386" y="70" width="130" height="56" rx="10" fill="#eef2ff" stroke="#6366f1"/><text x="451" y="94" fill="#3730a3" font-weight="700">视图矩阵</text><text x="451" y="112" fill="#4338ca">viewMatrix</text>
+        <line x1="518" y1="98" x2="566" y2="98" stroke="#6366f1" stroke-width="2" marker-end="url(#mArr)"/>
+        <rect x="569" y="70" width="150" height="56" rx="10" fill="#eef2ff" stroke="#6366f1"/><text x="644" y="94" fill="#3730a3" font-weight="700">投影矩阵</text><text x="644" y="112" fill="#4338ca">projectionMatrix</text>
+      </g>
+      <text x="380" y="165" text-anchor="middle" font-size="12.5" fill="#475569">模型空间 → 世界空间 → 观察空间 → 裁剪空间 →（GPU 透视除法）→ 屏幕像素</text>
+      <text x="380" y="190" text-anchor="middle" font-size="11.5" fill="#6b7280">在 Three.js 的 ShaderMaterial 里，这些矩阵作为内置 Uniform 自动提供给你</text>
+    </svg>
+    <figcaption><b>图 10-1</b>　顶点变换链。这就是第 13 章 <code>gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0)</code> 那行代码的完整含义。</figcaption>
+  </figure>
+
+  <h3>2. 矩阵与向量相乘</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 矩阵乘法（注意顺序）</span>
+<span class="tk-ty">mat4</span> m = <span class="tk-ty">mat4</span>(<span class="tk-num">1.0</span>);  <span class="tk-com">// 单位矩阵（对角线为 1）</span>
+<span class="tk-ty">vec4</span> p = <span class="tk-ty">vec4</span>(<span class="tk-num">1.0</span>, <span class="tk-num">2.0</span>, <span class="tk-num">3.0</span>, <span class="tk-num">1.0</span>);
+<span class="tk-ty">vec4</span> result = m * p;   <span class="tk-com">// 矩阵在左，向量在右</span></code></pre>
+  <p>GLSL 中矩阵乘法用 <code>*</code>。顺序很重要：<code>m * p</code> 表示用矩阵 m 变换向量 p；反过来 <code>p * m</code> 是另一回事。多个变换连用时，顺序也决定结果（先缩放后旋转 ≠ 先旋转后缩放）。</p>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>在 ShaderToy 里用 2×2 旋转矩阵 <code>mat2(cos(a),-sin(a),sin(a),cos(a))</code> 乘 uv，让整个画面旋转起来。</div>
+  <div class="ch-nav"><a href="#ch9">← 第 9 章</a><a href="#ch11">第 11 章 · 常用数学函数 →</a></div>
+</section>
+
+<section class="chapter" id="ch11">
+  <h2 class="ch-title"><span class="cnum">第 11 章</span>常用数学函数</h2>
+  <p class="ch-lead">这一章是 Shader 特效的"工具箱"，后面所有效果几乎都从这里取工具。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 clamp / mix / step / smoothstep / sin / pow / fract 等函数，能用它们做渐变、边缘过渡和周期动画。</div>
+
+  <h3>1. 限幅与插值</h3>
+  <table>
+    <tr><th>函数</th><th>作用</th></tr>
+    <tr><td><code>clamp(x, a, b)</code></td><td>把 x 限制在 [a, b] 之间</td></tr>
+    <tr><td><code>mix(a, b, t)</code></td><td>按 t 在 a、b 间线性插值，t=0 得 a，t=1 得 b</td></tr>
+    <tr><td><code>step(edge, x)</code></td><td>x&lt;edge 返回 0，否则 1，产生硬边（无分支！）</td></tr>
+    <tr><td><code>smoothstep(a, b, x)</code></td><td>在 [a,b] 间平滑过渡，产生柔和边缘</td></tr>
+  </table>
+  <p><code>step</code> 和 <code>smoothstep</code> 特别重要：它们能在<strong>不使用 if 分支</strong>的情况下实现条件效果，对 GPU 性能友好。</p>
+
+  <h3>2. 周期与数学</h3>
+  <ul>
+    <li><code>sin(x)</code>/<code>cos(x)</code>：周期振荡，做动画的基础。</li>
+    <li><code>fract(x)</code>：取小数部分，把任意数压到 0–1，做重复图案的关键。</li>
+    <li><code>mod(x, y)</code>：取余，同样用于重复。</li>
+    <li><code>pow(x, n)</code>：幂运算，做边缘发光（如 <code>pow(dot, 8.0)</code>）。</li>
+    <li><code>abs(x)</code>：绝对值，做对称图形。</li>
+  </ul>
+
+<pre><code class="glsl"><span class="lang">GLSL · 平滑渐变圆</span>
+<span class="tk-kw">float</span> d = length(uv - <span class="tk-ty">vec2</span>(<span class="tk-num">0.5</span>));  <span class="tk-com">// 到中心距离</span>
+<span class="tk-kw">float</span> circle = <span class="tk-num">1.0</span> - smoothstep(<span class="tk-num">0.2</span>, <span class="tk-num">0.25</span>, d); <span class="tk-com">// 柔和边缘的圆</span>
+<span class="tk-ty">vec3</span> color = <span class="tk-fn">mix</span>(<span class="tk-ty">vec3</span>(<span class="tk-num">0.0</span>), <span class="tk-ty">vec3</span>(<span class="tk-num">1.0</span>), circle);</code></pre>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>fract(uv.x * 5.0)</code> 生成 5 条重复竖条纹；再用 <code>sin(time)</code> 让条纹左右移动。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div><code>fract</code> + <code>sin</code> 是第 24 章噪声、第 20 章程序化图形的基石；<code>pow</code> 是第 26 章 Fresnel 边缘光的关键。</div>
+  <div class="ch-nav"><a href="#ch10">← 第 10 章</a><a href="#ch12">第 12 章 · 渲染管线 →</a></div>
+</section>
+
+<!-- ============ 第四阶段 ============ -->
+<div class="stage-title"><div class="ic">⚙️</div><div><div class="sn">STAGE 04</div><h2>GPU 与渲染管线</h2><div class="sd">从"一段三角形数据"到"屏幕上的像素"——建立完整的渲染流程认知</div></div></div>
+
+<section class="chapter" id="ch12">
+  <h2 class="ch-title"><span class="cnum">第 12 章</span>认识 GPU 渲染管线</h2>
+  <p class="ch-lead">这一章把前面散落的点连成一条线：一个三角形，究竟是怎么一步步变成屏幕上的彩色像素的。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>说清 CPU 与 GPU 的分工，完整复述渲染管线的 stages，理解 Vertex Shader 和 Fragment Shader 在管线中的位置。</div>
+
+  <h3>1. CPU 与 GPU 的分工</h3>
+  <p>CPU 负责"准备"：组装场景数据（几何体、材质、纹理）、设置相机、决定绘制顺序，然后把数据打包交给 GPU。GPU 负责"执行"：把海量顶点和像素并行处理成最终画面。Shader 就在 GPU 这一段运行。</p>
+
+  <h3>2. 渲染管线全流程（核心插图）</h3>
+  <figure class="figure">
+    <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs>
+        <marker id="pArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+        <linearGradient id="vsG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="fsG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fae8ff"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient>
+      </defs>
+      <text x="400" y="24" text-anchor="middle" font-size="16" font-weight="800" fill="#1f2733">GPU 渲染管线：从顶点数据到屏幕像素</text>
+
+      <!-- row 1 -->
+      <g font-size="12" text-anchor="middle">
+        <rect x="28" y="60" width="120" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="88" y="84" font-weight="700" fill="#334155">顶点数据</text><text x="88" y="102" font-size="10.5" fill="#64748b">position/uv/normal</text>
+        <line x1="150" y1="89" x2="182" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="185" y="60" width="128" height="58" rx="10" fill="url(#vsG)" stroke="#3b82f6" stroke-width="2"/>
+        <text x="249" y="82" font-weight="800" fill="#1e40af">① Vertex Shader</text><text x="249" y="100" font-size="10.5" fill="#1d4ed8">顶点着色器（你写）</text>
+        <line x1="315" y1="89" x2="347" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="350" y="60" width="110" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="405" y="84" font-weight="700" fill="#334155">② 图元装配</text><text x="405" y="102" font-size="10.5" fill="#64748b">拼成三角形</text>
+        <line x1="462" y1="89" x2="494" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="497" y="60" width="110" height="58" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="552" y="84" font-weight="700" fill="#334155">③ 光栅化</text><text x="552" y="102" font-size="10.5" fill="#64748b">切成片元</text>
+        <line x1="609" y1="89" x2="641" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+
+        <rect x="644" y="60" width="128" height="58" rx="10" fill="url(#fsG)" stroke="#c026d3" stroke-width="2"/>
+        <text x="708" y="82" font-weight="800" fill="#86198f">④ Fragment Shader</text><text x="708" y="100" font-size="10.5" fill="#a21caf">片元着色器（你写）</text>
+      </g>
+
+      <!-- 三角形->像素 示意 -->
+      <g transform="translate(0,140)">
+        <text x="150" y="14" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">一个三角形 → 覆盖的像素格</text>
+        <polygon points="90,90 210,30 215,100" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+        <g fill="#93c5fd" opacity=".85">
+          <rect x="100" y="60" width="10" height="10"/><rect x="112" y="54" width="10" height="10"/><rect x="124" y="50" width="10" height="10"/>
+          <rect x="112" y="66" width="10" height="10"/><rect x="124" y="62" width="10" height="10"/><rect x="136" y="58" width="10" height="10"/>
+          <rect x="136" y="70" width="10" height="10"/><rect x="148" y="66" width="10" height="10"/><rect x="160" y="62" width="10" height="10"/>
+          <rect x="160" y="74" width="10" height="10"/><rect x="172" y="70" width="10" height="10"/><rect x="184" y="76" width="10" height="10"/>
+          <rect x="196" y="80" width="10" height="10"/><rect x="124" y="74" width="10" height="10"/><rect x="148" y="78" width="10" height="10"/>
+        </g>
+        <line x1="235" y1="65" x2="300" y2="65" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+        <text x="320" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a21caf">每个格子 = 一个片元</text>
+        <text x="320" y="60" text-anchor="middle" font-size="11" fill="#6b7280">Fragment Shader 对每个片元</text>
+        <text x="320" y="76" text-anchor="middle" font-size="11" fill="#6b7280">各执行一次，算出颜色</text>
+        <g transform="translate(390,10)">
+          <g fill="#f472b6"><rect x="0" y="0" width="16" height="16"/><rect x="18" y="0" width="16" height="16" fill="#ec4899"/></g>
+          <g><rect x="0" y="18" width="16" height="16" fill="#db2777"/><rect x="18" y="18" width="16" height="16" fill="#be185d"/></g>
+        </g>
+        <line x1="450" y1="65" x2="510" y2="65" stroke="#475569" stroke-width="2" marker-end="url(#pArr)"/>
+        <text x="600" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">⑤ 混合 / 深度测试 → 最终像素颜色</text>
+        <text x="600" y="82" text-anchor="middle" font-size="11" fill="#64748b">写入帧缓冲，显示到屏幕</text>
+      </g>
+    </svg>
+    <figcaption><b>图 12-1</b>　完整管线：<b>顶点数据 → ①Vertex Shader → ②图元装配 → ③光栅化 → ④Fragment Shader → ⑤混合与测试 → 屏幕</b>。你能编程控制的是 ① 和 ④ 两步。</figcaption>
+  </figure>
+
+  <h3>3. 一句话记住两者分工</h3>
+  <div class="box principle"><div class="bt"><span class="em">◇</span>核心分工</div>
+    <strong>Vertex Shader 决定"形状在哪"（每个顶点），Fragment Shader 决定"颜色是什么"（每个像素）。</strong>前者数学上把顶点摆到正确位置，后者为每个像素算出 RGBA。两者通过 Varying 传递数据（第 17 章）。</div>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用自己的话复述：为什么改变顶点位置要用 Vertex Shader，而改变颜色要用 Fragment Shader？如果想让球"变形"，该改哪个？如果想让球"发光"，又该改哪个？</div>
+  <div class="ch-nav"><a href="#ch11">← 第 11 章</a><a href="#ch13">第 13 章 · Vertex Shader →</a></div>
+</section>
+
+<section class="chapter" id="ch13">
+  <h2 class="ch-title"><span class="cnum">第 13 章</span>Vertex Shader</h2>
+  <p class="ch-lead">顶点着色器对每个顶点执行一次，决定它最终出现在屏幕的哪个位置。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解 position 与 gl_Position，掌握四个坐标空间与顶点变换，能写简单的顶点变形。</div>
+
+  <h3>1. position 与 gl_Position</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 最经典的顶点着色器</span>
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(position, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>逐行看：<code>position</code> 是 Three.js 传入的顶点原始位置（模型空间）；<code>modelViewMatrix</code> 把它变到观察空间；<code>projectionMatrix</code> 再变到裁剪空间；结果赋给内置变量 <code>gl_Position</code>——这是 Vertex Shader 唯一必须输出的东西。</p>
+
+  <h3>2. 四个坐标空间（插图）</h3>
+  <figure class="figure">
+    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><marker id="cArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker></defs>
+      <text x="380" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">顶点经过的四个空间</text>
+      <g text-anchor="middle" font-size="12">
+        <rect x="24" y="56" width="150" height="64" rx="10" fill="#ecfdf5" stroke="#10b981"/><text x="99" y="82" font-weight="700" fill="#065f46">模型空间</text><text x="99" y="102" font-size="10.5" fill="#047857">物体自己坐标系</text>
+        <line x1="176" y1="88" x2="210" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="213" y="56" width="150" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6"/><text x="288" y="82" font-weight="700" fill="#1e40af">世界空间</text><text x="288" y="102" font-size="10.5" fill="#1d4ed8">场景中的绝对位置</text>
+        <line x1="365" y1="88" x2="399" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="402" y="56" width="150" height="64" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/><text x="477" y="82" font-weight="700" fill="#5b21b6">观察空间</text><text x="477" y="102" font-size="10.5" fill="#6d28d9">以相机为原点</text>
+        <line x1="554" y1="88" x2="588" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="591" y="56" width="150" height="64" rx="10" fill="#fdf4ff" stroke="#d946ef"/><text x="666" y="82" font-weight="700" fill="#86198f">裁剪空间</text><text x="666" y="102" font-size="10.5" fill="#a21caf">gl_Position 在这</text>
+      </g>
+      <text x="380" y="152" text-anchor="middle" font-size="12.5" fill="#475569">modelMatrix → viewMatrix → projectionMatrix，Three.js 常把前两个合并为 modelViewMatrix</text>
+      <text x="380" y="176" text-anchor="middle" font-size="11.5" fill="#6b7280">最后 GPU 做透视除法（除以 w）并映射到屏幕坐标</text>
+    </svg>
+    <figcaption><b>图 13-1</b>　gl_Position 处于裁剪空间。理解这条链，就不会再对那行矩阵乘法感到神秘。</figcaption>
+  </figure>
+
+  <h3>3. 顶点变形示例</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 用时间让顶点上下起伏</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec3</span> p = position;
+    p.y += sin(p.x * <span class="tk-num">3.0</span> + uTime) * <span class="tk-num">0.2</span>; <span class="tk-com">// 按 x 位置和时间抬高 y</span>
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(p, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>这里没有直接改 <code>position</code>（它是只读输入），而是复制到 <code>p</code> 再修改，得到波浪起伏的效果。<code>uTime</code> 是从 JavaScript 传进来的时间（第 16 章）。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>忘记给 <code>gl_Position</code> 赋值会导致图元消失或画面异常；<code>position</code> 是内置只读输入，不能直接把变换结果写回它——先复制到新变量。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>把 <code>sin</code> 改成 <code>cos</code>，或把系数 <code>0.2</code> 加大，观察球体/平面的形变有什么变化。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>第 23 章"Shader 动画"和第 2 个项目"波浪平面"就是这行代码的完整应用。</div>
+  <div class="ch-nav"><a href="#ch12">← 第 12 章</a><a href="#ch14">第 14 章 · Fragment Shader →</a></div>
+</section>
+
+<section class="chapter" id="ch14">
+  <h2 class="ch-title"><span class="cnum">第 14 章</span>Fragment Shader</h2>
+  <p class="ch-lead">片元着色器对每个像素执行一次，决定它最终的颜色。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解片元与像素的区别、gl_FragColor、颜色混合，能根据坐标生成颜色。</div>
+
+  <h3>1. 片元 ≠ 像素</h3>
+  <p>光栅化把三角形切成很多 smaller 单元，每个单元叫<strong>片元（fragment）</strong>，它可能对应一个屏幕像素，也可能是超采样/多重采样里的一个子采样点。Fragment Shader 处理的是片元，经过测试和混合后，才成为屏幕上的像素。</p>
+
+  <h3>2. gl_FragColor 与 RGBA</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 根据屏幕坐标生成颜色</span>
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec2</span> uv = gl_FragCoord.xy / uResolution; <span class="tk-com">// 归一化屏幕坐标 0-1</span>
+    gl_FragColor = <span class="tk-ty">vec4</span>(uv.x, uv.y, <span class="tk-num">0.5</span>, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p><code>gl_FragColor</code> 是 Fragment Shader 唯一必须输出的内置变量，类型为 vec4：R、G、B、Alpha，取值 0.0–1.0。上面代码用屏幕坐标当颜色，会得到左下黑、右上黄的渐变。</p>
+
+  <h3>3. 颜色的来源</h3>
+  <p>每个片元获得颜色的常见途径：纯色常量、UV/屏幕坐标计算、纹理采样（第 19 章）、从 Vertex Shader 传来的 Varying 插值（第 17 章）、光照计算（第 26 章）。实际项目里往往是几者叠加。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>Fragment Shader 忘记声明 <code>precision</code> 会报 "No precision specified"；输出颜色分量超过 1.0 会被截断（clamp）到 1.0。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>gl_FragCoord</code> 做左右渐变：左半屏红、右半屏蓝，中间平滑过渡（提示：用 <code>mix</code>）。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>Vertex 与 Fragment 的分工是全书主线的分水岭：第 15–17 章讲两者之间怎么传数据，第 21 章讲怎么把它们装进 Three.js 材质。</div>
+  <div class="ch-nav"><a href="#ch13">← 第 13 章</a><a href="#ch15">第 15 章 · Attribute →</a></div>
+</section>
+
+<!-- ============ 第五阶段 ============ -->
+<div class="stage-title"><div class="ic">🔄</div><div><div class="sn">STAGE 05</div><h2>Shader 数据传递</h2><div class="sd">Attribute / Uniform / Varying——三种通道，搞清楚数据怎么进出 Shader</div></div></div>
+
+<section class="chapter" id="ch15">
+  <h2 class="ch-title"><span class="cnum">第 15 章</span>Attribute</h2>
+  <p class="ch-lead">Attribute 是每个顶点各自不同的数据，从几何体传入 Vertex Shader。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解顶点属性的概念，认识 position / normal / uv，会定义自定义顶点属性。</div>
+
+  <h3>1. 什么是 Attribute</h3>
+  <p>Attribute（顶点属性）是<strong>绑定在每个顶点上的数据</strong>——每个顶点都有一份，彼此不同。Three.js 的几何体自带三个常用属性：</p>
+  <ul>
+    <li><code>position</code>：顶点位置</li>
+    <li><code>normal</code>：顶点法线（光照用）</li>
+    <li><code>uv</code>：纹理坐标（第 18 章）</li>
+  </ul>
+  <p>在 ShaderMaterial 里，这些属性由 Three.js 自动声明，你直接使用即可；在 RawShaderMaterial 里需要自己声明（第 22 章）。</p>
+
+  <h3>2. 三种数据通道对比（核心插图）</h3>
+  <figure class="figure">
+    <svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><marker id="dArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#475569"/></marker></defs>
+      <text x="380" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">三种数据通道：谁能进哪个 Shader</text>
+      <!-- Attribute -->
+      <g font-size="12">
+        <rect x="30" y="52" width="150" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="105" y="76" text-anchor="middle" font-weight="800" fill="#065f46">Attribute</text>
+        <text x="105" y="96" text-anchor="middle" font-size="10.5" fill="#047857">每个顶点一份</text>
+        <line x1="182" y1="82" x2="300" y2="82" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <rect x="303" y="52" width="160" height="60" rx="10" fill="url(#vsG2)" stroke="#3b82f6"/>
+        <text x="383" y="76" text-anchor="middle" font-weight="800" fill="#1e40af">Vertex Shader</text>
+        <text x="383" y="96" text-anchor="middle" font-size="10.5" fill="#1d4ed8">只能在这里读</text>
+        <text x="530" y="86" font-size="11" fill="#6b7280">position / normal / uv / 自定义</text>
+      </g>
+      <!-- Uniform -->
+      <g font-size="12">
+        <rect x="30" y="132" width="150" height="60" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+        <text x="105" y="156" text-anchor="middle" font-weight="800" fill="#9a3412">Uniform</text>
+        <text x="105" y="176" text-anchor="middle" font-size="10.5" fill="#c2410c">全体共享一份</text>
+        <line x1="182" y1="162" x2="300" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <line x1="182" y1="162" x2="300" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <rect x="303" y="102" width="160" height="56" rx="10" fill="url(#vsG2)" stroke="#3b82f6"/>
+        <text x="383" y="126" text-anchor="middle" font-weight="800" fill="#1e40af">Vertex Shader</text>
+        <rect x="303" y="190" width="160" height="56" rx="10" fill="url(#fsG2)" stroke="#c026d3"/>
+        <text x="383" y="214" text-anchor="middle" font-weight="800" fill="#86198f">Fragment Shader</text>
+        <text x="530" y="168" font-size="11" fill="#6b7280">uTime / uColor / uMatrix 等</text>
+        <text x="530" y="186" font-size="10.5" fill="#6b7280">两个 Shader 都能读</text>
+      </g>
+      <!-- Varying -->
+      <g font-size="12">
+        <rect x="303" y="256" width="160" height="28" rx="8" fill="#f5f3ff" stroke="#8b5cf6"/>
+        <text x="383" y="274" text-anchor="middle" font-weight="800" fill="#5b21b6">Varying（插值传递）</text>
+        <line x1="383" y1="256" x2="383" y2="248" stroke="#7c3aed" stroke-width="2" marker-end="url(#dArr)"/>
+        <text x="530" y="274" font-size="11" fill="#6b7280">Vertex 写 → Fragment 读（第 17 章）</text>
+      </g>
+      <defs>
+        <linearGradient id="vsG2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="fsG2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fae8ff"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient>
+      </defs>
+    </svg>
+    <figcaption><b>图 15-1</b>　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。</figcaption>
+  </figure>
+
+  <h3>3. 自定义顶点属性</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 读取自定义属性（ShaderMaterial 需手动声明）</span>
+<span class="tk-kw">attribute</span> <span class="tk-kw">float</span> aHeight;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec3</span> p = position + <span class="tk-ty">vec3</span>(<span class="tk-num">0.0</span>, aHeight, <span class="tk-num">0.0</span>);
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(p, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>思考：如果想让球体的每个顶点有随机的高低起伏，这个"随机高度"该用 Attribute、Uniform 还是 Varying？（答案见下一章对比。）</div>
+  <div class="ch-nav"><a href="#ch14">← 第 14 章</a><a href="#ch16">第 16 章 · Uniform →</a></div>
+</section>
+
+<section class="chapter" id="ch16">
+  <h2 class="ch-title"><span class="cnum">第 16 章</span>Uniform</h2>
+  <p class="ch-lead">Uniform 是从 JavaScript 传进 Shader 的"全局开关"，一次设置，全体顶点/像素共享。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 Uniform 的声明与 JS 端传值，特别是时间 uTime 驱动动画。</div>
+
+  <h3>1. 什么是 Uniform</h3>
+  <p>Uniform 是<strong>一次绘制调用中保持恒定、所有顶点和片元共享</strong>的数据。它适合传递时间、颜色、矩阵、鼠标位置这类"整体参数"。和 Attribute 的关键区别：<strong>Attribute 每顶点不同，Uniform 全体相同</strong>（回看图 15-1）。</p>
+
+  <h3>2. 两端写法</h3>
+<pre><code class="glsl"><span class="lang">GLSL · Shader 端声明 Uniform</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">uniform</span> <span class="tk-ty">vec3</span>  uColor;
+<span class="tk-kw">uniform</span> <span class="tk-ty">mat4</span>  uProjectionMatrix;</code></pre>
+<pre><code class="js"><span class="lang">JavaScript · Three.js 端传值</span>
+<span class="tk-kw">const</span> uniforms = {
+  uTime:  { value: <span class="tk-num">0</span> },
+  uColor: { value: <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.Color(<span class="tk-str">'#3399ff'</span>) }
+};
+<span class="tk-kw">const</span> material = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
+
+<span class="tk-com">// 每帧更新时间</span>
+<span class="tk-kw">function</span> <span class="tk-fn">animate</span>(t) {
+  uniforms.uTime.value = t * <span class="tk-num">0.001</span>;
+  renderer.render(scene, camera);
+}</code></pre>
+  <p>Shader 里 <code>uniform float uTime;</code> 声明，JS 里 <code>uniforms.uTime.value</code> 赋值，每帧更新 <code>value</code> 就能驱动动画。命名习惯加 <code>u</code> 前缀，一眼认出是 Uniform。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>在 Shader 里声明了 Uniform 但 JS 端没传值，或名字拼错，Uniform 会是默认值，动画"不动"。检查两端名字是否完全一致。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>传一个 <code>uColor</code> 进去，在 Fragment Shader 里用它替换固定颜色，然后用 JS 做个按钮切换颜色。</div>
+  <div class="ch-nav"><a href="#ch15">← 第 15 章</a><a href="#ch17">第 17 章 · Varying →</a></div>
+</section>
+
+<section class="chapter" id="ch17">
+  <h2 class="ch-title"><span class="cnum">第 17 章</span>Varying</h2>
+  <p class="ch-lead">Varying 是 Vertex Shader 传给 Fragment Shader 的桥梁，中间会做插值。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解 Varying 的"顶点写出、片元读入、中间插值"机制，会用 UV 生成渐变。</div>
+
+  <h3>1. 什么是 Varying 与插值</h3>
+  <p>Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。</p>
+  <figure class="figure">
+    <svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><marker id="iArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker></defs>
+      <text x="350" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">Varying 插值：顶点的值在片元间平滑过渡</text>
+      <circle cx="120" cy="70" r="9" fill="#ef4444"/><text x="120" y="55" text-anchor="middle" font-size="11" fill="#b91c1c">顶点A：红 (1,0,0)</text>
+      <circle cx="580" cy="70" r="9" fill="#3b82f6"/><text x="580" y="55" text-anchor="middle" font-size="11" fill="#1d4ed8">顶点B：蓝 (0,0,1)</text>
+      <line x1="130" y1="72" x2="570" y2="72" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+      <rect x="130" y="68" width="110" height="8" fill="#ef4444"/>
+      <rect x="350" y="68" width="110" height="8" fill="#8b5cf6"/>
+      <rect x="460" y="68" width="110" height="8" fill="#3b82f6"/>
+      <g font-size="10.5" fill="#64748b" text-anchor="middle">
+        <text x="185" y="100">片元读到偏红</text><text x="405" y="100">中间读到紫</text><text x="515" y="100">偏蓝</text>
+      </g>
+      <text x="350" y="140" text-anchor="middle" font-size="12.5" fill="#475569">Vertex 里 vColor = 顶点颜色 → Fragment 里 gl_FragColor = vColor</text>
+      <text x="350" y="163" text-anchor="middle" font-size="11.5" fill="#6b7280">两个顶点之间的每个片元自动得到插值颜色，于是产生平滑渐变</text>
+    </svg>
+    <figcaption><b>图 17-1</b>　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。</figcaption>
+  </figure>
+
+  <h3>2. 两端写法</h3>
+<pre><code class="glsl"><span class="lang">GLSL · Vertex Shader（写出）</span>
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    vUv = uv;  <span class="tk-com">// 把顶点 uv 传给片元</span>
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(position, <span class="tk-num">1.0</span>);
+}</code></pre>
+<pre><code class="glsl"><span class="lang">GLSL · Fragment Shader（读入）</span>
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    gl_FragColor = <span class="tk-ty">vec4</span>(vUv.x, vUv.y, <span class="tk-num">0.5</span>, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>注意两端都要声明<strong>同名同类型</strong>的 <code>varying vec2 vUv;</code>。习惯用 <code>v</code> 前缀表示 Varying。</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>两端 Varying 名字或类型不一致会导致链接失败或画面异常；Vertex 里没给它赋值，片元读到的就是未定义值。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 Varying 传顶点法线到片元，配合第 9 章的点积做一个简单的明暗渐变。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>三通道对比到此完整：Attribute（每顶点、Vertex 读）、Uniform（全局、两端读）、Varying（Vertex→Fragment 插值）。这是读懂任何 Shader 的钥匙。</div>
+  <div class="ch-nav"><a href="#ch16">← 第 16 章</a><a href="#ch18">第 18 章 · UV 坐标 →</a></div>
+</section>
+
+<!-- ============ 第六阶段 ============ -->
+<div class="stage-title"><div class="ic">🖼️</div><div><div class="sn">STAGE 06</div><h2>纹理与图形生成</h2><div class="sd">用 UV 和程序化方法，不靠图片也能生成丰富图形</div></div></div>
+
+<section class="chapter" id="ch18">
+  <h2 class="ch-title"><span class="cnum">第 18 章</span>UV 坐标</h2>
+  <p class="ch-lead">UV 是贴在游戏模型表面的一张"地图坐标"，把一张图片规规矩矩贴到 3D 物体上全靠它。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解 UV 的作用与范围，会用 UV 做渐变、偏移和滚动动画。</div>
+
+  <h3>1. 什么是 UV</h3>
+  <p>U 和 V 是纹理坐标的两个轴（为了避免和 3D 的 x/y/z 混淆，故意取名 u/v）。它把一张 2D 图片的每个位置和模型表面的每个顶点一一对应起来。UV 通常从 <code>(0,0)</code> 到 <code>(1,1)</code>：<code>(0,0)</code> 是图片左下角，<code>(1,1)</code> 是右上角。</p>
+  <figure class="figure">
+    <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><linearGradient id="uvImg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fde68a"/><stop offset=".5" stop-color="#f472b6"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+      <marker id="uArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs>
+      <text x="360" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">UV：把一张 2D 贴图铺到 3D 平面上</text>
+      <!-- 纹理图 -->
+      <rect x="60" y="50" width="150" height="150" rx="6" fill="url(#uvImg)" stroke="#94a3b8" stroke-width="2"/>
+      <g font-size="10.5" fill="#334155" text-anchor="middle">
+        <text x="60" y="215">(0,0)</text><text x="210" y="215">(1,0)</text>
+        <text x="60" y="42">（左下）</text><text x="210" y="42">u →</text>
+      </g>
+      <text x="135" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="text-shadow:0 1px 3px #000">纹理图片</text>
+      <line x1="225" y1="125" x2="300" y2="125" stroke="#475569" stroke-width="2" marker-end="url(#uArr)"/>
+      <text x="262" y="115" text-anchor="middle" font-size="10.5" fill="#64748b">按 UV 映射</text>
+      <!-- 3D 平面 -->
+      <polygon points="360,170 520,140 560,80 400,110" fill="url(#uvImg)" stroke="#64748b" stroke-width="2" opacity=".92"/>
+      <g font-size="10.5" fill="#334155">
+        <text x="352" y="185">uv(0,0)</text><text x="520" y="160">uv(1,0)</text>
+        <text x="556" y="72">uv(1,1)</text><text x="380" y="104">uv(0,1)</text>
+      </g>
+      <text x="460" y="215" text-anchor="middle" font-size="11.5" fill="#475569">平面的四个顶点各带一个 UV 坐标</text>
+      <text x="620" y="130" text-anchor="middle" font-size="11.5" fill="#6b7280">v</text>
+      <line x1="620" y1="180" x2="620" y2="90" stroke="#475569" stroke-width="1.5" marker-end="url(#uArr)"/>
+    </svg>
+    <figcaption><b>图 18-1</b>　UV 是模型的"贴图坐标"。在 Shader 里，<code>vUv</code> 从 0 到 1，天然适合做渐变和图案。</figcaption>
+  </figure>
+
+  <h3>2. 用 UV 做渐变与动画</h3>
+<pre><code class="glsl"><span class="lang">GLSL · UV 渐变 + 滚动</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec2</span> uv = vUv + <span class="tk-ty">vec2</span>(uTime * <span class="tk-num">0.1</span>, <span class="tk-num">0.0</span>); <span class="tk-com">// UV 随时间右移</span>
+    gl_FragColor = <span class="tk-ty">vec4</span>(uv.x, uv.y, <span class="tk-num">0.5</span>, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>给 UV 加时间偏移，渐变就会滚动。配合第 11 章的 <code>fract()</code> 可以做成无限循环的流动效果。</p>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>fract(vUv.y * 5.0 - uTime)</code> 做一条条向上流动的水平扫描线。</div>
+  <div class="ch-nav"><a href="#ch17">← 第 17 章</a><a href="#ch19">第 19 章 · 纹理采样 →</a></div>
+</section>
+
+<section class="chapter" id="ch19">
+  <h2 class="ch-title"><span class="cnum">第 19 章</span>纹理采样</h2>
+  <p class="ch-lead">有了 UV，就能用它在 Shader 里读取一张图片的颜色。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 sampler2D 与 texture2D()，理解纹理过滤与重复。</div>
+
+  <h3>1. sampler2D 与 texture2D()</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 读取纹理颜色</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">sampler2D</span> uTexture;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec4</span> texColor = texture2D(uTexture, vUv); <span class="tk-com">// 按 uv 采样纹理</span>
+    gl_FragColor = texColor;
+}</code></pre>
+  <p><code>sampler2D</code> 是纹理采样器类型（Uniform 的一种），<code>texture2D(纹理, uv)</code> 返回该 UV 位置的 RGBA 颜色。JS 端把图片纹理传给 <code>uTexture.value</code> 即可。</p>
+
+  <h3>2. 纹理过滤与重复</h3>
+  <ul>
+    <li><strong>过滤</strong>：纹理被放大/缩小时如何处理像素——最近邻（硬边）vs 线性（平滑）。Three.js 里用 <code>texture.magFilter</code>/<code>minFilter</code> 设置。</li>
+    <li><strong>重复</strong>：UV 超出 0–1 时如何平铺——<code>RepeatWrapping</code>（重复）或 <code>ClampToEdgeWrapping</code>（拉伸边缘）。</li>
+  </ul>
+  <p>采样结果可以和其它颜色混合：<code>vec3 final = texColor.rgb * uColor;</code> 就能给贴图染色。</p>
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>纹理是空的原因通常是：图片没加载完、路径错误、或采样器 Uniform 没传值。检查 <code>uTexture.value</code> 是否为有效 THREE.Texture。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>采样一张纹理后，把它的颜色乘上一个 uColor，做成可实时换色的贴图效果。</div>
+  <div class="ch-nav"><a href="#ch18">← 第 18 章</a><a href="#ch20">第 20 章 · 程序化图形 →</a></div>
+</section>
+
+<section class="chapter" id="ch20">
+  <h2 class="ch-title"><span class="cnum">第 20 章</span>程序化图形</h2>
+  <p class="ch-lead">不加载任何图片，纯靠数学在 Shader 里"画出"圆、矩形和图案。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解"根据坐标算颜色"的思维，掌握距离场画图形的基本方法。</div>
+
+  <h3>1. 根据坐标生成图形</h3>
+  <p>程序化图形的核心思想：<strong>对每个像素，根据它的 UV 坐标算出一个值，再用这个值决定颜色</strong>。比如画一个圆：</p>
+<pre><code class="glsl"><span class="lang">GLSL · 用距离画一个圆</span>
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-kw">float</span> d = length(vUv - <span class="tk-ty">vec2</span>(<span class="tk-num">0.5</span>)); <span class="tk-com">// 到中心距离</span>
+    <span class="tk-kw">float</span> circle = <span class="tk-num">1.0</span> - smoothstep(<span class="tk-num">0.2</span>, <span class="tk-num">0.22</span>, d); <span class="tk-com">// 半径内=1</span>
+    gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-ty">vec3</span>(circle), <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>逐行看：算每个像素到中心的距离 <code>d</code>；用 <code>smoothstep</code> 让 d 小于 0.2 时得 1（白色），大于 0.22 时得 0（黑色），中间平滑过渡（抗锯齿边缘）。这就是一个柔和边缘的圆。</p>
+
+  <h3>2. 距离场的思想</h3>
+  <p>这种"用点到形状的距离来决定颜色"的思路叫<strong>距离场</strong>。它极其强大——换个距离公式就能画矩形、星形、任意图案，还能轻松做融合、布尔运算。第 25 章 SDF 会系统展开。</p>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>把圆改成用 <code>abs(vUv.x-0.5)</code> 和 <code>abs(vUv.y-0.5)</code> 的较大值（<code>max</code>）来画一个正方形。</div>
+  <div class="ch-nav"><a href="#ch18">← 第 18 章</a><a href="#ch21">第 21 章 · ShaderMaterial →</a></div>
+</section>
+
+<!-- ============ 第七阶段 ============ -->
+<div class="stage-title"><div class="ic">🎨</div><div><div class="sn">STAGE 07</div><h2>Three.js 自定义 Shader</h2><div class="sd">把写好的 GLSL 装进 Three.js 材质，驱动真实场景</div></div></div>
+
+<section class="chapter" id="ch21">
+  <h2 class="ch-title"><span class="cnum">第 21 章</span>ShaderMaterial</h2>
+  <p class="ch-lead">终于把 GLSL 接进 Three.js 了——ShaderMaterial 是你自定义着色器的载体。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>会用 ShaderMaterial 配置顶点/片元着色器和 Uniform，理解它与内置材质的区别。</div>
+
+  <h3>1. 完整用法</h3>
+<pre><code class="js"><span class="lang">JavaScript · 创建自定义 Shader 材质</span>
+<span class="tk-kw">const</span> material = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.ShaderMaterial({
+  uniforms: {
+    uTime: { value: <span class="tk-num">0</span> },
+    uColor: { value: <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.Color(<span class="tk-str">'#33aaff'</span>) }
+  },
+  vertexShader: <span class="tk-str">`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `</span>,
+  fragmentShader: <span class="tk-str">`
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      gl_FragColor = vec4(uColor * vUv.y, 1.0);
+    }
+  `</span>,
+  transparent: <span class="tk-kw">true</span>
+});
+<span class="tk-kw">const</span> mesh = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.Mesh(<span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.SphereGeometry(<span class="tk-num">1</span>, <span class="tk-num">64</span>, <span class="tk-num">64</span>), material);</code></pre>
+
+  <h3>2. 与 MeshStandardMaterial 的区别</h3>
+  <table>
+    <tr><th></th><th>MeshStandardMaterial</th><th>ShaderMaterial</th></tr>
+    <tr><td>光照</td><td>内置完整 PBR 光照</td><td>没有，除非你自己写</td></tr>
+    <tr><td>可控性</td><td>调参数</td><td>完全掌控每一行</td></tr>
+    <tr><td>内置变量</td><td>封装好</td><td>自动注入 position/uv/矩阵等</td></tr>
+    <tr><td>适合</td><td>常规真实材质</td><td>特殊视觉、动画、特效</td></tr>
+  </table>
+  <p>注意：ShaderMaterial 会<strong>自动帮你声明</strong> <code>position</code>、<code>uv</code>、<code>projectionMatrix</code>、<code>modelViewMatrix</code> 等常用变量，所以你不用自己写 <code>attribute vec3 position;</code>——如果重复声明反而会报错。（这正是 RawShaderMaterial 的区别，下一章。）</p>
+
+  <div class="box warn"><div class="bt"><span class="em">⚠</span>常见错误</div>在 ShaderMaterial 里重复声明 <code>position</code>/<code>uv</code>/内置矩阵，会报 "redefinition" 错误。要用原始写法请看第 22 章。</div>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>把上面代码贴进一个 Vite + Three.js 项目，运行起来，改 uColor 和 <code>vUv.y</code> 的系数看效果。</div>
+  <div class="ch-nav"><a href="#ch20">← 第 20 章</a><a href="#ch22">第 22 章 · RawShaderMaterial →</a></div>
+</section>
+
+<section class="chapter" id="ch22">
+  <h2 class="ch-title"><span class="cnum">第 22 章</span>RawShaderMaterial</h2>
+  <p class="ch-lead">如果你想要"纯净"的 GLSL、自己掌控每一个声明，就用 RawShaderMaterial。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解它与 ShaderMaterial 的区别，能独立声明 attribute/uniform 写完整着色器。</div>
+
+  <h3>1. 两者的核心区别</h3>
+  <p>ShaderMaterial 会自动注入一堆内置声明，方便但"看不见"；RawShaderMaterial <strong>什么都不帮你加</strong>，所有 <code>attribute</code>、<code>uniform</code>、<code>precision</code> 都要你自己写。好处是完全透明、可移植到非 Three.js 环境。</p>
+<pre><code class="glsl"><span class="lang">GLSL · RawShaderMaterial 需要自己声明一切</span>
+<span class="tk-com">// 顶点着色器</span>
+<span class="tk-kw">precision</span> <span class="tk-kw">highp</span> <span class="tk-ty">float</span>;
+<span class="tk-kw">attribute</span> <span class="tk-ty">vec3</span> position;
+<span class="tk-kw">attribute</span> <span class="tk-ty">vec2</span> uv;
+<span class="tk-kw">uniform</span> <span class="tk-ty">mat4</span> projectionMatrix;
+<span class="tk-kw">uniform</span> <span class="tk-ty">mat4</span> modelViewMatrix;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(position, <span class="tk-num">1.0</span>);
+}</code></pre>
+
+  <div class="box tip"><div class="bt"><span class="em">✦</span>怎么选</div>日常项目用 <strong>ShaderMaterial</strong>（省事、内置光照变量齐全）；想彻底掌控或移植代码时用 <strong>RawShaderMaterial</strong>。初学阶段建议先用 ShaderMaterial。</div>
+  <div class="ch-nav"><a href="#ch21">← 第 21 章</a><a href="#ch23">第 23 章 · Shader 动画 →</a></div>
+</section>
+
+<section class="chapter" id="ch23">
+  <h2 class="ch-title"><span class="cnum">第 23 章</span>Three.js Shader 动画</h2>
+  <p class="ch-lead">把 uTime 用起来，让颜色和形状随时间流动——这是所有动态特效的引擎。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握时间驱动动画的套路：JS 传 uTime，Shader 里用 sin/cos 制造周期运动。</div>
+
+  <h3>1. 正弦波动画的标准套路</h3>
+<pre><code class="js"><span class="lang">JavaScript · 每帧更新时间</span>
+<span class="tk-kw">function</span> <span class="tk-fn">animate</span>(time) {
+  material.uniforms.uTime.value = time * <span class="tk-num">0.001</span>;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);</code></pre>
+<pre><code class="glsl"><span class="lang">GLSL · 顶点随时间起伏</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec3</span> p = position;
+    p.z += sin(p.x * <span class="tk-num">4.0</span> + uTime * <span class="tk-num">2.0</span>) * <span class="tk-num">0.15</span>;
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(p, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <p>套路固定：JS 每帧把当前时间写进 <code>uTime</code>；Shader 里用 <code>sin(位置 + uTime)</code> 生成随位置和时间变化的波。改系数可调波长、波速、振幅。</p>
+
+  <h3>2. 三类动画</h3>
+  <ul>
+    <li><strong>顶点动画</strong>：在 Vertex Shader 改位置（波浪、膨胀、抖动）。</li>
+    <li><strong>UV 动画</strong>：在 Fragment Shader 让 <code>uv + uTime</code>（纹理滚动、流动）。</li>
+    <li><strong>颜色动画</strong>：随时间改变颜色参数（呼吸、闪烁、渐变循环）。</li>
+  </ul>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>做一个颜色随时间在红绿蓝之间循环变化的效果（提示：<code>0.5 + 0.5*sin(uTime + 相位)</code> 分别给 RGB 三个通道不同的相位）。</div>
+  <div class="quiz"><div class="qt">✓ 第七阶段自检</div>
+    <details><summary>为什么 ShaderMaterial 里不要重复声明 position？</summary><div class="ans">因为它会自动注入 position/uv/矩阵等声明，重复声明会 redefinition 报错。想自己声明就用 RawShaderMaterial。</div></details>
+    <details><summary>驱动 Shader 动画的三步是什么？</summary><div class="ans">JS 声明 uTime Uniform → 每帧 requestAnimationFrame 里更新 value → Shader 里用 sin/cos(uTime) 做周期变化。</div></details>
+  </div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>时间动画后面会一直用：第 24 章噪声流动、第 27 章流光/扫描、以及第 2/3/5/6 个项目。</div>
+  <div class="ch-nav"><a href="#ch22">← 第 22 章</a><a href="#ch24">第 24 章 · 噪声 Noise →</a></div>
+</section>
+
+<!-- ============ 第八阶段 ============ -->
+<div class="stage-title"><div class="ic">✨</div><div><div class="sn">STAGE 08</div><h2>高级 Shader 技术</h2><div class="sd">噪声、SDF、光照模型与一组可复用特效——从"会写"到"写得好"</div></div></div>
+
+<section class="chapter" id="ch24">
+  <h2 class="ch-title"><span class="cnum">第 24 章</span>噪声函数 Noise</h2>
+  <p class="ch-lead">噪声是程序化生成云雾、地形、流体的核心。它让随机变得"连续自然"。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解随机数与噪声的区别，认识 Hash / Value Noise / Perlin / Simplex / FBM。</div>
+
+  <h3>1. 随机 vs 噪声</h3>
+  <p>纯随机数是散乱的噪点，相邻像素毫无关系；<strong>噪声则是"平滑的随机"</strong>——相邻位置的值接近，远处才不同。这种连续性正是自然界的纹理（云、石头、水波）的特征。</p>
+
+  <h3>2. Hash 函数：伪随机基础</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 经典 Hash</span>
+<span class="tk-kw">float</span> <span class="tk-fn">hash</span>(<span class="tk-ty">vec2</span> p) {
+    <span class="tk-kw">return</span> fract(sin(dot(p, <span class="tk-ty">vec2</span>(<span class="tk-num">127.1</span>, <span class="tk-num">311.7</span>))) * <span class="tk-num">43758.5453</span>);
+}</code></pre>
+  <p>输入一个坐标，输出一个 0–1 的"看起来随机"的数。同样的输入永远得到同样的输出——这是关键，保证画面稳定不闪烁。</p>
+
+  <h3>3. 从 Value Noise 到 FBM</h3>
+  <ul>
+    <li><strong>Value Noise</strong>：把空间分成格子，每个格点一个哈希值，中间用 smoothstep 插值，得到平滑噪声。</li>
+    <li><strong>Gradient / Perlin Noise</strong>：用梯度代替点值，方向性更自然，是经典噪声。</li>
+    <li><strong>Simplex Noise</strong>：Perlin 的改进，计算量更小、无明显方向性。</li>
+    <li><strong>FBM（分形布朗运动）</strong>：把多层不同频率、不同振幅的噪声叠加，得到细节丰富的自然纹理。</li>
+  </ul>
+<pre><code class="glsl"><span class="lang">GLSL · FBM 叠加</span>
+<span class="tk-kw">float</span> <span class="tk-fn">fbm</span>(<span class="tk-ty">vec2</span> p) {
+    <span class="tk-kw">float</span> value = <span class="tk-num">0.0</span>, amp = <span class="tk-num">0.5</span>, freq = <span class="tk-num">1.0</span>;
+    <span class="tk-kw">for</span> (<span class="tk-kw">int</span> i = <span class="tk-num">0</span>; i &lt; <span class="tk-num">5</span>; i++) {
+        value += amp * <span class="tk-fn">noise</span>(p * freq);
+        freq *= <span class="tk-num">2.0</span>;   <span class="tk-com">// 频率翻倍</span>
+        amp  *= <span class="tk-num">0.5</span>;   <span class="tk-com">// 振幅减半</span>
+    }
+    <span class="tk-kw">return</span> value;
+}</code></pre>
+  <p>这就是著名的"octave 叠加"：每层频率更高、振幅更小，叠出来既有大形状又有细节。云雾、地形、流光都靠它。</p>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 <code>fbm(uv * 3.0 + uTime * 0.1)</code> 做一片缓慢流动的云雾；把叠加层数从 3 改到 6，观察细节变化。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>噪声广泛用于第 27 章高级效果（流光、熔岩、水面）和项目 4（星空）、项目 6（全息）。</div>
+  <div class="ch-nav"><a href="#ch23">← 第 23 章</a><a href="#ch25">第 25 章 · SDF →</a></div>
+</section>
+
+<section class="chapter" id="ch25">
+  <h2 class="ch-title"><span class="cnum">第 25 章</span>SDF 有符号距离场</h2>
+  <p class="ch-lead">SDF 用"到形状边界的距离"来描述图形，能轻松做圆角、融合、布尔运算和动画。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解距离场原理，掌握圆/矩形 SDF、平滑融合（smin）与图形组合。</div>
+
+  <h3>1. 什么是 SDF</h3>
+  <p>对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。有了这个距离，画图形就变成"<code>距离 &lt; 0</code> 的地方上色"，而做圆角、描边、融合都变成对距离值的数学操作。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 圆形与矩形 SDF</span>
+<span class="tk-kw">float</span> <span class="tk-fn">sdCircle</span>(<span class="tk-ty">vec2</span> p, <span class="tk-kw">float</span> r) {
+    <span class="tk-kw">return</span> length(p) - r;              <span class="tk-com">// 到圆周的距离</span>
+}
+<span class="tk-kw">float</span> <span class="tk-fn">sdBox</span>(<span class="tk-ty">vec2</span> p, <span class="tk-ty">vec2</span> b) {
+    <span class="tk-ty">vec2</span> d = abs(p) - b;
+    <span class="tk-kw">return</span> length(max(d, <span class="tk-num">0.0</span>)) + min(max(d.x, d.y), <span class="tk-num">0.0</span>);
+}</code></pre>
+
+  <figure class="figure">
+    <svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <text x="360" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">SDF 的威力：距离值可以做布尔运算与平滑融合</text>
+      <g text-anchor="middle" font-size="11.5" fill="#475569">
+        <!-- A -->
+        <circle cx="110" cy="100" r="34" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <circle cx="170" cy="100" r="34" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="140" y="165">两个圆</text>
+        <text x="290" y="80" font-size="13" fill="#6b7280">→</text>
+        <!-- min union -->
+        <path d="M 285 100 A 34 34 0 0 1 353 100 A 34 34 0 0 1 285 100 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="285" cy="100" r="30" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="353" cy="100" r="30" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="319" y="165">min = 并集（硬）</text>
+        <!-- smin -->
+        <path d="M 430 130 Q 480 60 530 130 Q 480 150 430 130 Z" fill="#e9d5ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="450" cy="100" r="28" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="510" cy="100" r="28" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="480" y="165">smin = 平滑融合（软）</text>
+        <!-- max intersection -->
+        <circle cx="620" cy="100" r="32" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <circle cx="660" cy="100" r="32" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <path d="M 628 78 A 32 32 0 0 1 628 122 A 32 32 0 0 1 628 78" fill="#86efac"/>
+        <text x="640" y="165">max = 交集</text>
+      </g>
+      <text x="360" y="205" text-anchor="middle" font-size="12" fill="#6b7280">对距离取 min / max / smin，就得到并集 / 交集 / 圆滑融合</text>
+    </svg>
+    <figcaption><b>图 25-1</b>　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。</figcaption>
+  </figure>
+
+  <h3>2. 平滑融合 smin</h3>
+<pre><code class="glsl"><span class="lang">GLSL · 平滑最小值（融合）</span>
+<span class="tk-kw">float</span> <span class="tk-fn">smin</span>(<span class="tk-kw">float</span> a, <span class="tk-kw">float</span> b, <span class="tk-kw">float</span> k) {
+    <span class="tk-kw">float</span> h = clamp(<span class="tk-num">0.5</span> + <span class="tk-num">0.5</span> * (b - a) / k, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>);
+    <span class="tk-kw">return</span> mix(b, a, h) - k * h * (<span class="tk-num">1.0</span> - h);
+}</code></pre>
+  <p><code>k</code> 控制融合的柔和程度。用它把两个 SDF 距离"平滑地取最小"，两个形状靠近时就会像水滴一样融合在一起。</p>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用两个随时间相向运动的圆 SDF + <code>smin</code>，做一个"水滴融合又分离"的动画。</div>
+  <div class="ch-nav"><a href="#ch24">← 第 24 章</a><a href="#ch26">第 26 章 · 光照与材质 →</a></div>
+</section>
+
+<section class="chapter" id="ch26">
+  <h2 class="ch-title"><span class="cnum">第 26 章</span>光照与材质</h2>
+  <p class="ch-lead">自己在 Shader 里实现光照模型——理解 PBR 材质背后到底在算什么。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 Lambert / Phong / Blinn-Phong / Fresnel，理解金属度与粗糙度。</div>
+
+  <h3>1. Lambert 漫反射</h3>
+  <p>最基础的光照：<code>diffuse = max(dot(N, L), 0.0)</code>，表面正对光最亮，背对光为 0。第 9 章已经见过。</p>
+
+  <h3>2. Phong 与 Blinn-Phong 高光</h3>
+<pre><code class="glsl"><span class="lang">GLSL · Blinn-Phong 高光</span>
+<span class="tk-ty">vec3</span> N = normalize(normal);       <span class="tk-com">// 法线</span>
+<span class="tk-ty">vec3</span> L = normalize(lightDir);    <span class="tk-com">// 指向光</span>
+<span class="tk-ty">vec3</span> V = normalize(viewDir);     <span class="tk-com">// 指向相机</span>
+<span class="tk-ty">vec3</span> H = normalize(L + V);       <span class="tk-com">// 半角向量</span>
+<span class="tk-kw">float</span> spec = pow(max(dot(N, H), <span class="tk-num">0.0</span>), <span class="tk-num">64.0</span>); <span class="tk-com">// 高光</span></code></pre>
+
+  <h3>3. Fresnel 边缘光（重点）</h3>
+  <p>Fresnel 描述"视线越接近掠射角，反射越强"——物体边缘会发亮。它是全息、能量护盾、边缘发光效果的灵魂。</p>
+  <figure class="figure">
+    <svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+      <defs><radialGradient id="frG" cx="40%" cy="35%"><stop stop-color="#0ea5e9" stop-opacity=".15"/><stop offset=".75" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="1" stop-color="#a5f3fc" stop-opacity=".95"/></radialGradient></defs>
+      <text x="350" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">Fresnel：边缘亮、正面暗</text>
+      <circle cx="180" cy="110" r="62" fill="url(#frG)" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="180" y="200" text-anchor="middle" font-size="11.5" fill="#475569">球体：边缘一圈青色光</text>
+      <text x="360" y="95" text-anchor="middle" font-size="13" fill="#6b7280">→</text>
+      <text x="450" y="90" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0e7490">fresnel = pow(1.0 - dot(N, V), power)</text>
+      <text x="450" y="120" text-anchor="middle" font-size="11" fill="#64748b">正对相机 dot≈1 → 值≈0（暗）</text>
+      <text x="450" y="140" text-anchor="middle" font-size="11" fill="#64748b">边缘 dot≈0 → 值≈1（亮）</text>
+    </svg>
+    <figcaption><b>图 26-1</b>　Fresnel 用 <code>pow(1.0 - dot(N, V), power)</code> 让边缘发光，是项目 3、6 的核心技术。</figcaption>
+  </figure>
+
+  <h3>4. PBR 简述</h3>
+  <p>现代 PBR（基于物理的渲染）用<strong>金属度(metalness)</strong>和<strong>粗糙度(roughness)</strong>两个参数描述材质：金属度决定像金属还是非金属，粗糙度决定表面光滑程度（高光是锐利还是弥散）。Three.js 的 <code>MeshStandardMaterial</code> 就是完整 PBR 实现；自己写 Shader 时可以按需简化。</p>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>用 Fresnel 公式给一个球加边缘光，把 <code>power</code> 从 2 调到 5，观察光带是变宽还是变窄。</div>
+  <div class="ch-nav"><a href="#ch25">← 第 25 章</a><a href="#ch27">第 27 章 · 高级渲染效果 →</a></div>
+</section>
+
+<section class="chapter" id="ch27">
+  <h2 class="ch-title"><span class="cnum">第 27 章</span>高级渲染效果</h2>
+  <p class="ch-lead">把前面的技术组合起来，做一组可直接复用的特效。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>认识扫描线、边缘发光、全息、流光、水面、星空、能量护盾、科技 HUD 的实现思路。</div>
+
+  <h3>特效实现思路速查</h3>
+  <table>
+    <tr><th>特效</th><th>关键技术</th></tr>
+    <tr><td>扫描线</td><td><code>fract(uv.y * N - uTime)</code> + 窄带高亮</td></tr>
+    <tr><td>边缘发光</td><td>Fresnel（第 26 章）</td></tr>
+    <tr><td>全息效果</td><td>Fresnel + 扫描线 + 半透明 + 颜色抖动</td></tr>
+    <tr><td>流光</td><td>沿 UV 方向移动的高亮带 + <code>smoothstep</code></td></tr>
+    <tr><td>水面</td><td>多层 sin 波纹 + 法线扰动 + Fresnel</td></tr>
+    <tr><td>熔岩</td><td>FBM 噪声 + 阈值分色（暗岩石/亮岩浆）</td></tr>
+    <tr><td>星空</td><td>Hash 随机点 + 噪声 + 闪烁</td></tr>
+    <tr><td>能量护盾</td><td>Fresnel + 噪声 + 六边形网格 + 碰撞涟漪</td></tr>
+    <tr><td>科技 HUD</td><td>SDF 线条 + 网格 + 扫描 + 发光叠加</td></tr>
+  </table>
+<pre><code class="glsl"><span class="lang">GLSL · 流光带（沿 y 方向移动的高亮）</span>
+<span class="tk-kw">float</span> flow = fract(vUv.y - uTime * <span class="tk-num">0.3</span>);
+<span class="tk-kw">float</span> band = smoothstep(<span class="tk-num">0.0</span>, <span class="tk-num">0.1</span>, flow) * (<span class="tk-num">1.0</span> - smoothstep(<span class="tk-num">0.1</span>, <span class="tk-num">0.2</span>, flow));
+<span class="tk-ty">vec3</span> color = baseColor + band * glowColor;</code></pre>
+
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>选一个特效（推荐流光），结合 FBM 噪声给它加上"粗细不均"的变化，让它更自然。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>这些特效会在第十阶段的 6 个项目里完整落地。到这里你已经具备"看懂任何 Shader 特效代码"的能力了。</div>
+  <div class="ch-nav"><a href="#ch26">← 第 26 章</a><a href="#ch28">第 28 章 · Shader 调试 →</a></div>
+</section>
+
+<!-- ============ 第九阶段 ============ -->
+<div class="stage-title"><div class="ic">🔧</div><div><div class="sn">STAGE 09</div><h2>工程与性能优化</h2><div class="sd">能写还要能修、能跑得快——从能用到好用</div></div></div>
+
+<section class="chapter" id="ch28">
+  <h2 class="ch-title"><span class="cnum">第 28 章</span>Shader 调试</h2>
+  <p class="ch-lead">Shader 看不到 console.log，调试有它独特的方法。这一章帮你快速定位问题。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>会读编译错误，能排查类型错误、Uniform 不生效、坐标空间错误与颜色异常。</div>
+
+  <h3>1. 编译错误怎么看</h3>
+  <p>Shader 编译失败时，Three.js 会在浏览器控制台打印 <code>THREE.WebGLProgram: Shader Error</code>，通常带行号。定位方法：</p>
+  <ul>
+    <li>看报错行号和提示（如 <code>'x' : undeclared identifier</code> = 变量没声明）。</li>
+    <li>检查分号、括号、精度声明、类型匹配。</li>
+    <li>把出错变量临时输出成颜色（如 <code>gl_FragColor = vec4(vUv, 0, 1)</code>），可视化它到底是多少。</li>
+  </ul>
+
+  <h3>2. 常见问题速查</h3>
+  <table>
+    <tr><th>现象</th><th>可能原因</th></tr>
+    <tr><td>物体全黑/消失</td><td>gl_Position 没赋值；矩阵顺序错了；面被剔除</td></tr>
+    <tr><td>Uniform 一直是默认值</td><td>JS 端名字拼错或没传 value</td></tr>
+    <tr><td>颜色不对</td><td>坐标空间用错；值域不是 0–1；忘了归一化</td></tr>
+    <tr><td>画面闪烁/噪点</td><td>Hash 用了非确定输入；精度不足</td></tr>
+  </table>
+  <div class="box tip"><div class="bt"><span class="em">✦</span>调试技巧</div>"把想看的量输出成颜色"是 Shader 调试第一招：想看 UV 就输出 <code>vec4(vUv,0,1)</code>，想看法线就输出 <code>vec4(normal*0.5+0.5,1)</code>（加 0.5 映射到 0–1）。</div>
+  <div class="ch-nav"><a href="#ch27">← 第 27 章</a><a href="#ch29">第 29 章 · 性能优化 →</a></div>
+</section>
+
+<section class="chapter" id="ch29">
+  <h2 class="ch-title"><span class="cnum">第 29 章</span>Shader 性能优化</h2>
+  <p class="ch-lead">Shader 对每一像素都运行，一点点浪费会被放大 millions 倍。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>理解主要性能开销来源：分支、纹理采样、精度、overdraw、移动设备兼容性。</div>
+
+  <h3>优化要点</h3>
+  <ul>
+    <li><strong>减少分支</strong>：能用 <code>step</code>/<code>mix</code> 就不用 <code>if</code>（第 11 章）。</li>
+    <li><strong>控制循环</strong>：固定且尽量小的次数，避免嵌套。</li>
+    <li><strong>纹理采样昂贵</strong>：减少采样次数，能算出来的就别采样。</li>
+    <li><strong>精度够用就好</strong>：移动端用 <code>mediump</code> 而非 <code>highp</code>。</li>
+    <li><strong>减少 Varying 数量</strong>：每个插值都有成本。</li>
+    <li><strong>注意 Overdraw</strong>：半透明物体叠越多层，像素被重复绘制越多。</li>
+    <li><strong>移动端兼容</strong>：避免过高复杂度、注意最大纹理尺寸和循环上限。</li>
+  </ul>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>动手练习</div>把一段含 <code>if</code> 的颜色判断改写成 <code>step</code> 或 <code>mix</code> 实现，对比效果是否一致。</div>
+  <div class="ch-nav"><a href="#ch28">← 第 28 章</a><a href="#ch30">第 30 章 · GLSL ES 3.00 →</a></div>
+</section>
+
+<section class="chapter" id="ch30">
+  <h2 class="ch-title"><span class="cnum">第 30 章</span>GLSL ES 3.00</h2>
+  <p class="ch-lead">当 WebGL2 可用时，现代语法更清晰、能力更强。这一章补齐两套语法的差异。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>学习目标</div>掌握 1.00 → 3.00 的关键变化，能在 Three.js 里配置 GLSL3。</div>
+
+  <h3>1. 关键差异对照</h3>
+  <table>
+    <tr><th>项目</th><th>GLSL ES 1.00</th><th>GLSL ES 3.00</th></tr>
+    <tr><td>版本声明</td><td>无（默认）</td><td><code>#version 300 es</code>（必须第一行）</td></tr>
+    <tr><td>顶点输入</td><td><code>attribute</code></td><td><code>in</code></td></tr>
+    <tr><td>顶点输出</td><td><code>varying</code></td><td><code>out</code></td></tr>
+    <tr><td>片元输入</td><td><code>varying</code></td><td><code>in</code></td></tr>
+    <tr><td>片元输出</td><td><code>gl_FragColor</code></td><td>自定义 <code>out vec4 fragColor;</code></td></tr>
+    <tr><td>纹理采样</td><td><code>texture2D()</code></td><td><code>texture()</code></td></tr>
+  </table>
+<pre><code class="glsl"><span class="lang">GLSL ES 3.00 · 片元着色器示例</span>
+#version 300 es
+<span class="tk-kw">precision</span> <span class="tk-kw">highp</span> <span class="tk-ty">float</span>;
+<span class="tk-kw">in</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">out</span> <span class="tk-ty">vec4</span> fragColor;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    fragColor = <span class="tk-ty">vec4</span>(vUv, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>);
+}</code></pre>
+
+  <h3>2. 在 Three.js 中启用</h3>
+<pre><code class="js"><span class="lang">JavaScript · 使用 GLSL3</span>
+<span class="tk-kw">const</span> material = <span class="tk-kw">new</span> <span class="tk-ty">THREE</span>.ShaderMaterial({
+  glslVersion: <span class="tk-ty">THREE</span>.GLSL3,
+  <span class="tk-com">// vertexShader / fragmentShader 用 3.00 语法写</span>
+});</code></pre>
+  <div class="box tip"><div class="bt"><span class="em">✦</span>选用建议</div>入门和大多数项目用 GLSL ES 1.00 就够（兼容 WebGL1，教程主线）。需要 WebGL2 特性（如整数纹理、更灵活的语法）时再切 3.00。两者概念相通，切换只是语法差异。</div>
+  <div class="quiz"><div class="qt">✓ 第九阶段自检</div>
+    <details><summary>Shader 调试第一招是什么？</summary><div class="ans">把想观察的变量输出成颜色（如 vec4(vUv,0,1)），用可视化代替看不见的数值。</div></details>
+    <details><summary>GLSL ES 3.00 里 gl_FragColor 被什么取代？</summary><div class="ans">自己声明的 out vec4 变量，如 out vec4 fragColor;</div></details>
+  </div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>恭喜走完 30 章理论。接下来第十阶段的 6 个项目，会把分散的知识串成完整作品——那才是真正"能用"的证据。</div>
+  <div class="ch-nav"><a href="#ch29">← 第 29 章</a><a href="#pj1">综合实战 · 项目一 →</a></div>
+</section>
+
+<!-- ============ 第十阶段 ============ -->
+<div class="stage-title"><div class="ic">🏆</div><div><div class="sn">STAGE 10</div><h2>综合实战 · 6 个项目</h2><div class="sd">把分散的知识串成完整作品——每个项目都给出思路与核心代码</div></div></div>
+
+<section class="chapter" id="pj1">
+  <h2 class="ch-title"><span class="cnum">项目一</span>动态渐变球体</h2>
+  <p class="ch-lead">涉及：变量、向量、Uniform、UV、Fragment Shader。最经典的入门作品。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>一个球体表面呈现随时间流动的双色渐变，颜色平滑过渡、缓缓变化。</div>
+  <h3>核心思路</h3>
+  <p>顶点着色器只传递 UV；片元着色器用 <code>mix</code> 在两种颜色间插值，插值系数由 UV 的 y 分量加时间正弦波得到。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 片元着色器（核心）</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">uniform</span> <span class="tk-ty">vec3</span> uColorA;
+<span class="tk-kw">uniform</span> <span class="tk-ty">vec3</span> uColorB;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-kw">float</span> t = <span class="tk-num">0.5</span> + <span class="tk-num">0.5</span> * sin(vUv.y * <span class="tk-num">6.2831</span> + uTime);
+    <span class="tk-ty">vec3</span> color = <span class="tk-fn">mix</span>(uColorA, uColorB, t);
+    gl_FragColor = <span class="tk-ty">vec4</span>(color, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>进阶</div>加第三个颜色，用两段 <code>mix</code> 做三色渐变；或把 <code>sin</code> 换成 FBM 噪声做云雾质感。</div>
+  <div class="ch-nav"><a href="#ch30">← 第 30 章</a><a href="#pj2">项目二 · 波浪平面 →</a></div>
+</section>
+
+<section class="chapter" id="pj2">
+  <h2 class="ch-title"><span class="cnum">项目二</span>动态波浪平面</h2>
+  <p class="ch-lead">涉及：Vertex Shader、正弦函数、顶点变形、时间动画。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>一个网格平面像水面一样起伏波动，可叠加多个方向的波。</div>
+  <h3>核心思路</h3>
+  <p>在顶点着色器里按位置和时间抬高 z（或 y）分量。平面分段数要足够多（如 128×128），波形才平滑。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 顶点着色器（核心）</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-ty">vec3</span> p = position;
+    <span class="tk-kw">float</span> wave1 = sin(p.x * <span class="tk-num">3.0</span> + uTime) * <span class="tk-num">0.2</span>;
+    <span class="tk-kw">float</span> wave2 = sin(p.y * <span class="tk-num">2.0</span> + uTime * <span class="tk-num">1.3</span>) * <span class="tk-num">0.15</span>;
+    p.z += wave1 + wave2;
+    gl_Position = projectionMatrix * modelViewMatrix * <span class="tk-ty">vec4</span>(p, <span class="tk-num">1.0</span>);
+}</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>进阶</div>把两条波换成第 24 章的 FBM，做出更自然的不规则水面；再用法线扰动加高光。</div>
+  <div class="ch-nav"><a href="#pj1">← 项目一</a><a href="#pj3">项目三 · 扫描设备 →</a></div>
+</section>
+
+<section class="chapter" id="pj3">
+  <h2 class="ch-title"><span class="cnum">项目三</span>科技感扫描设备</h2>
+  <p class="ch-lead">涉及：UV、时间 Uniform、渐变、Fresnel 边缘发光。数字孪生常用的科技感效果。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>设备模型表面有自上而下循环的扫描线，边缘泛起青蓝色光晕。</div>
+  <h3>核心思路</h3>
+  <p>扫描线用 <code>fract(uv.y - uTime)</code> 生成窄带；边缘光用 Fresnel（第 26 章）。二者叠加，配合 <code>transparent</code>。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 片元着色器（核心）</span>
+<span class="tk-kw">uniform</span> <span class="tk-kw">float</span> uTime;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec2</span> vUv;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec3</span> vNormal;
+<span class="tk-kw">varying</span> <span class="tk-ty">vec3</span> vViewDir;
+<span class="tk-kw">void</span> <span class="tk-fn">main</span>() {
+    <span class="tk-kw">float</span> scan = fract(vUv.y * <span class="tk-num">3.0</span> - uTime * <span class="tk-num">0.5</span>);
+    <span class="tk-kw">float</span> line = smoothstep(<span class="tk-num">0.95</span>, <span class="tk-num">1.0</span>, scan);
+    <span class="tk-kw">float</span> fres = pow(<span class="tk-num">1.0</span> - max(dot(normalize(vNormal), normalize(vViewDir)), <span class="tk-num">0.0</span>), <span class="tk-num">3.0</span>);
+    <span class="tk-ty">vec3</span> col = <span class="tk-ty">vec3</span>(<span class="tk-num">0.0</span>, <span class="tk-num">0.6</span>, <span class="tk-num">1.0</span>) * (line + fres);
+    gl_FragColor = <span class="tk-ty">vec4</span>(col, max(line, fres) * <span class="tk-num">0.9</span>);
+}</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>进阶</div>让扫描线扫到某处时触发一次亮起（脉冲），模拟"扫描到故障点告警"的效果。</div>
+  <div class="ch-nav"><a href="#pj2">← 项目二</a><a href="#pj4">项目四 · 程序化星空 →</a></div>
+</section>
+
+<section class="chapter" id="pj4">
+  <h2 class="ch-title"><span class="cnum">项目四</span>程序化星空</h2>
+  <p class="ch-lead">涉及：坐标、随机数、噪声、循环。不加载任何贴图生成璀璨星空。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>满天星点随机分布、大小不一、缓慢闪烁，可带星云背景。</div>
+  <h3>核心思路</h3>
+  <p>把屏幕分成网格，每格用 Hash 生成一个随机"星点"位置，用距离画点并让它随时间闪烁；背景叠一层 FBM 当星云。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 片元着色器（核心，节选）</span>
+<span class="tk-ty">vec2</span> grid = vUv * <span class="tk-num">40.0</span>;
+<span class="tk-ty">vec2</span> id = floor(grid);
+<span class="tk-ty">vec2</span> f = fract(grid);
+<span class="tk-ty">vec2</span> starPos = <span class="tk-ty">vec2</span>(<span class="tk-fn">hash</span>(id), <span class="tk-fn">hash</span>(id + <span class="tk-num">1.0</span>));
+<span class="tk-kw">float</span> d = length(f - starPos);
+<span class="tk-kw">float</span> star = smoothstep(<span class="tk-num">0.06</span>, <span class="tk-num">0.0</span>, d);
+<span class="tk-kw">float</span> twinkle = <span class="tk-num">0.5</span> + <span class="tk-num">0.5</span> * sin(uTime * <span class="tk-num">3.0</span> + <span class="tk-fn">hash</span>(id) * <span class="tk-num">6.28</span>);
+gl_FragColor = <span class="tk-ty">vec4</span>(<span class="tk-ty">vec3</span>(star * twinkle), <span class="tk-num">1.0</span>);</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>进阶</div>叠加两层不同密度的星点，用 FBM 加一片淡色星云，做出层次感。</div>
+  <div class="ch-nav"><a href="#pj3">← 项目三</a><a href="#pj5">项目五 · 设备流光 →</a></div>
+</section>
+
+<section class="chapter" id="pj5">
+  <h2 class="ch-title"><span class="cnum">项目五</span>数字孪生设备流光效果</h2>
+  <p class="ch-lead">涉及：模型加载、ShaderMaterial、UV、动态数据传递。最贴近实际工程的项目。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>在设备模型表面有一道流光沿结构流动，流光速度/颜色可由外部数据（如设备状态）实时控制。</div>
+  <h3>核心思路</h3>
+  <p>加载 GLTF 模型后，给关键部件替换成自定义 ShaderMaterial；流光用沿 UV 方向移动的窄高亮带；设备状态（正常/告警）通过 Uniform 传入，改变流光颜色。</p>
+<pre><code class="js"><span class="lang">JavaScript · 用数据驱动流光</span>
+<span class="tk-com">// 设备告警时，把流光变红、加速</span>
+<span class="tk-kw">function</span> <span class="tk-fn">setDeviceState</span>(state) {
+  material.uniforms.uColor.value.set(state === <span class="tk-str">'alarm'</span> ? <span class="tk-str">'#ff3b30'</span> : <span class="tk-str">'#00d4ff'</span>);
+  material.uniforms.uSpeed.value = state === <span class="tk-str">'alarm'</span> ? <span class="tk-num">2.0</span> : <span class="tk-num">0.5</span>;
+}</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>进阶</div>接入真实数据接口，让设备状态变化自动驱动流光——这就是 Shader 在数字孪生里的真实价值。</div>
+  <div class="ch-nav"><a href="#pj4">← 项目四</a><a href="#pj6">项目六 · 全息显示 →</a></div>
+</section>
+
+<section class="chapter" id="pj6">
+  <h2 class="ch-title"><span class="cnum">项目六</span>设备全息显示</h2>
+  <p class="ch-lead">涉及：Fresnel、噪声、透明度、混合效果。压轴的综合大作。</p>
+  <div class="box goal"><div class="bt"><span class="em">◎</span>效果目标</div>设备呈现半透明全息投影质感：边缘发光、表面扫描、轻微噪点抖动、整体通透。</div>
+  <h3>核心思路</h3>
+  <p>把前面所有技术融于一炉：Fresnel（边缘）+ 扫描线（科技感）+ 噪声抖动（全息不稳）+ 半透明混合（通透）。开启 <code>transparent</code> 与 <code>blending: AdditiveBlending</code>（叠加混合会让光感更强）。</p>
+<pre><code class="glsl"><span class="lang">GLSL · 片元着色器（综合，节选）</span>
+<span class="tk-kw">float</span> fres = pow(<span class="tk-num">1.0</span> - max(dot(N, V), <span class="tk-num">0.0</span>), <span class="tk-num">2.5</span>);
+<span class="tk-kw">float</span> scan = <span class="tk-num">0.5</span> + <span class="tk-num">0.5</span> * sin(vUv.y * <span class="tk-num">100.0</span> + uTime * <span class="tk-num">5.0</span>);
+<span class="tk-kw">float</span> noise = <span class="tk-fn">hash</span>(vUv + uTime) * <span class="tk-num">0.15</span>;
+<span class="tk-ty">vec3</span> col = uColor * (fres + scan * <span class="tk-num">0.3</span> + noise);
+<span class="tk-kw">float</span> alpha = clamp(fres + scan * <span class="tk-num">0.2</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.85</span>);
+gl_FragColor = <span class="tk-ty">vec4</span>(col, alpha);</code></pre>
+  <div class="box practice"><div class="bt"><span class="em">✎</span>终极挑战</div>结合项目 3（扫描）、项目 5（数据驱动），做一个"正常时蓝色全息、告警时红色闪烁"的完整设备状态可视化。</div>
+  <div class="box tip"><div class="bt"><span class="em">🔗</span>知识关联</div>这 6 个项目覆盖全书知识点。能独立做出其中 3 个以上，你就已经具备实战能力了。</div>
+  <div class="ch-nav"><a href="#pj5">← 项目五</a><a href="#ending">毕业标准 →</a></div>
+</section>
+
+<!-- ============ 尾声 ============ -->
+<section class="ending" id="ending">
+  <h2>你已经走完了全程 🎉</h2>
+  <p>从"GLSL 是什么"到"独立做出数字孪生全息特效"，30 章 + 6 个项目。但真正的掌握，不在于看完，而在于合上教程后你能做到什么。</p>
+  <p><strong style="color:#7dd3fc">毕业标准：</strong>不靠教程能解释基础语法、独立读懂常见 Shader、能写动画与特效、能分析修复编译错误、能把它用到实际项目。</p>
+  <p style="font-size:13px;margin-top:20px">本教程为单文件离线版 · 插图为矢量 SVG · 在浏览器中按 Ctrl+P 可另存为 PDF</div>
+</section>
+
+</div></main>
+</div>
+
+<script>
+// 代码语法高亮（运行时对 pre code 做简单 token 着色）
+(function(){
+  // 简单可靠的 token 高亮（GLSL / JS 通用）
+  function highlight(code){
+    const kw = /\b(void|return|if|else|for|while|break|const|uniform|attribute|varying|in|out|precision|highp|mediump|lowp|true|false|function|new|let|var)\b/g;
+    const ty = /\b(float|int|bool|vec2|vec3|vec4|mat2|mat3|mat4|sampler2D|THREE)\b/g;
+    const fn = /\b(main|mix|step|smoothstep|clamp|sin|cos|pow|abs|length|normalize|dot|cross|distance|reflect|fract|mod|floor|ceil|min|max|texture2D|hash|fbm|noise|smin|sdCircle|sdBox|requestAnimationFrame)\b/g;
+    const num = /\b(\d+\.\d+|\d+)\b/g;
+    const com = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g;
+    // 先保护注释
+    const comments=[];
+    code = code.replace(com, (m)=>{comments.push(m); return '\u0000COM'+comments.length+'\u0000';});
+    // 保护字符串
+    const strs=[];
+    code = code.replace(/(`[\s\S]*?`|'[^']*'|"[^"]*")/g,(m)=>{strs.push(m); return '\u0000STR'+strs.length+'\u0000';});
+    code = code.replace(kw,'<span class="tk-kw">$1</span>');
+    code = code.replace(ty,'<span class="tk-ty">$1</span>');
+    code = code.replace(fn,'<span class="tk-fn">$1</span>');
+    code = code.replace(num,'<span class="tk-num">$1</span>');
+    code = code.replace(/\u0000STR(\d+)\u0000/g,(m,i)=>'<span class="tk-str">'+strs[i-1]+'</span>');
+    code = code.replace(/\u0000COM(\d+)\u0000/g,(m,i)=>'<span class="tk-com">'+comments[i-1]+'</span>');
+    return code;
+  }
+  document.querySelectorAll('pre code').forEach(el=>{
+    el.innerHTML = highlight(el.textContent);
+  });
+  // 目录高亮 + 阅读进度
+  const links = [...document.querySelectorAll('.toc a')];
+  const sections = links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const prog = document.getElementById('progress');
+  function onScroll(){
+    const y = window.scrollY + 130;
+    let cur = sections[0];
+    for (const s of sections){ if (s.offsetTop <= y) cur = s; }
+    links.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+(cur&&cur.id)));
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (h>0 ? (window.scrollY/h*100) : 0)+'%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('load', onScroll);
+  onScroll();
+  // 点击目录后移动端自动收起
+  links.forEach(a=>a.addEventListener('click',()=>document.querySelector('.toc').classList.remove('open')));
+})();
+</script>
+</body>
+</html>

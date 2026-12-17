@@ -1,0 +1,40 @@
+<svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。</title>
+      <defs><marker id="dArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#475569"/></marker></defs>
+      <text x="380" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">三种数据通道：谁能进哪个 Shader</text>
+      <!-- Attribute -->
+      <g font-size="12">
+        <rect x="30" y="52" width="150" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="105" y="76" text-anchor="middle" font-weight="800" fill="#065f46">Attribute</text>
+        <text x="105" y="96" text-anchor="middle" font-size="10.5" fill="#047857">每个顶点一份</text>
+        <line x1="182" y1="82" x2="300" y2="82" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <rect x="303" y="52" width="160" height="60" rx="10" fill="url(#vsG2)" stroke="#3b82f6"/>
+        <text x="383" y="76" text-anchor="middle" font-weight="800" fill="#1e40af">Vertex Shader</text>
+        <text x="383" y="96" text-anchor="middle" font-size="10.5" fill="#1d4ed8">只能在这里读</text>
+        <text x="530" y="86" font-size="11" fill="#6b7280">position / normal / uv / 自定义</text>
+      </g>
+      <!-- Uniform -->
+      <g font-size="12">
+        <rect x="30" y="132" width="150" height="60" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+        <text x="105" y="156" text-anchor="middle" font-weight="800" fill="#9a3412">Uniform</text>
+        <text x="105" y="176" text-anchor="middle" font-size="10.5" fill="#c2410c">全体共享一份</text>
+        <line x1="182" y1="162" x2="300" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <line x1="182" y1="162" x2="300" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#dArr)"/>
+        <rect x="303" y="102" width="160" height="56" rx="10" fill="url(#vsG2)" stroke="#3b82f6"/>
+        <text x="383" y="126" text-anchor="middle" font-weight="800" fill="#1e40af">Vertex Shader</text>
+        <rect x="303" y="190" width="160" height="56" rx="10" fill="url(#fsG2)" stroke="#c026d3"/>
+        <text x="383" y="214" text-anchor="middle" font-weight="800" fill="#86198f">Fragment Shader</text>
+        <text x="530" y="168" font-size="11" fill="#6b7280">uTime / uColor / uMatrix 等</text>
+        <text x="530" y="186" font-size="10.5" fill="#6b7280">两个 Shader 都能读</text>
+      </g>
+      <!-- Varying -->
+      <g font-size="12">
+        <rect x="303" y="256" width="160" height="28" rx="8" fill="#f5f3ff" stroke="#8b5cf6"/>
+        <text x="383" y="274" text-anchor="middle" font-weight="800" fill="#5b21b6">Varying（插值传递）</text>
+        <line x1="383" y1="256" x2="383" y2="248" stroke="#7c3aed" stroke-width="2" marker-end="url(#dArr)"/>
+        <text x="530" y="274" font-size="11" fill="#6b7280">Vertex 写 → Fragment 读（第 17 章）</text>
+      </g>
+      <defs>
+        <linearGradient id="vsG2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="fsG2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fae8ff"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient>
+      </defs>
+    </svg>

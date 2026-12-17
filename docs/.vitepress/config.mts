@@ -92,6 +92,7 @@ export default defineConfig({
       { text: '开始学习', link: '/01-基础入门/03 · 第一个 3D 场景' },
       { text: 'API 手册', link: '/06-API速查手册/API 01 · 全局约定与常量' },
       { text: '实战案例', link: '/07-实战案例集/案例 00 · 怎么用这些例子' },
+      { text: 'GLSL 教程', link: '/14-GLSL教程/index' },
       { text: '知识关系图', link: '/00-学习路径/05 · 知识关系图' }
     ],
 
@@ -269,6 +270,30 @@ export default defineConfig({
           { text: "17 · 完整实战项目", link: "/05-实战与排错/17 · 完整实战项目" },
           { text: "18 · 常见问题排错", link: "/05-实战与排错/18 · 常见问题排错" },
           { text: "19 · 学习资源与路线", link: "/05-实战与排错/19 · 学习资源与路线" },
+        ]
+      },
+    ]
+  },
+  {
+    text: "专题 · GLSL 系统教程",
+    collapsed: true,
+    items: [
+      {
+        text: "GLSL教程",
+        collapsed: true,
+        items: [
+          { text: "01 · 认识 GLSL 与第一个 Shader", link: "/14-GLSL教程/01 · 认识 GLSL 与第一个 Shader" },
+          { text: "02 · 基础语法：变量、运算、条件、循环与函数", link: "/14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数" },
+          { text: "03 · 向量与矩阵：图形学的语言", link: "/14-GLSL教程/03 · 向量与矩阵：图形学的语言" },
+          { text: "04 · 渲染管线：从顶点到像素", link: "/14-GLSL教程/04 · 渲染管线：从顶点到像素" },
+          { text: "05 · 数据通道：Attribute、Uniform 与 Varying", link: "/14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying" },
+          { text: "06 · UV、纹理与程序化图形", link: "/14-GLSL教程/06 · UV、纹理与程序化图形" },
+          { text: "07 · 在 Three.js 中写 ShaderMaterial", link: "/14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial" },
+          { text: "08 · 噪声、SDF 与光照模型", link: "/14-GLSL教程/08 · 噪声、SDF 与光照模型" },
+          { text: "09 · 调试、性能与 GLSL 3.00", link: "/14-GLSL教程/09 · 调试、性能与 GLSL 3.00" },
+          { text: "10 · 六个综合项目", link: "/14-GLSL教程/10 · 六个综合项目" },
+          { text: "11 · 速查与排错", link: "/14-GLSL教程/11 · 速查与排错" },
+          { text: "99 · 打印版", link: "/14-GLSL教程/99 · 打印版" },
         ]
       },
     ]

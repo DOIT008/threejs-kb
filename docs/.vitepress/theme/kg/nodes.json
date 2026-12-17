@@ -1010,5 +1010,280 @@
   "threeVersion": "r187",
   "status": "published",
   "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "glsl",
+  "title": "GLSL",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "面向 GPU 的着色语言，负责描述顶点如何变换、像素如何着色。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "着色语言",
+   "OpenGL Shading Language"
+  ],
+  "aliases": [
+   "着色语言",
+   "OpenGL Shading Language"
+  ],
+  "articleIds": [
+   "14-GLSL教程/index",
+   "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
+   "14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数",
+   "14-GLSL教程/11 · 速查与排错"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "glsl-vertex",
+  "title": "Vertex Shader",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "顶点着色器：对每个顶点执行一次，负责计算 gl_Position 与顶点输出。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "顶点着色器"
+  ],
+  "aliases": [
+   "顶点着色器"
+  ],
+  "articleIds": [
+   "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
+   "14-GLSL教程/04 · 渲染管线：从顶点到像素",
+   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "glsl-fragment",
+  "title": "Fragment Shader",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "片元着色器：对光栅化后的每个片元执行一次，负责计算 gl_FragColor。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "片元着色器",
+   "像素着色器"
+  ],
+  "aliases": [
+   "片元着色器",
+   "像素着色器"
+  ],
+  "articleIds": [
+   "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
+   "14-GLSL教程/04 · 渲染管线：从顶点到像素",
+   "14-GLSL教程/06 · UV、纹理与程序化图形"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "shader-material",
+  "title": "ShaderMaterial",
+  "type": "api",
+  "categoryId": "rendering-shader",
+  "summary": "Three.js 的自定义材质入口，自动注入内置 attribute、矩阵与常用 uniform。",
+  "difficulty": 3,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "自定义材质"
+  ],
+  "aliases": [
+   "自定义材质"
+  ],
+  "articleIds": [
+   "14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial",
+   "14-GLSL教程/10 · 六个综合项目"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "uniform",
+  "title": "Uniform",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "一次绘制内全局共享的 Shader 输入，常用于时间、颜色和纹理。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "全局变量",
+   "uTime"
+  ],
+  "aliases": [
+   "全局变量",
+   "uTime"
+  ],
+  "articleIds": [
+   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying",
+   "14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial",
+   "14-GLSL教程/10 · 六个综合项目"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "attribute",
+  "title": "Attribute",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "顶点级输入数据，每个顶点一份，只能在 Vertex Shader 中读取。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "顶点属性",
+   "position"
+  ],
+  "aliases": [
+   "顶点属性",
+   "position",
+   "uv"
+  ],
+  "articleIds": [
+   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "varying",
+  "title": "Varying",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "从 Vertex Shader 写出、在三角形内部插值后由 Fragment Shader 读入的通道。",
+  "difficulty": 2,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "插值变量"
+  ],
+  "aliases": [
+   "插值变量"
+  ],
+  "articleIds": [
+   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying",
+   "14-GLSL教程/06 · UV、纹理与程序化图形"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "noise",
+  "title": "Noise 噪声函数",
+  "type": "math",
+  "categoryId": "rendering-shader",
+  "summary": "用 Hash、Value Noise 与 FBM 生成连续自然的随机变化。",
+  "difficulty": 4,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "FBM",
+   "Perlin"
+  ],
+  "aliases": [
+   "FBM",
+   "Perlin",
+   "程序化纹理"
+  ],
+  "articleIds": [
+   "14-GLSL教程/08 · 噪声、SDF 与光照模型",
+   "14-GLSL教程/10 · 六个综合项目"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "sdf",
+  "title": "SDF 有符号距离场",
+  "type": "math",
+  "categoryId": "rendering-shader",
+  "summary": "用像素到形状边界的距离描述图形，便于抗锯齿边缘与平滑融合。",
+  "difficulty": 4,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "Signed Distance Field",
+   "距离场"
+  ],
+  "aliases": [
+   "Signed Distance Field",
+   "距离场"
+  ],
+  "articleIds": [
+   "14-GLSL教程/06 · UV、纹理与程序化图形",
+   "14-GLSL教程/08 · 噪声、SDF 与光照模型"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "glsl-fresnel",
+  "title": "Fresnel 边缘光",
+  "type": "pattern",
+  "categoryId": "rendering-shader",
+  "summary": "视线越接近掠射角边缘越亮的视觉效果，常用于全息、能量护盾与边缘高光。",
+  "difficulty": 4,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "边缘光",
+   "rim light"
+  ],
+  "aliases": [
+   "边缘光",
+   "rim light"
+  ],
+  "articleIds": [
+   "14-GLSL教程/08 · 噪声、SDF 与光照模型",
+   "14-GLSL教程/10 · 六个综合项目"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "glsl-debug",
+  "title": "Shader 调试",
+  "type": "workflow",
+  "categoryId": "rendering-shader",
+  "summary": "通过编译日志、最小复现与变量可视化定位 Shader 问题的流程。",
+  "difficulty": 3,
+  "tags": [
+   "GLSL",
+   "Shader",
+   "shader 排错",
+   "颜色可视化"
+  ],
+  "aliases": [
+   "shader 排错",
+   "颜色可视化"
+  ],
+  "articleIds": [
+   "14-GLSL教程/09 · 调试、性能与 GLSL 3.00",
+   "14-GLSL教程/11 · 速查与排错"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
  }
 ]

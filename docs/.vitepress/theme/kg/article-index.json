@@ -31,7 +31,7 @@
  },
  {
   "route": "00-学习路径/07 · 知识图谱",
-  "title": "知识图谱",
+  "title": "知识体系工作台",
   "type": "reference"
  },
  {
@@ -563,5 +563,70 @@
   "route": "13-原理解释/04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call",
   "title": "性能瓶颈怎么判断：CPU、GPU 与 draw call",
   "type": "explanation"
+ },
+ {
+  "route": "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
+  "title": "认识 GLSL 与第一个 Shader",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数",
+  "title": "基础语法：变量、运算、条件、循环与函数",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/03 · 向量与矩阵：图形学的语言",
+  "title": "向量与矩阵：图形学的语言",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/04 · 渲染管线：从顶点到像素",
+  "title": "渲染管线：从顶点到像素",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying",
+  "title": "数据通道：Attribute、Uniform 与 Varying",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/06 · UV、纹理与程序化图形",
+  "title": "UV、纹理与程序化图形",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial",
+  "title": "在 Three.js 中写 ShaderMaterial",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/08 · 噪声、SDF 与光照模型",
+  "title": "噪声、SDF 与光照模型",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/09 · 调试、性能与 GLSL 3.00",
+  "title": "调试、性能与 GLSL 3.00",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/10 · 六个综合项目",
+  "title": "六个综合项目",
+  "type": "tutorial"
+ },
+ {
+  "route": "14-GLSL教程/11 · 速查与排错",
+  "title": "GLSL 速查与排错",
+  "type": "reference"
+ },
+ {
+  "route": "14-GLSL教程/99 · 打印版",
+  "title": "GLSL 从零到进阶 · 打印版",
+  "type": "reference"
+ },
+ {
+  "route": "14-GLSL教程/index",
+  "title": "GLSL 从零到进阶教程总览",
+  "type": "guide"
  }
 ]

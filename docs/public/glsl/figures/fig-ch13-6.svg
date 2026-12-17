@@ -1,0 +1,15 @@
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 13-1　gl_Position 处于裁剪空间。理解这条链，就不会再对那行矩阵乘法感到神秘。</title>
+      <defs><marker id="cArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker></defs>
+      <text x="380" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">顶点经过的四个空间</text>
+      <g text-anchor="middle" font-size="12">
+        <rect x="24" y="56" width="150" height="64" rx="10" fill="#ecfdf5" stroke="#10b981"/><text x="99" y="82" font-weight="700" fill="#065f46">模型空间</text><text x="99" y="102" font-size="10.5" fill="#047857">物体自己坐标系</text>
+        <line x1="176" y1="88" x2="210" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="213" y="56" width="150" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6"/><text x="288" y="82" font-weight="700" fill="#1e40af">世界空间</text><text x="288" y="102" font-size="10.5" fill="#1d4ed8">场景中的绝对位置</text>
+        <line x1="365" y1="88" x2="399" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="402" y="56" width="150" height="64" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/><text x="477" y="82" font-weight="700" fill="#5b21b6">观察空间</text><text x="477" y="102" font-size="10.5" fill="#6d28d9">以相机为原点</text>
+        <line x1="554" y1="88" x2="588" y2="88" stroke="#7c3aed" stroke-width="2" marker-end="url(#cArr)"/>
+        <rect x="591" y="56" width="150" height="64" rx="10" fill="#fdf4ff" stroke="#d946ef"/><text x="666" y="82" font-weight="700" fill="#86198f">裁剪空间</text><text x="666" y="102" font-size="10.5" fill="#a21caf">gl_Position 在这</text>
+      </g>
+      <text x="380" y="152" text-anchor="middle" font-size="12.5" fill="#475569">modelMatrix → viewMatrix → projectionMatrix，Three.js 常把前两个合并为 modelViewMatrix</text>
+      <text x="380" y="176" text-anchor="middle" font-size="11.5" fill="#6b7280">最后 GPU 做透视除法（除以 w）并映射到屏幕坐标</text>
+    </svg>

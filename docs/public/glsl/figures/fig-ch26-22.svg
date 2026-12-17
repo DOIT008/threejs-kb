@@ -1,0 +1,10 @@
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。</title>
+      <defs><radialGradient id="frG" cx="40%" cy="35%"><stop stop-color="#0ea5e9" stop-opacity=".15"/><stop offset=".75" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="1" stop-color="#a5f3fc" stop-opacity=".95"/></radialGradient></defs>
+      <text x="350" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">Fresnel：边缘亮、正面暗</text>
+      <circle cx="180" cy="110" r="62" fill="url(#frG)" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="180" y="200" text-anchor="middle" font-size="11.5" fill="#475569">球体：边缘一圈青色光</text>
+      <text x="360" y="95" text-anchor="middle" font-size="13" fill="#6b7280">→</text>
+      <text x="450" y="90" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0e7490">fresnel = pow(1.0 - dot(N, V), power)</text>
+      <text x="450" y="120" text-anchor="middle" font-size="11" fill="#64748b">正对相机 dot≈1 → 值≈0（暗）</text>
+      <text x="450" y="140" text-anchor="middle" font-size="11" fill="#64748b">边缘 dot≈0 → 值≈1（亮）</text>
+    </svg>

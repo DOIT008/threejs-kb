@@ -1,0 +1,41 @@
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 1-1　CPU 擅长串行调度，GPU 擅长并行计算；Shader 是运行在 GPU 上的小程序，天然面对&quot;海量像素同时计算&quot;。</title>
+      <defs>
+        <linearGradient id="cpuG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+        <linearGradient id="gpuG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+        <linearGradient id="arrowG" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+      </defs>
+      <text x="380" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#1f2733">CPU 少数核心「串行」vs GPU 海量核心「并行」</text>
+      <!-- CPU -->
+      <rect x="30" y="50" width="330" height="235" rx="14" fill="url(#cpuG)" stroke="#f59e0b"/>
+      <text x="48" y="80" font-size="14" font-weight="800" fill="#92400e">CPU · 厂长</text>
+      <text x="48" y="100" font-size="11.5" fill="#a16207">4 个核心，逐个处理任务</text>
+      <g fill="#fff" stroke="#d97706" stroke-width="1.5">
+        <rect x="48" y="118" width="60" height="40" rx="6"/><rect x="122" y="118" width="60" height="40" rx="6"/>
+        <rect x="196" y="118" width="60" height="40" rx="6"/><rect x="270" y="118" width="60" height="40" rx="6"/>
+      </g>
+      <g font-size="11" fill="#92400e" text-anchor="middle">
+        <text x="78" y="143">任务1</text><text x="152" y="143">任务2</text><text x="226" y="143">任务3</text><text x="300" y="143">任务4</text>
+      </g>
+      <path d="M78 168 L78 195 L152 195 L152 168" stroke="#d97706" fill="none" stroke-width="1.6" marker-end="url(#a1)"/>
+      <path d="M226 168 L226 195 L300 195 L300 168" stroke="#d97706" fill="none" stroke-width="1.6"/>
+      <text x="195" y="230" text-anchor="middle" font-size="12" fill="#92400e">一个接一个，排队执行</text>
+      <text x="195" y="255" text-anchor="middle" font-size="11" fill="#a16207">擅长复杂逻辑、调度</text>
+      <!-- GPU -->
+      <rect x="400" y="50" width="330" height="235" rx="14" fill="url(#gpuG)" stroke="#3b82f6"/>
+      <text x="418" y="80" font-size="14" font-weight="800" fill="#1e40af">GPU · 车间工人</text>
+      <text x="418" y="100" font-size="11.5" fill="#1d4ed8">成百上千核心，同时处理像素</text>
+      <g fill="#fff" stroke="#2563eb" stroke-width="1">
+        <!-- 8x4 grid -->
+        <g id="gpuCells"></g>
+      </g>
+      <g fill="#3b82f6">
+        <rect x="416" y="116" width="14" height="14" rx="2"/><rect x="434" y="116" width="14" height="14" rx="2"/><rect x="452" y="116" width="14" height="14" rx="2"/><rect x="470" y="116" width="14" height="14" rx="2"/><rect x="488" y="116" width="14" height="14" rx="2"/><rect x="506" y="116" width="14" height="14" rx="2"/><rect x="524" y="116" width="14" height="14" rx="2"/><rect x="542" y="116" width="14" height="14" rx="2"/><rect x="560" y="116" width="14" height="14" rx="2"/><rect x="578" y="116" width="14" height="14" rx="2"/><rect x="596" y="116" width="14" height="14" rx="2"/><rect x="614" y="116" width="14" height="14" rx="2"/><rect x="632" y="116" width="14" height="14" rx="2"/><rect x="650" y="116" width="14" height="14" rx="2"/><rect x="668" y="116" width="14" height="14" rx="2"/><rect x="686" y="116" width="14" height="14" rx="2"/><rect x="704" y="116" width="14" height="14" rx="2"/>
+        <g opacity=".85">
+        <rect x="416" y="134" width="14" height="14" rx="2"/><rect x="434" y="134" width="14" height="14" rx="2"/><rect x="452" y="134" width="14" height="14" rx="2"/><rect x="470" y="134" width="14" height="14" rx="2"/><rect x="488" y="134" width="14" height="14" rx="2"/><rect x="506" y="134" width="14" height="14" rx="2"/><rect x="524" y="134" width="14" height="14" rx="2"/><rect x="542" y="134" width="14" height="14" rx="2"/><rect x="560" y="134" width="14" height="14" rx="2"/><rect x="578" y="134" width="14" height="14" rx="2"/><rect x="596" y="134" width="14" height="14" rx="2"/><rect x="614" y="134" width="14" height="14" rx="2"/><rect x="632" y="134" width="14" height="14" rx="2"/><rect x="650" y="134" width="14" height="14" rx="2"/><rect x="668" y="134" width="14" height="14" rx="2"/><rect x="686" y="134" width="14" height="14" rx="2"/><rect x="704" y="134" width="14" height="14" rx="2"/>
+        <rect x="416" y="152" width="14" height="14" rx="2"/><rect x="434" y="152" width="14" height="14" rx="2"/><rect x="452" y="152" width="14" height="14" rx="2"/><rect x="470" y="152" width="14" height="14" rx="2"/><rect x="488" y="152" width="14" height="14" rx="2"/><rect x="506" y="152" width="14" height="14" rx="2"/><rect x="524" y="152" width="14" height="14" rx="2"/><rect x="542" y="152" width="14" height="14" rx="2"/><rect x="560" y="152" width="14" height="14" rx="2"/><rect x="578" y="152" width="14" height="14" rx="2"/><rect x="596" y="152" width="14" height="14" rx="2"/><rect x="614" y="152" width="14" height="14" rx="2"/><rect x="632" y="152" width="14" height="14" rx="2"/><rect x="650" y="152" width="14" height="14" rx="2"/><rect x="668" y="152" width="14" height="14" rx="2"/><rect x="686" y="152" width="14" height="14" rx="2"/><rect x="704" y="152" width="14" height="14" rx="2"/>
+        </g>
+      </g>
+      <text x="565" y="200" text-anchor="middle" font-size="12" fill="#1e40af">每个小格 = 一个像素，同时开工</text>
+      <text x="565" y="225" text-anchor="middle" font-size="11" fill="#1d4ed8">擅长大量重复、可并行的计算</text>
+      <text x="565" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">GLSL 就是写给这些小格子的指令</text>
+    </svg>

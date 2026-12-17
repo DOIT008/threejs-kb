@@ -1,0 +1,27 @@
+<svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 8-1　向量的分量既可以用 x/y/z/w（空间语义），也可以用 r/g/b/a（颜色语义）访问，两者等价：`.x` 就是 `.r`。</title>
+      <defs><marker id="vArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0ea5e9"/></marker>
+      <linearGradient id="vecG" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e0f2fe"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs>
+      <text x="380" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">同一个 vec3，两种语义：位置 / 颜色</text>
+      <!-- 左：向量作为方向 -->
+      <rect x="30" y="44" width="340" height="190" rx="12" fill="url(#vecG)" stroke="#7dd3fc"/>
+      <text x="48" y="70" font-size="13" font-weight="700" fill="#0369a1">① 表示空间位置 / 方向</text>
+      <line x1="90" y1="200" x2="330" y2="200" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#vArr)"/>
+      <line x1="90" y1="200" x2="90" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#vArr)"/>
+      <text x="336" y="204" font-size="11" fill="#64748b">x</text><text x="80" y="64" font-size="11" fill="#64748b">y</text>
+      <line x1="90" y1="200" x2="260" y2="100" stroke="#0ea5e9" stroke-width="3" marker-end="url(#vArr)"/>
+      <circle cx="260" cy="100" r="5" fill="#0ea5e9"/>
+      <text x="200" y="150" font-size="12" fill="#0369a1">vec3(x, y, z)</text>
+      <text x="48" y="222" font-size="11" fill="#475569">分量名：.x .y .z .w</text>
+      <!-- 右：向量作为颜色 -->
+      <rect x="390" y="44" width="340" height="190" rx="12" fill="#fef9c3" stroke="#facc15"/>
+      <text x="408" y="70" font-size="13" font-weight="700" fill="#a16207">② 表示颜色 RGBA</text>
+      <rect x="410" y="86" width="60" height="48" rx="6" fill="#dc2626"/>
+      <rect x="478" y="86" width="60" height="48" rx="6" fill="#16a34a"/>
+      <rect x="546" y="86" width="60" height="48" rx="6" fill="#2563eb"/>
+      <rect x="614" y="86" width="60" height="48" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+      <g font-size="11" text-anchor="middle" fill="#78716c">
+        <text x="440" y="150">R</text><text x="508" y="150">G</text><text x="576" y="150" fill="#1d4ed8">B</text><text x="644" y="150">A</text>
+      </g>
+      <text x="410" y="178" font-size="12" fill="#854d0e">vec4(r, g, b, a)</text>
+      <text x="408" y="222" font-size="11" fill="#78747e">分量名：.r .g .b .a　取值 0.0–1.0</text>
+    </svg>

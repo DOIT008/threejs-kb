@@ -1,0 +1,15 @@
+<svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><title>图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。</title>
+      <defs><marker id="iArr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker></defs>
+      <text x="350" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2733">Varying 插值：顶点的值在片元间平滑过渡</text>
+      <circle cx="120" cy="70" r="9" fill="#ef4444"/><text x="120" y="55" text-anchor="middle" font-size="11" fill="#b91c1c">顶点A：红 (1,0,0)</text>
+      <circle cx="580" cy="70" r="9" fill="#3b82f6"/><text x="580" y="55" text-anchor="middle" font-size="11" fill="#1d4ed8">顶点B：蓝 (0,0,1)</text>
+      <line x1="130" y1="72" x2="570" y2="72" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+      <rect x="130" y="68" width="110" height="8" fill="#ef4444"/>
+      <rect x="350" y="68" width="110" height="8" fill="#8b5cf6"/>
+      <rect x="460" y="68" width="110" height="8" fill="#3b82f6"/>
+      <g font-size="10.5" fill="#64748b" text-anchor="middle">
+        <text x="185" y="100">片元读到偏红</text><text x="405" y="100">中间读到紫</text><text x="515" y="100">偏蓝</text>
+      </g>
+      <text x="350" y="140" text-anchor="middle" font-size="12.5" fill="#475569">Vertex 里 vColor = 顶点颜色 → Fragment 里 gl_FragColor = vColor</text>
+      <text x="350" y="163" text-anchor="middle" font-size="11.5" fill="#6b7280">两个顶点之间的每个片元自动得到插值颜色，于是产生平滑渐变</text>
+    </svg>

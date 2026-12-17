@@ -1,0 +1,546 @@
+// 把单文件 GLSL 教程迁移为 VitePress Markdown 专题，并抽取原文插图。
+import fs from 'node:fs';
+import path from 'node:path';
+import { generateFigures } from './gen-glsl-figures.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const SRC = path.join(ROOT, 'GLSL从零到进阶教程.html');
+const OUT = path.join(ROOT, 'docs/14-GLSL教程');
+const FIG = path.join(ROOT, 'docs/public/glsl/figures');
+
+const raw = fs.readFileSync(SRC, 'utf8');
+const sections = {};
+for (const m of raw.matchAll(/<section class="chapter" id="([^"]+)">([\s\S]*?)\n<\/section>/g)) {
+  sections[m[1]] = m[2];
+}
+
+const BASE = '/14-GLSL教程';
+const MODULES = [
+  {
+    file: '01 · 认识 GLSL 与第一个 Shader.md', title: '认识 GLSL 与第一个 Shader', level: '入门',
+    sections: ['ch1', 'ch2'], extra: '02-shader-program-structure.svg', no: '图 1-0',
+    caption: '最小 Shader 程序结构：两个入口、一个传值通道',
+    desc: '从渲染工厂的比喻出发，理解 GLSL 的定位、程序结构与最简顶点/片元着色器。',
+    oneliner: 'GLSL 是写给 GPU 的语言；Shader 是用它写的程序；Vertex Shader 决定画在哪，Fragment Shader 决定什么颜色。',
+    prereq: [
+      ['Three.js 基础场景', '/01-基础入门/03 · 第一个 3D 场景'],
+      ['材质与几何体', '/02-核心概念/05 · 几何体与材质'],
+    ],
+    mis: ['把 GLSL 当成 JavaScript 写：忘记强类型与显式转换。', '以为 Shader 是一个文件：它实际是一对运行在 GPU 上的小程序。', '只看片元着色器，忽略顶点着色器决定位置的事实。'],
+    check: ['能说清 CPU、GPU、Three.js、GLSL 四者分工。', '能逐行解释一个最小片元着色器。', '能说出 main()、gl_Position、gl_FragColor 各管什么。'],
+    nextText: '基础语法', nextRoute: `${BASE}/02 · 基础语法：变量、运算、条件、循环与函数`,
+    knowledgeIds: ['glsl', 'shaderpipe', 'glsl-vertex', 'glsl-fragment'],
+  },
+  {
+    file: '02 · 基础语法：变量、运算、条件、循环与函数.md', title: '基础语法：变量、运算、条件、循环与函数', level: '入门',
+    sections: ['ch3', 'ch4', 'ch5', 'ch6', 'ch7'], extras: ['03-type-system.svg', '04-control-flow.svg'], nos: ['图 2-0', '图 2-1'],
+    captions: ['GLSL 类型系统速览：先搞清值的形状', '控制流：分支、循环与函数在 GPU 上要更克制'],
+    desc: '用尽量少的篇幅讲透 GLSL 基本类型、运算符、分支、循环和函数，并补齐 WebGL 兼容性坑点。',
+    oneliner: 'GLSL 基础语法像 C，但强类型、无隐式转换、循环要固定上限，函数不能递归。',
+    prereq: [['认识 GLSL 与第一个 Shader', `${BASE}/01 · 认识 GLSL 与第一个 Shader`]],
+    mis: ['整数除法陷阱：1 / 2 得到 0，要写 1.0 / 2.0。', '在 WebGL1 环境用运行时变量当循环上限。', '自定义函数写在 main() 之后却直接调用。'],
+    check: ['能声明 float、int、bool、vec3 并正确转换类型。', '能用 mix / step 替代简单分支。', '能写一个带参数、有返回值的 GLSL 函数。'],
+    nextText: '向量与矩阵', nextRoute: `${BASE}/03 · 向量与矩阵：图形学的语言`,
+    knowledgeIds: ['glsl', 'vector', 'matrix'],
+  },
+  {
+    file: '03 · 向量与矩阵：图形学的语言.md', title: '向量与矩阵：图形学的语言', level: '入门',
+    sections: ['ch8', 'ch9', 'ch10', 'ch11'], extras: ['05-vector-geometry.svg', '06-matrix-chain.svg'], nos: ['图 3-0', '图 3-1'],
+    captions: ['向量运算的几何直觉：长度、归一化、点积、叉积', '四个坐标空间与 MVP 链：gl_Position 从哪里来'],
+    desc: '把向量和矩阵翻译成几何直觉：方向、夹角、法线、坐标空间和常用插值函数。',
+    oneliner: '向量描述方向与位置，矩阵描述空间变换；dot 看同向程度，cross 造垂直方向，MVP 把顶点送到裁剪空间。',
+    prereq: [['基础语法', `${BASE}/02 · 基础语法：变量、运算、条件、循环与函数`], ['Three.js 坐标与变换', '/02-核心概念/06 · 坐标与变换']],
+    mis: ['vec3 相乘当成点积：逐分量相乘和 dot() 不是一回事。', '忘记 normalize() 导致光照方向长度失真。', '把矩阵乘法顺序写反，画面整体错位。'],
+    check: ['能用 dot 判断两个方向的接近程度。', '能用 cross 求表面法线。', '能复述 model → view → projection 的顺序。'],
+    nextText: '渲染管线', nextRoute: `${BASE}/04 · 渲染管线：从顶点到像素`,
+    knowledgeIds: ['glsl', 'vector', 'matrix', 'modelview'],
+  },
+  {
+    file: '04 · 渲染管线：从顶点到像素.md', title: '渲染管线：从顶点到像素', level: '入门',
+    sections: ['ch12', 'ch13', 'ch14'], extra: '07-fragment-grid.svg', no: '图 4-0',
+    caption: '片元不等于像素：光栅化、深度测试与混合决定最终画面',
+    desc: '完整走一遍渲染管线，明确顶点着色器、图元装配、光栅化、片元着色器和输出合并的位置。',
+    oneliner: '顶点着色器决定几何体画在哪，片元着色器决定每个片元什么颜色；深度测试与混合最后决定它能不能上屏。',
+    prereq: [['向量与矩阵', `${BASE}/03 · 向量与矩阵：图形学的语言`], ['Three.js 渲染器', '/06-API速查手册/API 05 · WebGLRenderer 全参数']],
+    mis: ['忘记给 gl_Position 赋值导致图元消失。', '把 position 当成可写变量。', '混淆片元与像素，导致 overdraw 和透明问题难以理解。'],
+    check: ['能按正确顺序复述 GPU 渲染管线。', '能解释为什么顶点变形改 Vertex Shader。', '能解释 gl_FragColor 之后还要经过深度测试与混合。'],
+    nextText: '数据通道', nextRoute: `${BASE}/05 · 数据通道：Attribute、Uniform 与 Varying`,
+    knowledgeIds: ['glsl', 'pipeline', 'glsl-vertex', 'glsl-fragment', 'depth'],
+  },
+  {
+    file: '05 · 数据通道：Attribute、Uniform 与 Varying.md', title: '数据通道：Attribute、Uniform 与 Varying', level: '入门',
+    sections: ['ch15', 'ch16', 'ch17'], extra: '08-three-channels-advanced.svg', no: '图 5-0',
+    caption: '三种数据通道的生命周期：每顶点、全局共享、插值传递',
+    desc: '搞清楚数据怎么从 JavaScript 进入 Shader，又怎么从顶点传到片元，这是读懂任何 Shader 的钥匙。',
+    oneliner: 'Attribute 每个顶点一份，Uniform 一次绘制共享，Varying 由顶点写出并在三角形内部插值后给片元读入。',
+    prereq: [['渲染管线', `${BASE}/04 · 渲染管线：从顶点到像素`]],
+    mis: ['Shader 与 JS 端 uniform 名字拼写不一致，动画不动。', 'Varying 两端类型不一致导致链接失败。', 'Vertex 里没给 varying 赋值却期望 Fragment 读到正常值。'],
+    check: ['能说出三种通道的运行次数与可读位置。', '能用 uTime 驱动一个简单动画。', '能用 varying 把 UV 从顶点传给片元。'],
+    nextText: 'UV、纹理与程序化图形', nextRoute: `${BASE}/06 · UV、纹理与程序化图形`,
+    knowledgeIds: ['glsl', 'uniform', 'attribute', 'varying'],
+  },
+  {
+    file: '06 · UV、纹理与程序化图形.md', title: 'UV、纹理与程序化图形', level: '入门',
+    sections: ['ch18', 'ch19', 'ch20'], extra: '09-uv-tiling.svg', no: '图 6-0',
+    caption: 'UV、纹理过滤与重复模式：表面坐标决定了采样地址',
+    desc: '从 UV 坐标到纹理采样，再到不靠图片的距离场图形，建立“根据坐标算颜色”的核心思维。',
+    oneliner: 'UV 是表面地址，纹理是查表，程序化图形是直接根据坐标算颜色；三者本质都在回答“这个片元该是什么颜色”。',
+    prereq: [['数据通道', `${BASE}/05 · 数据通道：Attribute、Uniform 与 Varying`], ['纹理贴图', '/04-进阶特性/11 · 纹理贴图']],
+    mis: ['纹理为空却只改颜色，忘记检查图片加载与 uniform 传值。', 'UV 越界时不知道 Repeat / Clamp 的区别。', '把 SDF 与真实几何体碰撞混为一谈。'],
+    check: ['能用 UV 做横向渐变与滚动动画。', '能解释 sampler2D 与 texture2D 的关系。', '能用距离场画一个抗锯齿圆。'],
+    nextText: 'Three.js 自定义 Shader', nextRoute: `${BASE}/07 · 在 Three.js 中写 ShaderMaterial`,
+    knowledgeIds: ['glsl', 'uv', 'texture', 'sdf'],
+  },
+  {
+    file: '07 · 在 Three.js 中写 ShaderMaterial.md', title: '在 Three.js 中写 ShaderMaterial', level: '进阶',
+    sections: ['ch21', 'ch22', 'ch23'], extra: '13-postfx-chain.svg', no: '图 7-0',
+    caption: '后期处理链：把场景渲染到纹理，再用全屏 Shader 加工',
+    desc: '把 GLSL 装进 Three.js 材质，理解 ShaderMaterial 与 RawShaderMaterial 的边界，并用 uTime 驱动动画。',
+    oneliner: 'ShaderMaterial 帮你注入内置 attribute 和矩阵，RawShaderMaterial 全部自己声明；日常项目优先用 ShaderMaterial。',
+    prereq: [['UV、纹理与程序化图形', `${BASE}/06 · UV、纹理与程序化图形`], ['材质与着色器分工', '/13-原理解释/02 · 材质与着色器怎么分工']],
+    mis: ['在 ShaderMaterial 中重复声明 position / uv / 内置矩阵。', '把 uniform.value 当成普通数字直接赋值对象类型。', '以为后期处理只是换颜色，忽略 RenderTarget 中间底片。'],
+    check: ['能创建一个带 uTime / uColor 的 ShaderMaterial。', '能解释 ShaderMaterial 与 RawShaderMaterial 的区别。', '能说出 ShaderPass 为什么要读上一关的纹理。'],
+    nextText: '噪声、SDF 与光照模型', nextRoute: `${BASE}/08 · 噪声、SDF 与光照模型`,
+    knowledgeIds: ['glsl', 'shader', 'postfx'],
+  },
+  {
+    file: '08 · 噪声、SDF 与光照模型.md', title: '噪声、SDF 与光照模型', level: '进阶',
+    sections: ['ch24', 'ch25', 'ch26', 'ch27'], extras: ['10-noise-fbm.svg', '11-sdf-smooth.svg', '12-lighting-decomposition.svg'], nos: ['图 8-0', '图 8-1', '图 8-2'],
+    captions: ['从 Hash 到 FBM：多层噪声叠加出自然细节', 'SDF：用距离画形状与平滑融合', '光照模型拆解：环境、漫反射、高光与边缘光'],
+    desc: '进入高级 Shader 的核心工具箱：噪声、距离场、光滑融合、Lambert / Blinn-Phong / Fresnel 与常见特效思路。',
+    oneliner: '噪声提供自然变化，SDF 提供形状与边缘，光照模型提供立体感；高级特效大多只是这三者的组合。',
+    prereq: [['Three.js 自定义 Shader', `${BASE}/07 · 在 Three.js 中写 ShaderMaterial`], ['光照与阴影', '/02-核心概念/07 · 光照与阴影']],
+    mis: ['把 Hash 随机当连续噪声，画面出现硬噪点。', 'FBM 层数越多越好，忽略移动端性能。', 'Fresnel 指数调得越大却期待边缘更宽。'],
+    check: ['能解释 Hash、Value Noise、FBM 的关系。', '能用 smin 融合两个 SDF 图形。', '能分别说出 Lambert、Blinn-Phong、Fresnel 解决的视觉问题。'],
+    nextText: '调试、性能与 GLSL 3.00', nextRoute: `${BASE}/09 · 调试、性能与 GLSL 3.00`,
+    knowledgeIds: ['glsl', 'noise', 'sdf', 'glsl-fresnel', 'light'],
+  },
+  {
+    file: '09 · 调试、性能与 GLSL 3.00.md', title: '调试、性能与 GLSL 3.00', level: '进阶',
+    sections: ['ch28', 'ch29', 'ch30'], extra: '14-debug-loop.svg', no: '图 9-0',
+    caption: 'Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复',
+    desc: '从“能写”到“能修、能跑得快”：编译错误、变量可视化、性能开销与 GLSL ES 3.00 的选用边界。',
+    oneliner: 'Shader 调试第一招是把可疑量输出成颜色；性能优化先减少分支、采样和 overdraw，再考虑语言版本升级。',
+    prereq: [['噪声、SDF 与光照模型', `${BASE}/08 · 噪声、SDF 与光照模型`]],
+    mis: ['只看“画面黑了”却不看浏览器控制台的编译日志。', '为了新语法盲目切 GLSL 3.00，牺牲 WebGL1 兼容性。', '把性能优化等同于减少代码行数。'],
+    check: ['能把 UV、法线、距离值输出成颜色检查。', '能列出至少三类 Shader 性能开销。', '能说出 GLSL ES 1.00 与 3.00 的主要差异。'],
+    nextText: '六个综合项目', nextRoute: `${BASE}/10 · 六个综合项目`,
+    knowledgeIds: ['glsl', 'glsl-debug', 'perf'],
+  },
+  {
+    file: '10 · 六个综合项目.md', title: '六个综合项目', level: '进阶',
+    sections: ['pj1', 'pj2', 'pj3', 'pj4', 'pj5', 'pj6'], extra: '15-project-map.svg', no: '图 10-0',
+    caption: '六个项目如何串联知识：从颜色、顶点到数据与全息效果',
+    desc: '把分散知识串成完整作品：渐变球体、波浪平面、科技扫描、程序化星空、数据流光与全息设备。',
+    oneliner: '项目不是新知识点，而是把 UV、时间、噪声、光照、uniform 数据与透明混合按场景重新组合。',
+    prereq: [['调试、性能与 GLSL 3.00', `${BASE}/09 · 调试、性能与 GLSL 3.00`]],
+    mis: ['只复制核心片段，不建立几何体、材质和渲染循环。', '所有项目都用同一个 uTime 频率，导致动画缺少层次。', '透明全息效果忽略 depthWrite 与排序。'],
+    check: ['能独立跑通至少 3 个项目。', '能说明每个项目用到了哪些前序知识。', '能把一个项目的数据来源从常量替换为 uniform。'],
+    nextText: '速查与排错', nextRoute: `${BASE}/11 · 速查与排错`,
+    knowledgeIds: ['glsl', 'shader-material', 'glsl-noise', 'glsl-fresnel'],
+  },
+];
+
+const ROUTE_BY_SECTION = {};
+for (const m of MODULES) for (const id of m.sections) ROUTE_BY_SECTION[id] = `${BASE}/${m.file.replace(/\.md$/, '')}`;
+ROUTE_BY_SECTION.preface = `${BASE}/index`;
+ROUTE_BY_SECTION.roadmap = `${BASE}/index`;
+for (const m of MODULES) for (const id of m.sections) ROUTE_BY_SECTION[id] = ROUTE_BY_SECTION[id] || `${BASE}/index`;
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', times: '×', middot: '·', mdash: '—', ndash: '–', hellip: '…', rarr: '→', larr: '←' };
+function decode(s) {
+  return String(s).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, g) => {
+    if (g[0] === '#') {
+      const code = g[1] === 'x' || g[1] === 'X' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return ENTITIES[g] !== undefined ? ENTITIES[g] : m;
+  });
+}
+function escapeXml(s) {
+  return decode(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function inline(s) {
+  let t = String(s || '');
+  t = t.replace(/<code>([\s\S]*?)<\/code>/g, (m, c) => `\`${decode(c).replace(/`/g, '\\`')}\``);
+  t = t.replace(/<a href="([^"]+)">([\s\S]*?)<\/a>/g, (m, href, text) => {
+    const label = inline(text);
+    if (href.startsWith('#')) {
+      const id = href.slice(1);
+      const route = ROUTE_BY_SECTION[id] || `${BASE}/index`;
+      return `[${label}](${route}#${id})`;
+    }
+    return `[${label}](${href})`;
+  });
+  t = t.replace(/<strong>/g, '**').replace(/<\/strong>/g, '**');
+  t = t.replace(/<em>/g, '*').replace(/<\/em>/g, '*');
+  t = t.replace(/<br\s*\/?>/g, '\n');
+  t = t.replace(/<[^>]+>/g, '');
+  return decode(t).replace(/\r/g, '').trim();
+}
+
+function figureMarkdown(svg, caption, name) {
+  if (!svg) return '';
+  let out = svg.trim();
+  if (!out.includes('xmlns')) out = out.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  if (!out.includes('<title')) out = out.replace(/^(<svg[^>]*>)/, `$1<title>${escapeXml(caption)}</title>`);
+  fs.writeFileSync(path.join(FIG, name), out + '\n', 'utf8');
+  return `![${caption.replace(/[\[\]]/g, '')}](/glsl/figures/${name})\n\n**${caption}**`;
+}
+
+function tableMarkdown(inner) {
+  const rows = [...inner.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) =>
+    [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => inline(c[1]).replace(/\|/g, '\\|')),
+  ).filter((r) => r.length);
+  if (!rows.length) return '';
+  const head = `| ${rows[0].join(' | ')} |`;
+  const sep = `| ${rows[0].map(() => '---').join(' | ')} |`;
+  const body = rows.slice(1).map((r) => `| ${r.join(' | ')} |`);
+  return [head, sep, ...body].join('\n');
+}
+
+function toMarkdown(sectionId) {
+  const html = sections[sectionId] || '';
+  const tokens = [];
+  const stash = (md) => { tokens.push(md); return `@@TOKEN${tokens.length - 1}@@`; };
+  let s = html;
+
+  s = s.replace(/[ \t]*<div class="ch-nav">[\s\S]*?<\/div>/g, '');
+
+  s = s.replace(/[ \t]*<pre><code class="([^"]+)">([\s\S]*?)<\/code><\/pre>/g, (m, lang, code) => {
+    let c = code.replace(/<span class="lang">[\s\S]*?<\/span>\s*/, '').replace(/<\/?span[^>]*>/g, '');
+    c = decode(c).replace(/\r/g, '').replace(/\n$/, '');
+    const language = lang === 'glsl' ? 'glsl' : lang === 'js' ? 'js' : 'txt';
+    return stash(`\`\`\`${language}\n${c}\n\`\`\``);
+  });
+
+  s = s.replace(/[ \t]*<figure class="figure">([\s\S]*?)<\/figure>/g, (m, inner) => {
+    const svg = (inner.match(/<svg[\s\S]*?<\/svg>/) || [])[0] || '';
+    const cap = (inner.match(/<figcaption>([\s\S]*?)<\/figcaption>/) || [])[1] || '';
+    const caption = inline(cap) || `图 ${sectionId} 示意图`;
+    const name = `fig-${sectionId}-${figureMarkdown.counter = (figureMarkdown.counter || 0) + 1}.svg`;
+    return stash(figureMarkdown(svg, caption, name));
+  });
+
+  s = s.replace(/[ \t]*<div class="box ([^"]+)"><div class="bt">([\s\S]*?)<\/div>([\s\S]*?)<\/div>/g, (m, kind, bt, body) => {
+    const map = {
+      goal: ['info', '学习目标'], principle: ['tip', '核心原则'], tip: ['tip', ''],
+      warn: ['warning', '常见错误'], practice: ['tip', '动手练习'],
+    };
+    const [type, fallback] = map[kind] || ['tip', '提示'];
+    let title = inline(bt).replace(/^[^\p{L}\p{N}]+/u, '');
+    if (!title) title = fallback;
+    const text = inline(body);
+    return stash(`::: ${type}${title ? ` ${title}` : ''}\n${text}\n:::`);
+  });
+
+  s = s.replace(/[ \t]*<div class="quiz">([\s\S]*?)\n[ \t]*<\/div>/g, (m, inner) => {
+    const qs = [...inner.matchAll(/<details><summary>([\s\S]*?)<\/summary><div class="ans">([\s\S]*?)<\/div><\/details>/g)]
+      .map((q, i) => `${i + 1}. **${inline(q[1])}** ${inline(q[2])}`);
+    return stash(`::: tip 学习检查\n${qs.join('\n')}\n:::`);
+  });
+
+  s = s.replace(/[ \t]*<table>([\s\S]*?)<\/table>/g, (m, inner) => stash(tableMarkdown(inner)));
+
+  s = s.replace(/[ \t]*<h2 class="ch-title">([\s\S]*?)<\/h2>/g, (m, inner) => {
+    const numM = inner.match(/<span class="cnum">([\s\S]*?)<\/span>/);
+    const num = numM ? inline(numM[1]) : '';
+    const title = inline(inner.replace(numM ? numM[0] : '', ''));
+    return stash(`<a id="${sectionId}"></a>\n\n## ${num ? `${num} · ` : ''}${title}`);
+  });
+  s = s.replace(/[ \t]*<h3>([\s\S]*?)<\/h3>/g, (m, t) => stash(`### ${inline(t)}`));
+  s = s.replace(/[ \t]*<h4>([\s\S]*?)<\/h4>/g, (m, t) => stash(`#### ${inline(t)}`));
+
+  s = s.replace(/[ \t]*<(ul|ol)>([\s\S]*?)<\/\1>/g, (m, tag, inner) => {
+    const items = [...inner.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => inline(x[1]));
+    return stash(items.map((t, i) => (tag === 'ul' ? `- ${t}` : `${i + 1}. ${t}`)).join('\n'));
+  });
+
+  s = s.replace(/[ \t]*<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g, (m, t) => stash(inline(t)));
+  s = s.replace(/<[^>]+>/g, '');
+  s = decode(s).replace(/\r/g, '');
+  s = s.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean).join('\n\n');
+
+  tokens.forEach((v, i) => { s = s.replace(`@@TOKEN${i}@@`, v); });
+  return s.trim();
+}
+
+const extraFigures = generateFigures();
+fs.mkdirSync(OUT, { recursive: true });
+
+const AUTHORITY = `**依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->`;
+const ERROR_HELP = '出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>)';
+
+function figureBlock(file, caption, no) {
+  if (!file) return '';
+  return `![${caption}](/glsl/figures/${file})\n\n**${no} ·** ${caption}`;
+}
+
+function frontmatter(m) {
+  return `---\ntype: tutorial\ntitle: ${m.title}\ndescription: ${m.desc}\nlevel: ${m.level}\ntemplate: manual\npageClass: glsl-page\naside: false\nknowledgeIds:\n${(m.knowledgeIds || ['glsl']).map((k) => `  - ${k}`).join('\n')}\n---`;
+}
+
+function qs(list) { return list.map((x) => `- ${x}`).join('\n'); }
+function prereqBlock(list) { return qs(list.map(([t, r]) => `[${t}](${r})`)); }
+
+function modulePage(m, index) {
+  const body = m.sections.map(toMarkdown).join('\n\n');
+  const extras = (m.extras || (m.extra ? [m.extra] : [])).map((f, i) =>
+    figureBlock(f, m.captions?.[i] || m.caption, m.nos?.[i] || m.no),
+  ).join('\n\n');
+  const warnings = [...body.matchAll(/::: warning 常见错误\n([\s\S]*?)\n:::/g)]
+    .map((x) => x[1].replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4);
+  const mis = [...(m.mis || []), ...warnings].slice(0, 7);
+  const prev = index === 0 ? ['教程总览', `${BASE}/index`] : [MODULES[index - 1].title, `${BASE}/${MODULES[index - 1].file.replace(/\.md$/, '')}`];
+  return [
+    frontmatter(m),
+    '',
+    `# ${m.title}`,
+    '',
+    `> **这篇做出什么**：${m.desc}`,
+    '>',
+    `> **什么时候看**：${m.level === '入门' ? '刚开始系统学 GLSL，或想补齐底层直觉时' : '已能写基础 Shader，想做复杂效果与工程落地时'} ｜ **什么时候跳过**：只想查某个 API 参数，请看 [API 速查手册](/06-API速查手册/API 01 · 全局约定与常量)`,
+    `> **一句话心智模型**：${m.oneliner} <!-- kb-oneliner -->`,
+    '>',
+    `> **知识链路**：[${prev[0]}](${prev[1]}) → **本篇 ${m.title}** → [${m.nextText}](${m.nextRoute}) ｜ ${ERROR_HELP} <!-- kb-path -->`,
+    '',
+    '## 前置知识',
+    '',
+    prereqBlock(m.prereq || []),
+    '',
+    '## 本模块地图',
+    '',
+    extras,
+    '',
+    body,
+    '',
+    '## 常见误区',
+    '',
+    qs(mis),
+    '',
+    '## 读后自检',
+    '',
+    qs(m.check || []),
+    '',
+    '## 下一站',
+    '',
+    `- 继续学习：[${m.nextText}](${m.nextRoute})`,
+    `- 回看地图：[GLSL 教程总览](${BASE}/index)`,
+    '',
+    AUTHORITY,
+    '',
+  ].join('\n');
+}
+
+function indexPage() {
+  const cards = MODULES.map((m, i) => `| ${String(i + 1).padStart(2, '0')} | [${m.title}](${BASE}/${m.file.replace(/\.md$/, '')}) | ${m.level} | ${m.desc} |`).join('\n');
+  const body = ['preface', 'roadmap'].map(toMarkdown).join('\n\n');
+  return `---
+type: guide
+title: GLSL 从零到进阶教程总览
+description: 面向 Three.js 用户的 GLSL 系统教程：30 章理论、6 个项目、矢量图解与 PDF 下载。
+level: 入门
+template: manual
+pageClass: glsl-page
+aside: false
+knowledgeIds:
+  - glsl
+  - shader
+---
+
+# GLSL 从零到进阶
+
+> **这篇做出什么**：把 GLSL 从“看懂别人的 Shader”带到“能自己写、能排查、能做完整效果”。
+>
+> **什么时候看**：系统学习 Three.js 自定义着色器、程序化材质、后期处理与数字孪生视觉效果时 ｜ **什么时候跳过**：只想查一个 API 参数，请看 [API 速查手册](/06-API速查手册/API 01 · 全局约定与常量)
+> **一句话心智模型**：GLSL 是写给 GPU 的语言；Shader 决定顶点在哪里、像素是什么颜色；Three.js 负责把这份程序装进场景。 <!-- kb-oneliner -->
+>
+> **知识链路**：[着色器入门](</04-进阶特性/14 · 着色器入门>) → **本篇 GLSL 教程总览** → [渲染与 Shader 图谱](/00-学习路径/07 · 知识图谱) ｜ ${ERROR_HELP} <!-- kb-path -->
+
+## 前置知识
+
+- [第一个 3D 场景](/01-基础入门/03 · 第一个 3D 场景) —— 能创建场景、相机与渲染器
+- [几何体与材质](/02-核心概念/05 · 几何体与材质) —— 知道 Mesh 由几何体和材质组成
+- [着色器 Shader 入门](</04-进阶特性/14 · 着色器入门>) —— 读过简明版，本篇负责系统展开
+
+## 本教程怎么用
+
+${figureBlock('00-learning-map.svg', 'GLSL 学习路线图：八个阶段循序渐进', '图 0-1')}
+
+${figureBlock('01-glossary-layers.svg', 'GLSL、Shader、WebGL、Three.js 的分工', '图 0-2')}
+
+${body}
+
+## 课程模块
+
+| 序号 | 模块 | 难度 | 主要内容 |
+|---|---|---|---|
+${cards}
+
+[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf) · [打开知识图谱](/00-学习路径/07 · 知识图谱)
+
+## 常见误区
+
+- 把教程当代码集：跳过心智模型，后面每个特效都只能靠猜。
+- 只看片元着色器：顶点着色器决定几何形状，片元着色器只决定颜色。
+- 不做练习：Shader 的理解主要来自“改一行看画面怎么变”。
+
+## 读后自检
+
+- 能说清 GLSL、Shader、WebGL、Three.js 的关系。
+- 能按学习路线找到自己接下来该读哪一章。
+- 能独立运行一个最小 ShaderMaterial 示例。
+
+## 下一站
+
+- 开始学习：[认识 GLSL 与第一个 Shader](${BASE}/01 · 认识 GLSL 与第一个 Shader)
+- 离线阅读：[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf)
+
+${AUTHORITY}
+`;
+}
+
+function quickReferencePage() {
+  return `---
+type: reference
+title: GLSL 速查与排错
+description: GLSL 类型、内置函数、数据通道、常见编译错误与性能陷阱的集中速查。
+level: 入门
+template: manual
+pageClass: glsl-page
+aside: false
+knowledgeIds:
+  - glsl
+  - glsl-debug
+---
+
+# GLSL 速查与排错
+
+> **这篇做出什么**：把散落在教程各章的高频语法、函数、坑点集中到一页，写 Shader 时可随手翻。
+>
+> **什么时候看**：编译报错、画面不对、忘记函数或选型不确定时 ｜ **什么时候跳过**：系统学习请从 [GLSL 教程总览](${BASE}/index) 开始
+> **一句话心智模型**：先查类型与名字，再查通道与矩阵，最后查深度、透明与 overdraw。 <!-- kb-oneliner -->
+>
+> **知识链路**：[调试、性能与 GLSL 3.00](${BASE}/09 · 调试、性能与 GLSL 3.00) → **本篇 GLSL 速查与排错** → [常见错误速查](</00-学习路径/03 · 常见错误速查>) ｜ ${ERROR_HELP} <!-- kb-path -->
+
+## 前置知识
+
+- [调试、性能与 GLSL 3.00](${BASE}/09 · 调试、性能与 GLSL 3.00)
+- [常见错误速查](</00-学习路径/03 · 常见错误速查>)
+
+## 常用内置函数
+
+| 类别 | 函数 | 典型用途 |
+|---|---|---|
+| 限幅 | \`clamp(x, a, b)\` | 把值限制到区间 |
+| 插值 | \`mix(a, b, t)\` | 渐变、颜色混合 |
+| 阶梯 | \`step(edge, x)\` / \`smoothstep(a,b,x)\` | 硬边/软边判断 |
+| 周期 | \`fract(x)\` / \`mod(x,y)\` | 重复条纹、UV 平铺 |
+| 向量 | \`dot\` / \`cross\` / \`normalize\` / \`length\` | 光照、法线、距离 |
+| 纹理 | \`texture2D(sampler, uv)\` | 采样纹理（GLSL 3.00 用 \`texture\`） |
+
+## 三类数据通道
+
+| 通道 | 每份数据属于 | 可读位置 | 常见用途 |
+|---|---|---|---|
+| Attribute | 每个顶点 | Vertex | position / normal / uv |
+| Uniform | 每次绘制 | Vertex + Fragment | uTime / uColor / uTexture |
+| Varying | 三角形内部插值 | Vertex 写、Fragment 读 | 传递 UV、法线、颜色 |
+
+## 高频错误
+
+| 现象 | 优先检查 |
+|---|---|
+| Shader 编译失败 | 控制台行号、类型是否显式、是否重复声明内置变量 |
+| 画面全黑 | \`gl_FragColor\` 是否赋值、uniform 是否传值、颜色是否被 clamp |
+| 物体消失 | \`gl_Position\` 是否赋值、矩阵顺序、near/far 与相机位置 |
+| 动画不动 | JS 是否每帧更新 \`uTime.value\`，两端 uniform 名是否一致 |
+| 纹理为空 | 图片是否加载完成、路径、\`uTexture.value\` 是否有效 |
+| 移动端很慢 | 分支、纹理采样、FBM 层数、overdraw、精度限定 |
+
+## 常见误区
+
+- 把 \`vec3 * vec3\` 当成点积。
+- 用运行时变量当 WebGL1 循环上限。
+- 只看 Shader 代码，不看 JavaScript 端 uniform 传值。
+
+## 读后自检
+
+- 能不看文档写出 clamp / mix / step / fract 的典型用法。
+- 能区分 Attribute、Uniform、Varying 的生命周期。
+- 能按现象找到第一排查动作。
+
+## 下一站
+
+- 回到专题：[GLSL 教程总览](${BASE}/index)
+- 系统排查：[常见错误速查](</00-学习路径/03 · 常见错误速查>)
+
+${AUTHORITY}
+`;
+}
+
+function printPage() {
+  const parts = [`---
+type: reference
+title: GLSL 从零到进阶 · 打印版
+description: GLSL 教程完整打印版，用于导出 PDF。
+pageClass: glsl-page
+aside: false
+---
+
+# GLSL 从零到进阶 · 打印版
+
+> **这篇做出什么**：教程完整打印版，适合导出 PDF 或离线通读。
+>
+> **什么时候看**：需要连续阅读或导出 PDF 时 ｜ **什么时候跳过**：日常学习请使用 [教程总览](${BASE}/index)
+> **一句话心智模型**：从语言与语法，到管线与通道，再到特效、工程和项目——按章节顺序读即可。 <!-- kb-oneliner -->
+>
+> **知识链路**：[教程总览](${BASE}/index) → **本篇打印版** → [下载 PDF](/downloads/GLSL从零到进阶教程.pdf) ｜ ${ERROR_HELP} <!-- kb-path -->
+
+## 前置知识
+
+- Three.js 基础场景、几何体与材质。
+- 建议按正文顺序阅读，不跳章。
+
+## 打印说明
+
+本页由教程 Markdown 同一份内容生成。打印时请关闭浏览器页眉页脚，并启用背景图形。`,
+  ];
+
+  parts.push(toMarkdown('preface'), toMarkdown('roadmap'));
+  for (const m of MODULES) {
+    parts.push('<div class="glsl-page-break"></div>');
+    parts.push(`## ${m.title}`);
+    for (const f of (m.extras || (m.extra ? [m.extra] : []))) {
+      const i = (m.extras || [m.extra]).indexOf(f);
+      parts.push(figureBlock(f, m.captions?.[i] || m.caption, m.nos?.[i] || m.no));
+    }
+    for (const id of m.sections) parts.push(toMarkdown(id));
+  }
+  parts.push(`## 常见误区
+
+- 把 Shader 当普通 JavaScript 写。
+- 跳过心智模型直接抄特效代码。
+- 忽略 uniform 传值、坐标空间与深度测试。
+
+## 读后自检
+
+- 能独立写出顶点与片元着色器。
+- 能说清三种数据通道。
+- 能完成至少三个综合项目。
+
+## 下一站
+
+- [回到教程总览](${BASE}/index)
+- [打开知识图谱](/00-学习路径/07 · 知识图谱)
+
+${AUTHORITY}`);
+  return parts.join('\n\n') + '\n';
+}
+
+for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), modulePage(m, MODULES.indexOf(m)), 'utf8');
+fs.writeFileSync(path.join(OUT, 'index.md'), indexPage(), 'utf8');
+fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), quickReferencePage(), 'utf8');
+fs.writeFileSync(path.join(OUT, '99 · 打印版.md'), printPage(), 'utf8');
+
+console.log(`[glsl-tutorial] 章节 ${Object.keys(sections).length} · 模块 ${MODULES.length} · 新增插图 ${extraFigures.length} · 输出 ${OUT}`);
