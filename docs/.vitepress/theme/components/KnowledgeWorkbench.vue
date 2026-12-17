@@ -83,7 +83,8 @@ const relFilter = ref('all')        // 关系类型筛选
 const masteryFilter = ref('all')    // 掌握状态筛选
 const oneHop = ref(false)           // 只看一层邻居
 const listMode = ref(false)         // 图谱/列表切换
-const focusMode = ref(false)        // 专注模式：画布铺满全宽
+const linkView = ref('focus')       // 关系显示：focus=只亮选中节点的一跳，all=全部显示
+const sideOpen = ref(false)         // 左侧集群面板（浮层）是否展开
 const search = ref('')
 const collapsed = ref(new Set())    // 折叠的集群
 const ready = ref(false)
@@ -342,6 +343,8 @@ const CY_STYLE = [
   { selector: 'edge:selected', style: { 'width': 4, 'opacity': 1, 'color': '#fff' } },
   { selector: 'edge.hi', style: { 'width': 3, 'opacity': 1 } },
   { selector: 'edge.faded', style: { 'opacity': 0.08 } },
+  // focus 模式未选中节点时，全部关系退为极淡背景，只让节点清晰可辨
+  { selector: 'edge.bg', style: { 'opacity': 0.07, 'width': 1 } },
 ]
 
 /* ---------------- 图谱实例与交互 ---------------- */
@@ -406,10 +409,6 @@ function resetView() {
   if (!cyInst) return
   cyInst.fit(undefined, 30)
 }
-function toggleFocus() {
-  focusMode.value = !focusMode.value
-  nextTick(() => { if (cyInst) { cyInst.resize(); cyInst.fit(undefined, 24) } })
-}
 const rootEl = ref(null)
 const isFull = ref(false)
 async function toggleFull() {
@@ -426,7 +425,23 @@ function focusNode(id) {
 }
 function applyHighlight() {
   if (!cyInst) return
-  cyInst.elements().removeClass('faded hi rel-end')
+  cyInst.elements().removeClass('faded hi rel-end bg')
+  // all 模式：显示全部关系，只做基本高亮，不淡化任何元素
+  if (linkView.value === 'all') {
+    if (selected.value) {
+      const keepEdges = new Set()
+      for (const e of relations) if (e.sourceId === selected.value || e.targetId === selected.value) keepEdges.add(e.id)
+      cyInst.edges().forEach((e) => {
+        if (keepEdges.has(e.id)) { e.addClass('hi'); e.source().addClass('rel-end'); e.target().addClass('rel-end') }
+      })
+    }
+    return
+  }
+  // focus 模式（默认）：未选中时所有边退为背景，节点清晰；选中时只亮一跳
+  if (!selected.value && !selectedRel.value) {
+    cyInst.edges().addClass('bg')
+    return
+  }
   if (selected.value) {
     const node = cyInst.getElementById(selected.value)
     // 用 relations 数据显式收集一跳邻居，避免 compound 图下 closedNeighborhood() 漏掉
@@ -555,6 +570,66 @@ const stats = computed(() => {
   return s
 })
 
+/* ---------------- 知识枢纽与节点指标（文档第十章：四项指标分开，不混成分数） ---------------- */
+// 每个节点的连接度（语义关系数）
+const degreeOf = (id) => relations.reduce((c, r) => c + (r.sourceId === id || r.targetId === id ? 1 : 0), 0)
+// 枢纽节点：连接度最高的若干个，作为「从哪看起」的引导
+const hubs = computed(() => [...allNodes].sort((a, b) => degreeOf(b.id) - degreeOf(a.id)).slice(0, 6))
+// 单节点的四项独立指标
+function nodeMetrics(id) {
+  const articleCount = (nodeById[id]?.articleIds || []).length      // 文档引用量
+  const relCount = degreeOf(id)                                     // 语义关系数
+  // 学习依赖度：以该节点为前置，被后续节点依赖的条数（出度）
+  const depOut = relations.filter((r) => r.type === 'prerequisite' && r.sourceId === id).length
+  // 个人未掌握的关联数
+  const neighbors = new Set()
+  for (const r of relations) {
+    if (r.sourceId === id) neighbors.add(r.targetId)
+    else if (r.targetId === id) neighbors.add(r.sourceId)
+  }
+  const unmastered = [...neighbors].filter((n) => !['understood', 'applicable'].includes(masteryOf(n))).length
+  return { articleCount, relCount, depOut, unmastered }
+}
+
+/* ---------------- 反向追溯（文档第六章）：一个问题入口回答四个问题 ---------------- */
+function traceOf(id) {
+  const rels = relsOf(id)
+  // 和谁易混/区别：contrasts
+  const contrasts = [...rels.contrasts.map((x) => x.other)]
+  // 在哪些 API 中使用：uses / implements 里以本节点为来源，目标是 api 的；以及指向本节点的 uses
+  const usedIn = [
+    ...rels.uses.filter((x) => x.dir === 'in' && nodeById[x.other]?.type === 'api').map((x) => x.other),
+    ...rels.implements.filter((x) => x.dir === 'in' && nodeById[x.other]?.type === 'api').map((x) => x.other),
+  ]
+  // 哪些案例用到：articleIds 中类型为 project/example 的
+  const cases = (nodeById[id]?.articleIds || []).filter((a) => ['project', 'example'].includes(articleByRoute[a]?.type))
+  return {
+    solves: nodeById[id]?.summary || '',
+    contrasts: [...new Set(contrasts)],
+    usedIn: [...new Set(usedIn)],
+    cases,
+  }
+}
+
+/* ---------------- 知识缺口分析（文档第七章）：目标节点的未掌握前置 ---------------- */
+function gapOf(id) {
+  // 反向遍历 prerequisite：要学 id，先掌握哪些前置
+  const seen = new Set()
+  const gaps = []
+  function walk(cur) {
+    for (const r of relations) {
+      if (r.type === 'prerequisite' && r.targetId === cur && !seen.has(r.sourceId)) {
+        seen.add(r.sourceId)
+        const m = masteryOf(r.sourceId)
+        if (!['understood', 'applicable'].includes(m)) gaps.push({ id: r.sourceId, via: cur })
+        walk(r.sourceId)
+      }
+    }
+  }
+  walk(id)
+  return gaps
+}
+
 /* ---------------- 数据健康报告（文档 15 章） ---------------- */
 const health = computed(() => {
   const issues = []
@@ -595,6 +670,7 @@ watch([view, domainFilter, typeFilter, relFilter, masteryFilter, search, collaps
 }, { deep: true })
 watch(selected, () => applyHighlight())
 watch(selectedRel, () => applyHighlight())
+watch(linkView, () => { applyHighlight(); if (cyInst) cyInst.fit(undefined, 30) })
 
 let ro = null
 onMounted(async () => {
@@ -669,18 +745,29 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
       <!-- 图谱工具条 -->
       <div class="wb-graphtools">
         <span class="wb-count">{{ visibleNodes.length }} 节点 · {{ visibleEdges.length }} 关系</span>
-        <button class="wb-btn" @click="expandAll">展开全部集群</button>
-        <button class="wb-btn" @click="collapseAll">折叠全部集群</button>
-        <button class="wb-btn" @click="toggleFocus">{{ focusMode ? '退出专注' : '⛶ 专注画布' }}</button>
+        <button class="wb-btn" @click="sideOpen = !sideOpen">{{ sideOpen ? '收起集群' : '▦ 集群导航' }}</button>
+        <div class="wb-seg" role="group" aria-label="关系显示">
+          <button :class="['wb-seg-b', linkView === 'focus' ? 'on' : '']" @click="linkView = 'focus'">聚焦关系</button>
+          <button :class="['wb-seg-b', linkView === 'all' ? 'on' : '']" @click="linkView = 'all'">全部关系</button>
+        </div>
+        <button class="wb-btn" @click="expandAll">展开集群</button>
+        <button class="wb-btn" @click="collapseAll">折叠集群</button>
         <button class="wb-btn" @click="resetView">重置视图</button>
-        <span class="wb-tip">滚轮缩放 · 拖拽平移 · 单击看详情 · 双击聚焦邻居</span>
+        <span class="wb-tip">单击节点看详情并高亮关系 · 双击聚焦 · 滚轮缩放 · 拖拽平移</span>
       </div>
 
-      <!-- 三栏主体 -->
-      <div class="wb-body" :class="{ 'wb-list': listMode, 'wb-focus': focusMode }">
-        <!-- 左：集群导航 -->
-        <aside class="wb-side">
-          <div class="wb-side-t">知识集群</div>
+      <!-- 从哪看起：枢纽引导 -->
+      <div v-if="!selected && !selectedRel" class="wb-guide">
+        <span class="wb-guide-t">从这几个枢纽看起 →</span>
+        <button v-for="h in hubs" :key="h.id" class="wb-guide-b" @click="selectNode(h.id)">{{ h.title }}</button>
+        <span class="wb-guide-hint">连接最多、最值得先理解的知识</span>
+      </div>
+
+      <!-- 主体：全宽画布 + 浮层集群 + 滑出详情 -->
+      <div class="wb-body" :class="{ 'wb-list': listMode }">
+        <!-- 左：集群导航（浮层，sideOpen 控制） -->
+        <aside class="wb-side" :class="{ 'wb-side-open': sideOpen }">
+          <div class="wb-side-t">知识集群 <button class="wb-x" @click="sideOpen = false">✕</button></div>
           <div v-for="c in categories" :key="c.id" class="wb-cat">
             <button class="wb-cat-h" @click="domainFilter = domainFilter === c.id ? 'all' : c.id">
               <i :style="{ background: c.color }"></i>{{ c.name }}
@@ -718,8 +805,8 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
           </div>
         </div>
 
-        <!-- 右：详情 -->
-        <aside class="wb-detail">
+        <!-- 右：详情（选中节点/关系时滑出） -->
+        <aside class="wb-detail" :class="{ 'wb-detail-open': selected || selectedRel }">
           <!-- 关系详情 -->
           <template v-if="selectedRelObj && !selected">
             <div class="wb-d-head"><strong>关系说明</strong><button class="wb-btn" @click="selectedRel = null">✕</button></div>
@@ -753,6 +840,44 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
                 <button v-for="m in MASTERY" :key="m.key" :class="['wb-mstate', masteryOf(selected) === m.key ? 'active' : '']"
                   :style="masteryOf(selected) === m.key ? { background: m.color, borderColor: m.color } : {}"
                   @click="setMastery(selected, m.key)">{{ m.label }}</button>
+              </div>
+            </div>
+
+            <!-- 四项独立指标：不混成一个分数 -->
+            <div class="wb-field">
+              <div class="wb-label">这个知识的多维画像</div>
+              <div class="wb-metrics">
+                <div class="wb-metric"><b>{{ nodeMetrics(selected).articleCount }}</b><span>篇文档</span></div>
+                <div class="wb-metric"><b>{{ nodeMetrics(selected).relCount }}</b><span>条关系</span></div>
+                <div class="wb-metric"><b>{{ nodeMetrics(selected).depOut }}</b><span>项依赖它</span></div>
+                <div class="wb-metric" :class="{ hot: nodeMetrics(selected).unmastered > 0 }"><b>{{ nodeMetrics(selected).unmastered }}</b><span>未掌握关联</span></div>
+              </div>
+            </div>
+
+            <!-- 缺口分析 -->
+            <div v-if="gapOf(selected).length" class="wb-field wb-gap">
+              <div class="wb-label">⚠ 前置缺口（{{ gapOf(selected).length }} 个未掌握）</div>
+              <div class="wb-gap-hint">学好它之前，建议先掌握这些前置：</div>
+              <button v-for="g in gapOf(selected)" :key="g.id" class="wb-gap-item" @click="selectNode(g.id)">
+                {{ nodeById[g.id]?.title }}
+                <span>{{ MASTERY.find((m) => m.key === masteryOf(g.id))?.label }}</span>
+              </button>
+            </div>
+
+            <!-- 反向追溯：四个问题 -->
+            <div class="wb-field wb-trace">
+              <div class="wb-label">反向追溯</div>
+              <div class="wb-trace-row" v-if="traceOf(selected).contrasts.length">
+                <span class="wb-trace-k">易混对比</span>
+                <button v-for="x in traceOf(selected).contrasts" :key="x" class="wb-trace-v" @click="selectNode(x)">{{ nodeById[x]?.title }}</button>
+              </div>
+              <div class="wb-trace-row" v-if="traceOf(selected).usedIn.length">
+                <span class="wb-trace-k">用在哪些 API</span>
+                <button v-for="x in traceOf(selected).usedIn" :key="x" class="wb-trace-v" @click="selectNode(x)">{{ nodeById[x]?.title }}</button>
+              </div>
+              <div class="wb-trace-row" v-if="traceOf(selected).cases.length">
+                <span class="wb-trace-k">实战案例</span>
+                <button v-for="a in traceOf(selected).cases" :key="a" class="wb-trace-v" @click="goArticle(a)">{{ articleByRoute[a]?.title || a }} ↗</button>
               </div>
             </div>
 
@@ -889,6 +1014,17 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
         </ul>
         <p class="wb-muted">公共知识数据在 <code>docs/.vitepress/theme/kg/</code>，纳入版本控制；构建期由 <code>scripts/verify-kg.mjs</code> 做同样校验并阻断坏数据上线。</p>
       </div>
+      <div class="wb-panel">
+        <h3>知识枢纽（连接度最高）</h3>
+        <p class="wb-muted">按语义关系数排序。枢纽节点连接多、影响面广，值得优先理解和维护。注意：连接度高不等于文档引用多，两者分开看。</p>
+        <div class="wb-hub-list">
+          <button v-for="(h, i) in hubs" :key="h.id" class="wb-hub" @click="selectNode(h.id)">
+            <span class="wb-hub-n">{{ i + 1 }}</span>
+            <span class="wb-hub-t">{{ h.title }}</span>
+            <span class="wb-hub-d">{{ degreeOf(h.id) }} 条关系 · {{ (h.articleIds || []).length }} 篇文档</span>
+          </button>
+        </div>
+      </div>
     </template>
 
     <p class="wb-foot">依据 Three.js r187 ｜ 概念与关系取自本库主干篇目并人工核验 ｜ 学习状态仅存本机浏览器 <!-- authority --></p>
@@ -935,10 +1071,28 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
 .wb-count { color: var(--cy); font-weight: 600; }
 .wb-tip { color: #5c6e86; font-size: 11px; margin-left: auto; }
 
-/* 三栏 */
-.wb-body { display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px; gap: 12px; align-items: stretch; }
-.wb-side, .wb-detail { background: var(--pnl); border: 1px solid var(--bd); border-radius: 8px; padding: 10px; max-height: 660px; overflow-y: auto; }
+/* 全宽画布 + 浮层侧栏/详情（默认就好用，不挤压图谱） */
+.wb-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.wb-side, .wb-detail { background: var(--pnl); border: 1px solid var(--bd); border-radius: 8px; padding: 10px; overflow-y: auto; }
 .wb-side-t { color: var(--cy); font-size: 11px; font-weight: 700; letter-spacing: .04em; margin-bottom: 8px; }
+/* 左侧集群：浮层，默认隐藏 */
+.wb-side {
+  position: absolute; top: 0; left: 0; z-index: 6;
+  width: 232px; max-height: 660px;
+  box-shadow: 8px 8px 24px rgba(0,0,0,.45);
+  transform: translateX(-110%); opacity: 0; pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.wb-side.wb-side-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+/* 右侧详情：滑出抽屉，默认隐藏 */
+.wb-detail {
+  position: absolute; top: 0; right: 0; z-index: 6;
+  width: 340px; max-height: 660px;
+  box-shadow: -8px 8px 24px rgba(0,0,0,.45);
+  transform: translateX(110%); opacity: 0; pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.wb-detail.wb-detail-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
 .wb-cat { margin-bottom: 6px; }
 .wb-cat-h { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: transparent; color: var(--tx); border: none; padding: 4px 2px; font-weight: 700; font-size: 12px; }
 .wb-cat-h i { width: 9px; height: 9px; border-radius: 2px; flex: 0 0 auto; }
@@ -950,12 +1104,12 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
 .wb-side-node.active { background: #164e63; color: #fff; }
 .wb-side-node i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
 
-.wb-canvas-wrap { position: relative; background: radial-gradient(circle at 50% 40%, #101e31 0%, #0c131f 72%); border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; min-height: 660px; }
-.wb-canvas { width: 100%; height: 660px; }
+.wb-canvas-wrap { position: relative; background: radial-gradient(circle at 50% 40%, #101e31 0%, #0c131f 72%); border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
+.wb-canvas { width: 100%; height: 100%; }
 .wb-rel-legend { position: absolute; left: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; background: rgba(12,19,31,.82); border: 1px solid var(--bd); border-radius: 6px; padding: 5px 8px; max-width: calc(100% - 20px); }
 .wb-rl { display: inline-flex; align-items: center; gap: 4px; color: var(--dim); font-size: 10px; }
 .wb-rl i { width: 14px; height: 0; border-top-width: 2px; display: inline-block; }
-.wb-listview { height: 660px; overflow-y: auto; padding: 8px; }
+.wb-listview { overflow-y: auto; padding: 8px; }
 .wb-listrow { display: flex; gap: 10px; padding: 8px; border-bottom: 1px solid var(--bd); cursor: pointer; }
 .wb-listrow:hover { background: #16263d; }
 .wb-listrow > i { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
@@ -971,6 +1125,31 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
 .wb-tag { font-size: 10px; border: 1px solid var(--bd); color: var(--dim); border-radius: 10px; padding: 1px 8px; }
 .wb-summary { color: var(--tx); font-size: 12px; margin: 0 0 12px; }
 .wb-field { margin-bottom: 13px; }
+/* 四项独立指标 */
+.wb-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.wb-metric { background: #16263d; border: 1px solid var(--bd); border-radius: 6px; padding: 6px 2px; text-align: center; }
+.wb-metric b { display: block; font-size: 15px; color: var(--cy); }
+.wb-metric span { display: block; font-size: 9px; color: var(--dim); margin-top: 2px; }
+.wb-metric.hot b { color: #f59e0b; }
+/* 前置缺口 */
+.wb-gap { background: #2a1f10; border: 1px solid #7c5a1e; border-radius: 7px; padding: 8px 10px; }
+.wb-gap .wb-label { color: #f59e0b; }
+.wb-gap-hint { color: var(--dim); font-size: 10.5px; margin-bottom: 5px; }
+.wb-gap-item { display: flex; justify-content: space-between; width: 100%; text-align: left; background: transparent; color: var(--tx); border: 1px solid var(--bd); border-radius: 5px; padding: 3px 8px; margin-bottom: 3px; font-size: 11px; }
+.wb-gap-item:hover { border-color: #f59e0b; }
+.wb-gap-item span { color: #f59e0b; font-size: 10px; }
+/* 反向追溯 */
+.wb-trace-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 5px; }
+.wb-trace-k { color: var(--dim); font-size: 10px; min-width: 62px; }
+.wb-trace-v { background: #1b2b43; color: var(--tx); border: 1px solid var(--bd); border-radius: 10px; padding: 2px 8px; font-size: 10px; }
+.wb-trace-v:hover { border-color: var(--cy); color: #fff; }
+/* 枢纽列表 */
+.wb-hub-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.wb-hub { display: flex; align-items: center; gap: 8px; text-align: left; background: #16263d; color: var(--tx); border: 1px solid var(--bd); border-radius: 7px; padding: 6px 9px; }
+.wb-hub:hover { border-color: var(--cy); }
+.wb-hub-n { flex: 0 0 auto; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; background: #164e63; color: #fff; font-size: 10px; font-weight: 700; }
+.wb-hub-t { font-size: 11.5px; font-weight: 600; }
+.wb-hub-d { margin-left: auto; color: var(--dim); font-size: 9.5px; }
 .wb-label { color: var(--cy); font-size: 10px; font-weight: 700; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
 .wb-mstates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .wb-mstate { background: transparent; border: 1px solid var(--bd); color: var(--dim); border-radius: 5px; padding: 5px 2px; font-size: 10.5px; }
@@ -1054,18 +1233,30 @@ onBeforeUnmount(() => { ro?.disconnect(); cyInst?.destroy(); document.removeEven
 .wb code { background: #0c131f; padding: 1px 5px; border-radius: 4px; color: var(--cy); }
 .wb-foot { color: #6b7c92; font-size: 11px; margin: 14px 2px 0; }
 
-/* 专注模式：隐藏左右栏，画布铺满全宽，图放大更易读 */
-.wb-body.wb-focus { grid-template-columns: 1fr; }
-.wb-body.wb-focus .wb-side, .wb-body.wb-focus .wb-detail { display: none; }
-.wb-body.wb-focus .wb-canvas, .wb-body.wb-focus .wb-canvas-wrap, .wb-body.wb-focus .wb-listview { height: 760px; min-height: 760px; }
+/* 默认画布高度：全宽铺开，图大而清晰 */
+.wb-canvas, .wb-canvas-wrap, .wb-listview { height: 720px; min-height: 720px; }
+
+/* 关系显示分段切换 */
+.wb-seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 6px; overflow: hidden; }
+.wb-seg-b { background: transparent; color: var(--dim); border: none; padding: 4px 10px; }
+.wb-seg-b.on { background: #164e63; color: #fff; font-weight: 700; }
+
+/* 从哪看起：枢纽引导条 */
+.wb-guide { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; padding: 7px 10px;
+  background: linear-gradient(90deg, #10283a, #0f1c2e); border: 1px solid var(--bd); border-left: 3px solid var(--cy); border-radius: 6px; }
+.wb-guide-t { color: var(--cy); font-size: 11.5px; font-weight: 700; margin-right: 2px; }
+.wb-guide-b { background: #1b2b43; color: var(--tx); border: 1px solid var(--bd); border-radius: 12px; padding: 2px 9px; font-size: 10.5px; }
+.wb-guide-b:hover { border-color: var(--cy); color: #fff; }
+.wb-guide-hint { color: #5c6e86; font-size: 10px; margin-left: auto; }
 
 /* 全屏：工作台占满视口 */
 .wb.wb-full { position: fixed; inset: 0; z-index: 9999; margin: 0; border-radius: 0; overflow: auto; padding: 14px 20px; }
-.wb.wb-full .wb-canvas, .wb.wb-full .wb-canvas-wrap, .wb.wb-full .wb-listview { height: calc(100vh - 260px); min-height: calc(100vh - 260px); }
+.wb.wb-full .wb-canvas, .wb.wb-full .wb-canvas-wrap, .wb.wb-full .wb-listview { height: calc(100vh - 250px); min-height: calc(100vh - 250px); }
+.wb.wb-full .wb-side, .wb.wb-full .wb-detail { max-height: calc(100vh - 250px); }
 
 @media (max-width: 1100px) {
-  .wb-body { grid-template-columns: 1fr; }
-  .wb-side, .wb-detail { max-height: none; }
-  .wb-canvas, .wb-canvas-wrap, .wb-listview { height: 520px; min-height: 520px; }
+  .wb-canvas, .wb-canvas-wrap, .wb-listview { height: 560px; min-height: 560px; }
+  .wb-side, .wb-detail { position: absolute; width: min(88vw, 340px); }
+  .wb-guide-hint { display: none; }
 }
 </style>
