@@ -85,6 +85,17 @@ mesh.material.map = rt.texture;
 
 立方体形状的渲染目标——一次渲染出 6 个面（前后左右上下），拼成一张立方体贴图（cubemap）。配合 `CubeCamera` 做实时反射、环境贴图。
 
+::: tip 用不用，先判这一条
+它只在**环境会动**时才需要。静态环境直接用 HDRI + `scene.environment`（自动 PMREM，质量更高、几乎零成本），不必碰这里。真要反射，也先看是不是下面这些场合——
+
+| 场景 | 方案 |
+| --- | --- |
+| 静态环境光 / 物体反光 | `scene.environment = hdri`，不用本节 API |
+| 动态反射（映出走动的人、转动的物体） | `WebGLCubeRenderTarget` + `CubeCamera` |
+| 平面镜（只要一面） | `Reflector`（`three/addons/objects/Reflector.js`），渲一次，比 6 面便宜得多 |
+| 点光源阴影 | 引擎内部已用立方体渲染目标，不用手动建 |
+:::
+
 ```js
 new THREE.WebGLCubeRenderTarget(size, options)
 ```
