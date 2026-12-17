@@ -20,7 +20,7 @@ knowledgeIds:
 > **什么时候看**：刚开始系统学 GLSL，或想补齐底层直觉时 ｜ <strong>什么时候跳过</strong>：只想查某个 API 参数，请看 [API 速查手册](</06-API速查手册/API 01 · 全局约定与常量>)
 > **一句话心智模型**：GLSL 是写给 GPU 的语言；Shader 是用它写的程序；Vertex Shader 决定画在哪，Fragment Shader 决定什么颜色。 <!-- kb-oneliner -->
 >
-> **知识链路**：[教程总览](/14-GLSL教程/index) → <strong>本篇 认识 GLSL 与第一个 Shader</strong> → [基础语法](</14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
+> **知识链路**：[教程总览](/14-GLSL教程/) → <strong>本篇 认识 GLSL 与第一个 Shader</strong> → [基础语法](</14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 前置知识
 
@@ -123,7 +123,7 @@ void main() {
 `main()` 是程序的<strong>入口函数</strong>——GPU 运行这段 Shader 时，就是从这个函数的第一行开始执行的。就像工厂的作业指导书第一页写着"从这里开始干活"。
 如果没有 `main()`，GPU 就不知道该从哪里执行，编译时就会报错。每个 Shader（无论顶点还是片元）<strong>必须有且只有一个</strong> `main()`。
 
-![图 2-1　精度声明 + 入口函数 + 代码块 + 语句，构成了最简单的 Shader 骨架。语句以分号结尾，代码块用大括号包裹。](/glsl/figures/fig-ch2-2.svg)
+![图 2-1　精度声明 + 入口函数 + 代码块 + 语句，构成了最简单的 Shader 骨架。语句以分号结尾，代码块用大括号包裹。](/glsl/figures/fig-ch2-1.svg)
 
 **图 2-1　精度声明 + 入口函数 + 代码块 + 语句，构成了最简单的 Shader 骨架。语句以分号结尾，代码块用大括号包裹。**
 
@@ -172,6 +172,6 @@ void main() {
 ## 下一站
 
 - 继续学习：[基础语法](</14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数>)
-- 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
+- 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

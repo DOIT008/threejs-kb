@@ -48,7 +48,7 @@ Attribute（顶点属性）是<strong>绑定在每个顶点上的数据</strong>
 在 ShaderMaterial 里，这些属性由 Three.js 自动声明，你直接使用即可；在 RawShaderMaterial 里需要自己声明（第 22 章）。
 
 ### 2. 三种数据通道对比（核心插图）
-![图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。](/glsl/figures/fig-ch15-7.svg)
+![图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。](/glsl/figures/fig-ch15-1.svg)
 
 **图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。**
 
@@ -113,7 +113,7 @@ Varying 是 Vertex Shader 传给 Fragment Shader 的桥梁，中间会做插值�
 
 ### 1. 什么是 Varying 与插值
 Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。
-![图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。](/glsl/figures/fig-ch17-8.svg)
+![图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。](/glsl/figures/fig-ch17-1.svg)
 
 **图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。**
 
@@ -160,6 +160,6 @@ void main() {
 ## 下一站
 
 - 继续学习：[UV、纹理与程序化图形](</14-GLSL教程/06 · UV、纹理与程序化图形>)
-- 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
+- 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

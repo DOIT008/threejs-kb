@@ -169,6 +169,6 @@ void main() {
 ## 下一站
 
 - 继续学习：[噪声、SDF 与光照模型](</14-GLSL教程/08 · 噪声、SDF 与光照模型>)
-- 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
+- 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

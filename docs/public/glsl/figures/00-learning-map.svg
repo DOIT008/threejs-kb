@@ -1,98 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="title desc" font-family="PingFang SC,Microsoft YaHei,Segoe UI,sans-serif">
-<title id="title">GLSL 学习路线图</title>
-<desc id="desc">八个阶段循序渐进：先建立直觉，再写语法、懂数学、进管线，最后落到工程与作品。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 632" role="img" aria-labelledby="figTitle figDesc" font-family="PingFang SC,Microsoft YaHei,Segoe UI,sans-serif">
+<title id="figTitle">GLSL 学习路线图</title>
+<desc id="figDesc">八个阶段循序渐进：先建立直觉，再写语法、懂数学、进管线，最后落到工程与作品。</desc>
 <defs>
   <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
   <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdfa"/><stop offset="1" stop-color="#ccfbf1"/></linearGradient>
   <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbeb"/><stop offset="1" stop-color="#fef3c7"/></linearGradient>
   <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f3ff"/><stop offset="1" stop-color="#ede9fe"/></linearGradient>
   <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1f2"/><stop offset="1" stop-color="#ffe4e6"/></linearGradient>
-  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
-  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
-  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.08"/></filter>
+  <linearGradient id="gVarying" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#2563eb"/><stop offset="0.5" stop-color="#7c3aed"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+  <radialGradient id="gSphere" cx="0.38" cy="0.34" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#93c5fd"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient>
+  <radialGradient id="gSphereFlat" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></radialGradient>
+  <radialGradient id="gSphereDiff" cx="0.32" cy="0.32" r="0.9"><stop offset="0" stop-color="#dbeafe"/><stop offset="0.5" stop-color="#60a5fa"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient>
+  <radialGradient id="gSphereSpec" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></radialGradient>
+  <radialGradient id="gSphereFres" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#1e293b"/><stop offset="0.72" stop-color="#1e293b"/><stop offset="1" stop-color="#a5f3fc"/></radialGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowViolet" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowRose" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.07"/></filter>
 </defs>
-<style>
-  .title{font-size:25px;font-weight:800;fill:#0f172a}
-  .sub{font-size:14px;fill:#64748b}
-  .ct{font-size:17px;font-weight:750;fill:#0f172a}
-  .cs{font-size:12.5px;fill:#64748b}
-  .tag{font-size:11.5px;font-weight:700;fill:#1e293b}
-  .lbl{font-size:13px;fill:#334155}
-  .small{font-size:11.5px;fill:#64748b}
-  .num{font-size:12px;font-weight:800;fill:#ffffff}
-  .foot{font-size:11px;fill:#94a3b8;letter-spacing:.08em}
-  .mono{font-family:JetBrains Mono,Consolas,monospace;font-size:12px;fill:#e2e8f0}
-</style>
-<rect x="0" y="0" width="1000" height="520" rx="22" fill="#f8fafc" stroke="#e2e8f0"/>
-<text class="title" x="42" y="54">GLSL 学习路线图</text>
-<text class="sub" x="42" y="82">八个阶段循序渐进：先建立直觉，再写语法、懂数学、进管线，最后落到工程与作品。</text>
-
-      <g filter="url(#soft)">
-  <rect x="48" y="118" width="205" height="82" rx="14" fill="url(#gBlue)" stroke="#e2e8f0"/>
-  <rect x="48" y="118" width="6" height="82" rx="3" fill="#4f46e5"/>
-  <rect x="66" y="132" width="102" height="22" rx="11" fill="#4f46e5" opacity="0.12"/><text class="tag" x="75" y="147">STAGE 1</text>
-  <text class="ct" x="68" y="184">① 认识 GLSL</text>
-  <text class="cs" x="68" y="206">语言 / Shader / WebGL / Three.js</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="285" y="118" width="205" height="82" rx="14" fill="url(#gBlue)" stroke="#e2e8f0"/>
-  <rect x="285" y="118" width="6" height="82" rx="3" fill="#2563eb"/>
-  <rect x="303" y="132" width="102" height="22" rx="11" fill="#2563eb" opacity="0.12"/><text class="tag" x="312" y="147">STAGE 2</text>
-  <text class="ct" x="305" y="184">② 基础语法</text>
-  <text class="cs" x="305" y="206">变量 / 运算 / 条件 / 循环 / 函数</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="522" y="118" width="205" height="82" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/>
-  <rect x="522" y="118" width="6" height="82" rx="3" fill="#0891b2"/>
-  <rect x="540" y="132" width="102" height="22" rx="11" fill="#0891b2" opacity="0.12"/><text class="tag" x="549" y="147">STAGE 3</text>
-  <text class="ct" x="542" y="184">③ 向量与矩阵</text>
-  <text class="cs" x="542" y="206">点积 / 叉积 / MVP / 插值函数</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="759" y="118" width="193" height="82" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/>
-  <rect x="759" y="118" width="6" height="82" rx="3" fill="#0d9488"/>
-  <rect x="777" y="132" width="102" height="22" rx="11" fill="#0d9488" opacity="0.12"/><text class="tag" x="786" y="147">STAGE 4</text>
-  <text class="ct" x="779" y="184">④ 渲染管线</text>
-  <text class="cs" x="779" y="206">顶点 → 图元 → 片元 → 屏幕</text>
-</g>
-      <line x1="253" y1="159" x2="285" y2="159" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <line x1="490" y1="159" x2="522" y2="159" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <line x1="727" y1="159" x2="759" y2="159" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <g filter="url(#soft)">
-  <rect x="759" y="246" width="193" height="82" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/>
-  <rect x="759" y="246" width="6" height="82" rx="3" fill="#059669"/>
-  <rect x="777" y="260" width="102" height="22" rx="11" fill="#059669" opacity="0.12"/><text class="tag" x="786" y="275">STAGE 5</text>
-  <text class="ct" x="779" y="312">⑤ 数据通道</text>
-  <text class="cs" x="779" y="334">Attribute / Uniform / Varying</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="522" y="246" width="205" height="82" rx="14" fill="url(#gAmber)" stroke="#e2e8f0"/>
-  <rect x="522" y="246" width="6" height="82" rx="3" fill="#f59e0b"/>
-  <rect x="540" y="260" width="102" height="22" rx="11" fill="#f59e0b" opacity="0.12"/><text class="tag" x="549" y="275">STAGE 6</text>
-  <text class="ct" x="542" y="312">⑥ UV 与程序化</text>
-  <text class="cs" x="542" y="334">采样 / 距离场 / 噪声 / 图形生成</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="285" y="246" width="205" height="82" rx="14" fill="url(#gViolet)" stroke="#e2e8f0"/>
-  <rect x="285" y="246" width="6" height="82" rx="3" fill="#7c3aed"/>
-  <rect x="303" y="260" width="102" height="22" rx="11" fill="#7c3aed" opacity="0.12"/><text class="tag" x="312" y="275">STAGE 7</text>
-  <text class="ct" x="305" y="312">⑦ Three.js 集成</text>
-  <text class="cs" x="305" y="334">ShaderMaterial / 动画 / 后期处理</text>
-</g>
-      <g filter="url(#soft)">
-  <rect x="48" y="246" width="205" height="82" rx="14" fill="url(#gRose)" stroke="#e2e8f0"/>
-  <rect x="48" y="246" width="6" height="82" rx="3" fill="#e11d48"/>
-  <rect x="66" y="260" width="102" height="22" rx="11" fill="#e11d48" opacity="0.12"/><text class="tag" x="75" y="275">STAGE 8</text>
-  <text class="ct" x="68" y="312">⑧ 工程与实战</text>
-  <text class="cs" x="68" y="334">调试 / 性能 / 六个完整项目</text>
-</g>
-      <line x1="855" y1="200" x2="855" y2="246" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <line x1="759" y1="287" x2="727" y2="287" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <line x1="522" y1="287" x2="490" y2="287" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <line x1="285" y1="287" x2="253" y2="287" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-      <rect x="48" y="370" width="904" height="86" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
-      <text class="ct" x="72" y="404">贯穿全书的三条线</text>
-      <text class="lbl" x="72" y="432">心智模型：数据怎么流动　·　代码能力：最小例子怎么改　·　工程能力：问题怎么排查</text>
-    
-<text class="foot" x="42" y="498">GLSL 从零到进阶 · 图解</text>
+<style>.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}</style>
+<rect x="0" y="0" width="1000" height="632" rx="22" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="42" y="54" font-size="25" font-weight="800" fill="#0f172a" text-anchor="start">GLSL 学习路线图</text><text x="42" y="54" opacity="0">GLSL 学习路线图</text><text x="42" y="82" font-size="14" font-weight="400" fill="#64748b" text-anchor="start">八个阶段循序渐进：先建立直觉，再写语法、懂数学、进管线，最后落到工程与作品。</text>
+<g filter="url(#soft)"><rect x="44" y="118" width="208" height="135" rx="14" fill="url(#gBlue)" stroke="#e2e8f0"/><rect x="44" y="118" width="6" height="135" rx="3" fill="#4f46e5"/><rect x="62" y="134" width="71" height="22" rx="11" fill="#4f46e5" opacity="0.12"/><text x="97.5" y="148.5" font-size="11" font-weight="700" fill="#4f46e5" text-anchor="middle">STAGE 1</text><text x="62" y="183.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">① 认识 GLSL</text><text x="62" y="208.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">语言、Shader、WebGL、</text><text x="62" y="226.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">Three.js 四者分工</text></g><g filter="url(#soft)"><rect x="746" y="315" width="208" height="135" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/><rect x="746" y="315" width="6" height="135" rx="3" fill="#059669"/><rect x="764" y="331" width="71" height="22" rx="11" fill="#059669" opacity="0.12"/><text x="799.5" y="345.5" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">STAGE 5</text><text x="764" y="380.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">⑤ 数据通道</text><text x="764" y="405.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">Attribute / Uniform /</text><text x="764" y="423.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">Varying</text></g><line x1="255" y1="185.5" x2="275" y2="185.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><g filter="url(#soft)"><rect x="278" y="118" width="208" height="135" rx="14" fill="url(#gBlue)" stroke="#e2e8f0"/><rect x="278" y="118" width="6" height="135" rx="3" fill="#2563eb"/><rect x="296" y="134" width="71" height="22" rx="11" fill="#2563eb" opacity="0.12"/><text x="331.5" y="148.5" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">STAGE 2</text><text x="296" y="183.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">② 基础语法</text><text x="296" y="208.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">变量、运算、条件、循环与函</text><text x="296" y="226.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">数</text></g><g filter="url(#soft)"><rect x="512" y="315" width="208" height="135" rx="14" fill="url(#gAmber)" stroke="#e2e8f0"/><rect x="512" y="315" width="6" height="135" rx="3" fill="#f59e0b"/><rect x="530" y="331" width="71" height="22" rx="11" fill="#f59e0b" opacity="0.12"/><text x="565.5" y="345.5" font-size="11" font-weight="700" fill="#f59e0b" text-anchor="middle">STAGE 6</text><text x="530" y="380.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">⑥ UV 与程序化</text><text x="530" y="405.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">采样、距离场、噪声与图形生</text><text x="530" y="423.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">成</text></g><line x1="489" y1="185.5" x2="509" y2="185.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><g filter="url(#soft)"><rect x="512" y="118" width="208" height="135" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/><rect x="512" y="118" width="6" height="135" rx="3" fill="#0891b2"/><rect x="530" y="134" width="71" height="22" rx="11" fill="#0891b2" opacity="0.12"/><text x="565.5" y="148.5" font-size="11" font-weight="700" fill="#0891b2" text-anchor="middle">STAGE 3</text><text x="530" y="183.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">③ 向量与矩阵</text><text x="530" y="208.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">点积、叉积、MVP 链与插值</text><text x="530" y="226.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">函数</text></g><g filter="url(#soft)"><rect x="278" y="315" width="208" height="135" rx="14" fill="url(#gViolet)" stroke="#e2e8f0"/><rect x="278" y="315" width="6" height="135" rx="3" fill="#7c3aed"/><rect x="296" y="331" width="71" height="22" rx="11" fill="#7c3aed" opacity="0.12"/><text x="331.5" y="345.5" font-size="11" font-weight="700" fill="#7c3aed" text-anchor="middle">STAGE 7</text><text x="296" y="380.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">⑦ Three.js 集成</text><text x="296" y="405.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">ShaderMaterial、动画与后</text><text x="296" y="423.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">期处理</text></g><line x1="723" y1="185.5" x2="743" y2="185.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><g filter="url(#soft)"><rect x="746" y="118" width="208" height="117" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/><rect x="746" y="118" width="6" height="117" rx="3" fill="#0d9488"/><rect x="764" y="134" width="71" height="22" rx="11" fill="#0d9488" opacity="0.12"/><text x="799.5" y="148.5" font-size="11" font-weight="700" fill="#0d9488" text-anchor="middle">STAGE 4</text><text x="764" y="183.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">④ 渲染管线</text><text x="764" y="208.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">顶点 → 图元 → 片元 → 屏幕</text></g><g filter="url(#soft)"><rect x="44" y="315" width="208" height="117" rx="14" fill="url(#gRose)" stroke="#e2e8f0"/><rect x="44" y="315" width="6" height="117" rx="3" fill="#e11d48"/><rect x="62" y="331" width="71" height="22" rx="11" fill="#e11d48" opacity="0.12"/><text x="97.5" y="345.5" font-size="11" font-weight="700" fill="#e11d48" text-anchor="middle">STAGE 8</text><text x="62" y="380.18" font-size="16.5" font-weight="750" fill="#0f172a" text-anchor="start">⑧ 工程与实战</text><text x="62" y="405.47" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">调试、性能与六个完整项目</text></g><line x1="743" y1="382.5" x2="723" y2="382.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><line x1="509" y1="382.5" x2="489" y2="382.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><line x1="275" y1="382.5" x2="255" y2="382.5" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><path d="M850 259 L850 284 L148 284 L148 309" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/><text x="838" y="276" font-size="11.5" font-weight="400" fill="#64748b" text-anchor="end">进入下一阶段</text><rect x="44" y="484" width="288" height="64" rx="12" fill="#ffffff" stroke="#e2e8f0"/><rect x="44" y="484" width="6" height="64" rx="3" fill="#4f46e5"/><text x="66" y="510" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">心智模型</text><text x="66" y="532" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">数据在管线里怎么流动</text><rect x="356" y="484" width="288" height="64" rx="12" fill="#ffffff" stroke="#e2e8f0"/><rect x="356" y="484" width="6" height="64" rx="3" fill="#0d9488"/><text x="378" y="510" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">代码能力</text><text x="378" y="532" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">最小例子怎么改出效果</text><rect x="668" y="484" width="288" height="64" rx="12" fill="#ffffff" stroke="#e2e8f0"/><rect x="668" y="484" width="6" height="64" rx="3" fill="#e11d48"/><text x="690" y="510" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">工程能力</text><text x="690" y="532" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">出问题时怎么定位</text>
+<text x="42" y="616" font-size="11" fill="#94a3b8" letter-spacing="0.08em">GLSL 从零到进阶 · 图解</text>
 </svg>

@@ -143,9 +143,9 @@ const MODULES = [
 
 const ROUTE_BY_SECTION = {};
 for (const m of MODULES) for (const id of m.sections) ROUTE_BY_SECTION[id] = `${BASE}/${m.file.replace(/\.md$/, '')}`;
-ROUTE_BY_SECTION.preface = `${BASE}/index`;
-ROUTE_BY_SECTION.roadmap = `${BASE}/index`;
-for (const m of MODULES) for (const id of m.sections) ROUTE_BY_SECTION[id] = ROUTE_BY_SECTION[id] || `${BASE}/index`;
+ROUTE_BY_SECTION.preface = `${BASE}/`;
+ROUTE_BY_SECTION.roadmap = `${BASE}/`;
+for (const m of MODULES) for (const id of m.sections) ROUTE_BY_SECTION[id] = ROUTE_BY_SECTION[id] || `${BASE}/`;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', times: '×', middot: '·', mdash: '—', ndash: '–', hellip: '…', rarr: '→', larr: '←' };
 function decode(s) {
@@ -167,7 +167,7 @@ function inline(s) {
     const label = inline(text);
     if (href.startsWith('#')) {
       const id = href.slice(1);
-      const route = ROUTE_BY_SECTION[id] || `${BASE}/index`;
+      const route = ROUTE_BY_SECTION[id] || `${BASE}/`;
       return `[${label}](${route}#${id})`;
     }
     return `[${label}](${href})`;
@@ -208,6 +208,21 @@ function figureMarkdown(svg, caption, name) {
   return `![${caption.replace(/[\[\]]/g, '')}](/glsl/figures/${name})\n\n**${caption}**`;
 }
 
+// 已用度量感知内核重画的插图（见 glsl-figures-c.mjs / glsl-figures-d.mjs），抽取时直接引用
+const EXTERNAL_FIGS = {
+  ch1: 'fig-ch1-1.svg',
+  ch2: 'fig-ch2-1.svg',
+  ch8: 'fig-ch8-1.svg',
+  ch10: 'fig-ch10-1.svg',
+  ch12: 'fig-ch12-1.svg',
+  ch13: 'fig-ch13-1.svg',
+  ch15: 'fig-ch15-1.svg',
+  ch17: 'fig-ch17-1.svg',
+  ch18: 'fig-ch18-1.svg',
+  ch25: 'fig-ch25-1.svg',
+  ch26: 'fig-ch26-1.svg',
+};
+
 function tableMarkdown(inner) {
   const rows = [...inner.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) =>
     [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => inline(c[1]).replace(/\|/g, '\\|')),
@@ -223,6 +238,8 @@ function toMarkdown(sectionId) {
   const html = sections[sectionId] || '';
   const tokens = [];
   const stash = (md) => { tokens.push(md); return `@@TOKEN${tokens.length - 1}@@`; };
+  // 章节内局部计数：模块页与打印版重复调用时生成同名文件，不会产生重复资产
+  let localFig = 0;
   let s = html;
 
   s = s.replace(/[ \t]*<div class="ch-nav">[\s\S]*?<\/div>/g, '');
@@ -235,10 +252,15 @@ function toMarkdown(sectionId) {
   });
 
   s = s.replace(/[ \t]*<figure class="figure">([\s\S]*?)<\/figure>/g, (m, inner) => {
-    const svg = (inner.match(/<svg[\s\S]*?<\/svg>/) || [])[0] || '';
     const cap = (inner.match(/<figcaption>([\s\S]*?)<\/figcaption>/) || [])[1] || '';
     const caption = inline(cap) || `图 ${sectionId} 示意图`;
-    const name = `fig-${sectionId}-${figureMarkdown.counter = (figureMarkdown.counter || 0) + 1}.svg`;
+    // 这三张已用度量感知内核重画（见 glsl-figures-c.mjs），直接引用外部资源
+    if (EXTERNAL_FIGS[sectionId]) {
+      return stash(`![${caption.replace(/[\[\]]/g, '')}](/glsl/figures/${EXTERNAL_FIGS[sectionId]})\n\n**${caption}**`);
+    }
+    const svg = (inner.match(/<svg[\s\S]*?<\/svg>/) || [])[0] || '';
+    localFig += 1;
+    const name = `fig-${sectionId}-${localFig}.svg`;
     return stash(figureMarkdown(svg, caption, name));
   });
 
@@ -311,7 +333,7 @@ function modulePage(m, index) {
   const warnings = [...body.matchAll(/::: warning 常见错误\n([\s\S]*?)\n:::/g)]
     .map((x) => x[1].replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4);
   const mis = [...(m.mis || []), ...warnings].slice(0, 7);
-  const prev = index === 0 ? ['教程总览', `${BASE}/index`] : [MODULES[index - 1].title, `${BASE}/${MODULES[index - 1].file.replace(/\.md$/, '')}`];
+  const prev = index === 0 ? ['教程总览', `${BASE}/`] : [MODULES[index - 1].title, `${BASE}/${MODULES[index - 1].file.replace(/\.md$/, '')}`];
   return [
     frontmatter(m),
     '',
@@ -345,7 +367,7 @@ function modulePage(m, index) {
     '## 下一站',
     '',
     `- 继续学习：[${m.nextText}](${m.nextRoute})`,
-    `- 回看地图：[GLSL 教程总览](${BASE}/index)`,
+    `- 回看地图：[GLSL 教程总览](${BASE}/)`,
     '',
     AUTHORITY,
     '',
@@ -354,6 +376,7 @@ function modulePage(m, index) {
 
 function indexPage() {
   const cards = MODULES.map((m, i) => `| ${String(i + 1).padStart(2, '0')} | [${m.title}](${BASE}/${m.file.replace(/\.md$/, '')}) | ${m.level} | ${m.desc} |`).join('\n');
+  const topicRow = `| 专题 | [着色器专题：从第一个 Shader 到工程化](<${BASE}/12 · 着色器专题>) | 进阶 | 把散落在 5 个模块的着色器内容串成一张知识地图，附 6 个可直接复制的模板与错误对照表。 |`;
   const body = ['preface', 'roadmap'].map(toMarkdown).join('\n\n');
   return `---
 type: guide
@@ -396,6 +419,7 @@ ${body}
 | 序号 | 模块 | 难度 | 主要内容 |
 |---|---|---|---|
 ${cards}
+${topicRow}
 
 [下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf) · [打开知识图谱](/00-学习路径/07 · 知识图谱)
 
@@ -438,7 +462,7 @@ knowledgeIds:
 
 > **这篇做出什么**：把散落在教程各章的高频语法、函数、坑点集中到一页，写 Shader 时可随手翻。
 >
-> **什么时候看**：编译报错、画面不对、忘记函数或选型不确定时 ｜ **什么时候跳过**：系统学习请从 [GLSL 教程总览](${BASE}/index) 开始
+> **什么时候看**：编译报错、画面不对、忘记函数或选型不确定时 ｜ **什么时候跳过**：系统学习请从 [GLSL 教程总览](${BASE}/) 开始
 > **一句话心智模型**：先查类型与名字，再查通道与矩阵，最后查深度、透明与 overdraw。 <!-- kb-oneliner -->
 >
 > **知识链路**：[调试、性能与 GLSL 3.00](${BASE}/09 · 调试、性能与 GLSL 3.00) → **本篇 GLSL 速查与排错** → [常见错误速查](</00-学习路径/03 · 常见错误速查>) ｜ ${ERROR_HELP} <!-- kb-path -->
@@ -492,7 +516,7 @@ knowledgeIds:
 
 ## 下一站
 
-- 回到专题：[GLSL 教程总览](${BASE}/index)
+- 回到专题：[GLSL 教程总览](${BASE}/)
 - 系统排查：[常见错误速查](</00-学习路径/03 · 常见错误速查>)
 
 ${AUTHORITY}
@@ -512,10 +536,10 @@ aside: false
 
 > **这篇做出什么**：教程完整打印版，适合导出 PDF 或离线通读。
 >
-> **什么时候看**：需要连续阅读或导出 PDF 时 ｜ **什么时候跳过**：日常学习请使用 [教程总览](${BASE}/index)
+> **什么时候看**：需要连续阅读或导出 PDF 时 ｜ **什么时候跳过**：日常学习请使用 [教程总览](${BASE}/)
 > **一句话心智模型**：从语言与语法，到管线与通道，再到特效、工程和项目——按章节顺序读即可。 <!-- kb-oneliner -->
 >
-> **知识链路**：[教程总览](${BASE}/index) → **本篇打印版** → [下载 PDF](/downloads/GLSL从零到进阶教程.pdf) ｜ ${ERROR_HELP} <!-- kb-path -->
+> **知识链路**：[教程总览](${BASE}/) → **本篇打印版** → [下载 PDF](/downloads/GLSL从零到进阶教程.pdf) ｜ ${ERROR_HELP} <!-- kb-path -->
 
 ## 前置知识
 
@@ -537,6 +561,9 @@ aside: false
     }
     for (const id of m.sections) parts.push(toMarkdown(id));
   }
+  // 着色器专题页一并纳入打印版
+  parts.push('<div class="glsl-page-break"></div>');
+  parts.push(shaderTopicPage().replace(/^---[\s\S]*?---\n/, '').replace(/^# .*\n/, '## 着色器专题：从第一个 Shader 到工程化\n'));
   parts.push(`## 常见误区
 
 - 把 Shader 当普通 JavaScript 写。
@@ -551,16 +578,201 @@ aside: false
 
 ## 下一站
 
-- [回到教程总览](${BASE}/index)
+- [回到教程总览](${BASE}/)
 - [打开知识图谱](/00-学习路径/07 · 知识图谱)
 
 ${AUTHORITY}`);
   return parts.join('\n\n') + '\n';
 }
 
+// 抽取指定章节的第一段代码块（用于着色器专题的模板库）
+function firstCode(sectionId, lang = 'glsl') {
+  const html = sections[sectionId] || '';
+  const m = html.match(new RegExp(`<pre><code class="${lang}">([\\s\\S]*?)</code></pre>`));
+  if (!m) return '';
+  const c = m[1].replace(/<span class="lang">[\s\S]*?<\/span>\s*/, '').replace(/<\/?span[^>]*>/g, '');
+  return decode(c).replace(/\r/g, '').replace(/\n$/, '');
+}
+
+// 着色器专题：把散落在 5 个模块的着色器内容串成一条线，并提供可直接复制的模板库
+function shaderTopicPage() {
+  const topic = [
+    ['程序结构', 'main() / gl_Position / gl_FragColor', 'ch2', '01 · 认识 GLSL 与第一个 Shader'],
+    ['Vertex Shader 详解', '顶点变换、attribute 读取、varying 写出', 'ch13', '04 · 渲染管线：从顶点到像素'],
+    ['Fragment Shader 详解', '精度声明、颜色输出、片元阶段能做什么', 'ch14', '04 · 渲染管线：从顶点到像素'],
+    ['Attribute', '每个顶点一份，只在顶点着色器读', 'ch15', '05 · 数据通道：Attribute、Uniform 与 Varying'],
+    ['Uniform', '全局共享，JS 同名赋值', 'ch16', '05 · 数据通道：Attribute、Uniform 与 Varying'],
+    ['Varying', '顶点写出、插值、片元读入', 'ch17', '05 · 数据通道：Attribute、Uniform 与 Varying'],
+    ['ShaderMaterial', 'Three.js 里最常用的自定义材质', 'ch21', '07 · 在 Three.js 中写 ShaderMaterial'],
+    ['RawShaderMaterial', '不注入内置代码，完全自己写', 'ch22', '07 · 在 Three.js 中写 ShaderMaterial'],
+    ['Shader 动画', '用 uTime 驱动画面', 'ch23', '07 · 在 Three.js 中写 ShaderMaterial'],
+    ['Shader 调试', '编译日志、变量可视化、逐段排除', 'ch28', '09 · 调试、性能与 GLSL 3.00'],
+    ['Shader 性能', '分支、循环、精度与 overdraw', 'ch29', '09 · 调试、性能与 GLSL 3.00'],
+    ['GLSL ES 3.00', 'WebGL2 的新语法与写法差异', 'ch30', '09 · 调试、性能与 GLSL 3.00'],
+  ];
+  const mapRows = topic.map(([name, what, id, mod]) => {
+    const route = ROUTE_BY_SECTION[id] || `${BASE}/`;
+    return `| **${name}** | ${what} | [${mod}](<${route}#${id}>) |`;
+  }).join('\n');
+
+  const templates = [
+    ['pj1', '动态渐变球体', 'UV + mix + uTime：最基础的着色器套路，改一个数就能看到渐变变化', 'glsl'],
+    ['pj2', '动态波浪平面', '顶点位移：在 Vertex Shader 里改位置，片元几乎不用动', 'glsl'],
+    ['pj3', '科技感扫描设备', 'UV 扫描线 + Fresnel 边缘光，两个常见特效的组合', 'glsl'],
+    ['pj4', '程序化星空', 'hash 随机 + 距离场 + 闪烁，完全不依赖纹理', 'glsl'],
+    ['pj5', '数字孪生设备流光', 'uniform 数据驱动：JS 把业务数据喂给 Shader', 'js'],
+    ['pj6', '设备全息显示', '透明 + 扫描 + 噪点 + 告警，把前面学的串起来', 'glsl'],
+  ];
+  const tplBlocks = templates.map(([id, name, why, lang], i) => {
+    const code = firstCode(id, lang);
+    const route = ROUTE_BY_SECTION[id] || `${BASE}/`;
+    return `### 模板 ${i + 1} · ${name}
+
+**为什么值得抄**：${why}
+
+\`\`\`${lang}
+${code}
+\`\`\`
+
+完整讲解与运行方式：[项目 · ${name}](<${route}#${id}>)`;
+  }).join('\n\n');
+
+  return `---
+type: tutorial
+title: 着色器专题：从第一个 Shader 到工程化
+description: 把散落在 5 个模块的着色器内容串成一条学习线，并提供 6 个可直接复制的着色器模板与错误对照表。
+level: 进阶
+template: manual
+pageClass: glsl-page
+aside: false
+knowledgeIds:
+  - glsl
+  - shader
+  - shader-material
+  - glsl-vertex
+  - glsl-fragment
+  - uniform
+  - varying
+  - attribute
+---
+
+# 着色器专题：从第一个 Shader 到工程化
+
+> **这篇做出什么**：一页看全「着色器」这件事 —— 知识地图、6 个可直接复制的模板、常见错误对照表。
+>
+> **什么时候看**：想集中补齐着色器、抄模板、或排查 Shader 报错时 ｜ **什么时候跳过**：零基础请先按 [教程总览](${BASE}/) 的顺序学
+> **一句话心智模型**：着色器 = 一对跑在 GPU 上的小程序（顶点决定位置、片元决定颜色）+ 三条数据通道（Attribute / Uniform / Varying），其余都是在这套骨架上叠效果。 <!-- kb-oneliner -->
+>
+> **知识链路**：[教程总览](${BASE}/) → **本篇着色器专题** → [六个综合项目](<${BASE}/10 · 六个综合项目>) ｜ ${ERROR_HELP} <!-- kb-path -->
+
+## 前置知识
+
+- [认识 GLSL 与第一个 Shader](<${BASE}/01 · 认识 GLSL 与第一个 Shader>) —— 知道 Shader 是跑在 GPU 上的小程序
+- [渲染管线](<${BASE}/04 · 渲染管线：从顶点到像素>) —— 知道顶点着色器与片元着色器在管线里的位置
+
+## 为什么单独做这一页
+
+着色器的内容在主线里是**按依赖顺序拆开**的：程序结构在 01，Vertex / Fragment 详解在 04，三条数据通道在 05，Three.js 接入在 07，调试与性能在 09。这样拆是为了循序渐进，但想集中查一件事时就得跨 5 个模块来回跳。
+
+这一页不改主线顺序，只做三件事：**把散落的内容串成一张地图**、**给出可直接复制的模板**、**把常见报错集中成对照表**。
+
+## 着色器知识地图
+
+按依赖顺序排列，上一行是下一行的基础：
+
+| 主题 | 讲了什么 | 在哪一章 |
+|---|---|---|
+${mapRows}
+
+## 着色器骨架速查
+
+最小顶点着色器（Three.js 的 ShaderMaterial 已内置这三个矩阵）：
+
+\`\`\`glsl
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+\`\`\`
+
+最小片元着色器（三件套缺一不可）：
+
+\`\`\`glsl
+precision mediump float;
+varying vec2 vUv;
+
+void main() {
+  gl_FragColor = vec4(vUv, 0.5, 1.0);
+}
+\`\`\`
+
+在 Three.js 里装进场景：
+
+\`\`\`js
+const material = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader,
+  fragmentShader,
+});
+
+const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+scene.add(mesh);
+
+renderer.setAnimationLoop((t) => {
+  material.uniforms.uTime.value = t / 1000;
+  renderer.render(scene, camera);
+});
+\`\`\`
+
+## 六个可直接复制的着色器模板
+
+这六个模板来自 [六个综合项目](<${BASE}/10 · 六个综合项目>)，覆盖了着色器最常见的六种用法。
+
+${tplBlocks}
+
+## 着色器错误对照表
+
+| 症状 | 最可能的原因 | 怎么修 |
+|---|---|---|
+| 编译失败，报 redefinition | 同一个变量声明了两次，或与内置名冲突 | 看控制台行号，删掉重复声明 |
+| 编译失败，报类型不匹配 | int 与 float 混用，或 varying 两端类型不一致 | 显式转换：float(1)、vec3(c.rgb) |
+| 画面全黑 | 片元着色器没给 gl_FragColor 赋值 | 补上 gl_FragColor = vec4(...) |
+| 画面全白 / 一片纯色 | 颜色值超出 [0,1] 或被除以 0 | clamp(color, 0.0, 1.0)，检查除数 |
+| 动画不动 | JS 端 uniform 名字与 shader 不一致 | 两边名字逐字对齐，并写 material.uniforms.uTime.value = ... |
+| 物体不显示、位置错 | gl_Position 没赋值，或矩阵顺序写反 | 确认 projection × modelView × vec4(position, 1.0) |
+| 纹理不显示 | 纹理未加载完成就渲染，或 UV 越界 | 等纹理加载完再渲染，检查 wrap 模式 |
+| 移动端闪烁 / 色带 | 精度不够 | 精度声明改 highp，或避免大数值运算 |
+| 透明效果不对 | 透明材质没开 transparent，或深度写入未关 | material.transparent = true，必要时 depthWrite = false |
+
+## 常见误区
+
+- 把着色器当普通 JavaScript 写：GLSL 强类型、无隐式转换、循环要有固定上限。
+- 只看片元着色器：顶点着色器决定几何形状，很多"做不出来"其实卡在顶点阶段。
+- 抄模板不改参数：模板给的是套路，uTime、颜色、阈值都要按自己的场景调。
+- 报错了就重写：先看编译日志的行号，再把可疑变量输出成颜色。
+
+## 读后自检
+
+- 能说出着色器内容分散在哪几个模块、各自讲什么。
+- 能默写最小顶点着色器与片元着色器骨架。
+- 能根据报错信息对照上表定位问题，而不是盲目改代码。
+
+## 下一站
+
+- 动手练：[六个综合项目](<${BASE}/10 · 六个综合项目>)
+- 系统学：[GLSL 教程总览](${BASE}/)
+- 查 API：[API 速查手册](</06-API速查手册/API 01 · 全局约定与常量>)
+
+${AUTHORITY}
+`;
+}
+
 for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), normalizeMarkdown(modulePage(m, MODULES.indexOf(m))), 'utf8');
 fs.writeFileSync(path.join(OUT, 'index.md'), normalizeMarkdown(indexPage()), 'utf8');
 fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), normalizeMarkdown(quickReferencePage()), 'utf8');
+fs.writeFileSync(path.join(OUT, '12 · 着色器专题.md'), normalizeMarkdown(shaderTopicPage()), 'utf8');
 fs.writeFileSync(path.join(OUT, '99 · 打印版.md'), normalizeMarkdown(printPage()), 'utf8');
 
 console.log(`[glsl-tutorial] 章节 ${Object.keys(sections).length} · 模块 ${MODULES.length} · 新增插图 ${extraFigures.length} · 输出 ${OUT}`);

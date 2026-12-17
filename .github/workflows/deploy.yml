@@ -46,6 +46,7 @@ jobs:
           node scripts/verify-api.mjs --offline
           node scripts/verify-coverage.mjs
           node scripts/verify-kg.mjs
+          node scripts/check-md-syntax.mjs
 
       - name: Build with base path
         env:
@@ -54,8 +55,10 @@ jobs:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run docs:build
 
-      - name: Post-build checks (links)
-        run: node scripts/scan-links.mjs
+      - name: Post-build checks (links / markdown / anchors)
+        run: |
+          node scripts/scan-links.mjs
+          node scripts/check-md-syntax.mjs --dist
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

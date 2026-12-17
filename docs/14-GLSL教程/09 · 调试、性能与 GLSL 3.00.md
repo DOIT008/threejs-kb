@@ -136,6 +136,6 @@ const material = new THREE.ShaderMaterial({
 ## 下一站
 
 - 继续学习：[六个综合项目](</14-GLSL教程/10 · 六个综合项目>)
-- 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
+- 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

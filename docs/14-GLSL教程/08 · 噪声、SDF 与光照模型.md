@@ -105,7 +105,7 @@ float sdBox(vec2 p, vec2 b) {
 }
 ```
 
-![图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。](/glsl/figures/fig-ch25-10.svg)
+![图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。](/glsl/figures/fig-ch25-1.svg)
 
 **图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。**
 
@@ -143,7 +143,7 @@ float spec = pow(max(dot(N, H), 0.0), 64.0); // 高光
 
 ### 3. Fresnel 边缘光（重点）
 Fresnel 描述"视线越接近掠射角，反射越强"——物体边缘会发亮。它是全息、能量护盾、边缘发光效果的灵魂。
-![图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。](/glsl/figures/fig-ch26-11.svg)
+![图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。](/glsl/figures/fig-ch26-1.svg)
 
 **图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。**
 
@@ -201,6 +201,6 @@ vec3 color = baseColor + band * glowColor;
 ## 下一站
 
 - 继续学习：[调试、性能与 GLSL 3.00](</14-GLSL教程/09 · 调试、性能与 GLSL 3.00>)
-- 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
+- 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

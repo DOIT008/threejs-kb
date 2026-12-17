@@ -164,7 +164,7 @@ RectAreaLightUniformsLib.init();
 
 ## 八、LightProbe（光照探针）
 
-用**球谐函数（SH）**存储环境光照信息的对象——比一张环境贴图更紧凑，给漫反射物体提供「来自四面八方的柔和光」。包括 `AmbientLightProbe`（均匀环境光）和 `HemisphereLightProbe`（天地两色）。
+用<strong>球谐函数（SH）</strong>存储环境光照信息的对象——比一张环境贴图更紧凑，给漫反射物体提供「来自四面八方的柔和光」。包括 `AmbientLightProbe`（均匀环境光）和 `HemisphereLightProbe`（天地两色）。
 
 ```js
 new THREE.AmbientLightProbe(color, intensity)

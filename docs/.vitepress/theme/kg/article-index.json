@@ -22,7 +22,7 @@
  {
   "route": "00-学习路径/05 · 知识关系图",
   "title": "知识关系图",
-  "type": "tutorial"
+  "type": "reference"
  },
  {
   "route": "00-学习路径/06 · 官网 API 全索引",
@@ -618,6 +618,11 @@
   "route": "14-GLSL教程/11 · 速查与排错",
   "title": "GLSL 速查与排错",
   "type": "reference"
+ },
+ {
+  "route": "14-GLSL教程/12 · 着色器专题",
+  "title": "着色器专题：从第一个 Shader 到工程化",
+  "type": "tutorial"
  },
  {
   "route": "14-GLSL教程/99 · 打印版",
