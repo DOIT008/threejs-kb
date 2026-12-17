@@ -54,7 +54,7 @@
 </g>
       <rect x="340" y="268" width="612" height="174" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
       <text class="ct" x="366" y="304">Mipmap：远处像素取更小的纹理层级</text>
-      <rect x="366" y="326" width="108" height="108" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(0,0)"/><rect x="498" y="326" width="76.36753236814712" height="76.36753236814712" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(15.816233815926438,15.816233815926438)"/><rect x="630" y="326" width="54" height="54" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(27,27)"/><rect x="762" y="326" width="38.18376618407357" height="38.18376618407357" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(34.90811690796322,34.90811690796322)"/>
+      <rect x="366" y="326" width="88" height="88" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(0,0)"/><rect x="498" y="326" width="62.22539674441618" height="62.22539674441618" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(12.88730162779191,12.88730162779191)"/><rect x="630" y="326" width="44" height="44" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(22,22)"/><rect x="762" y="326" width="31.112698372208094" height="31.112698372208094" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(28.443650813895953,28.443650813895953)"/>
       <text class="cs" x="366" y="424">LinearMipmapLinearFilter：清晰度与稳定性的常用折中</text>
     
 <text class="foot" x="42" y="498">GLSL 从零到进阶 · 图解</text>

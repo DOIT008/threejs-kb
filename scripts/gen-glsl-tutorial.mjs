@@ -172,11 +172,31 @@ function inline(s) {
     }
     return `[${label}](${href})`;
   });
-  t = t.replace(/<strong>/g, '**').replace(/<\/strong>/g, '**');
-  t = t.replace(/<em>/g, '*').replace(/<\/em>/g, '*');
+  // 保留 strong/em 为 HTML 标签：中文标点紧邻 ** 时 CommonMark 不会解析强调。
   t = t.replace(/<br\s*\/?>/g, '\n');
-  t = t.replace(/<[^>]+>/g, '');
+  t = t.replace(/<(?!\/?(?:strong|em)\b)[^>]+>/g, '');
   return decode(t).replace(/\r/g, '').trim();
+}
+
+// 统一修正 Markdown 输出：含空格的链接目标必须用 <...> 包裹，
+// 行内 **强调** 一律转成 HTML strong，避免中文标点邻接导致 CommonMark 不解析。
+function normalizeMarkdown(s) {
+  const chunks = String(s).split(/(```[\s\S]*?```)/g);
+  return chunks.map((chunk, i) => {
+    if (i % 2 === 1) return chunk; // 代码围栏原样保留
+    let out = chunk.replace(/\]\(([^)\n]+)\)/g, (m, dest) => {
+      if (dest.startsWith('<') || !dest.includes(' ')) return m;
+      return `](<${dest}>)`;
+    });
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, (m, inner, offset, str) => {
+      const lineStart = str.lastIndexOf('\n', offset - 1) + 1;
+      const prefix = str.slice(lineStart, offset);
+      // 保留行首与引用块首的结构性加粗，避免破坏站点模板门禁
+      if (/^\s*(?:>\s*)?$/.test(prefix)) return m;
+      return `<strong>${inner}</strong>`;
+    });
+    return out;
+  }).join('');
 }
 
 function figureMarkdown(svg, caption, name) {
@@ -538,9 +558,9 @@ ${AUTHORITY}`);
   return parts.join('\n\n') + '\n';
 }
 
-for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), modulePage(m, MODULES.indexOf(m)), 'utf8');
-fs.writeFileSync(path.join(OUT, 'index.md'), indexPage(), 'utf8');
-fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), quickReferencePage(), 'utf8');
-fs.writeFileSync(path.join(OUT, '99 · 打印版.md'), printPage(), 'utf8');
+for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), normalizeMarkdown(modulePage(m, MODULES.indexOf(m))), 'utf8');
+fs.writeFileSync(path.join(OUT, 'index.md'), normalizeMarkdown(indexPage()), 'utf8');
+fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), normalizeMarkdown(quickReferencePage()), 'utf8');
+fs.writeFileSync(path.join(OUT, '99 · 打印版.md'), normalizeMarkdown(printPage()), 'utf8');
 
 console.log(`[glsl-tutorial] 章节 ${Object.keys(sections).length} · 模块 ${MODULES.length} · 新增插图 ${extraFigures.length} · 输出 ${OUT}`);

@@ -18,15 +18,15 @@ knowledgeIds:
 
 > **这篇做出什么**：进入高级 Shader 的核心工具箱：噪声、距离场、光滑融合、Lambert / Blinn-Phong / Fresnel 与常见特效思路。
 >
-> **什么时候看**：已能写基础 Shader，想做复杂效果与工程落地时 ｜ **什么时候跳过**：只想查某个 API 参数，请看 [API 速查手册](/06-API速查手册/API 01 · 全局约定与常量)
+> **什么时候看**：已能写基础 Shader，想做复杂效果与工程落地时 ｜ <strong>什么时候跳过</strong>：只想查某个 API 参数，请看 [API 速查手册](</06-API速查手册/API 01 · 全局约定与常量>)
 > **一句话心智模型**：噪声提供自然变化，SDF 提供形状与边缘，光照模型提供立体感；高级特效大多只是这三者的组合。 <!-- kb-oneliner -->
 >
-> **知识链路**：[在 Three.js 中写 ShaderMaterial](/14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial) → **本篇 噪声、SDF 与光照模型** → [调试、性能与 GLSL 3.00](/14-GLSL教程/09 · 调试、性能与 GLSL 3.00) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
+> **知识链路**：[在 Three.js 中写 ShaderMaterial](</14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial>) → <strong>本篇 噪声、SDF 与光照模型</strong> → [调试、性能与 GLSL 3.00](</14-GLSL教程/09 · 调试、性能与 GLSL 3.00>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 前置知识
 
-- [Three.js 自定义 Shader](/14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial)
-- [光照与阴影](/02-核心概念/07 · 光照与阴影)
+- [Three.js 自定义 Shader](</14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial>)
+- [光照与阴影](</02-核心概念/07 · 光照与阴影>)
 
 ## 本模块地图
 
@@ -51,7 +51,7 @@ knowledgeIds:
 :::
 
 ### 1. 随机 vs 噪声
-纯随机数是散乱的噪点，相邻像素毫无关系；**噪声则是"平滑的随机"**——相邻位置的值接近，远处才不同。这种连续性正是自然界的纹理（云、石头、水波）的特征。
+纯随机数是散乱的噪点，相邻像素毫无关系；<strong>噪声则是"平滑的随机"</strong>——相邻位置的值接近，远处才不同。这种连续性正是自然界的纹理（云、石头、水波）的特征。
 
 ### 2. Hash 函数：伪随机基础
 ```glsl
@@ -62,10 +62,10 @@ float hash(vec2 p) {
 输入一个坐标，输出一个 0–1 的"看起来随机"的数。同样的输入永远得到同样的输出——这是关键，保证画面稳定不闪烁。
 
 ### 3. 从 Value Noise 到 FBM
-- **Value Noise**：把空间分成格子，每个格点一个哈希值，中间用 smoothstep 插值，得到平滑噪声。
-- **Gradient / Perlin Noise**：用梯度代替点值，方向性更自然，是经典噪声。
-- **Simplex Noise**：Perlin 的改进，计算量更小、无明显方向性。
-- **FBM（分形布朗运动）**：把多层不同频率、不同振幅的噪声叠加，得到细节丰富的自然纹理。
+- <strong>Value Noise</strong>：把空间分成格子，每个格点一个哈希值，中间用 smoothstep 插值，得到平滑噪声。
+- <strong>Gradient / Perlin Noise</strong>：用梯度代替点值，方向性更自然，是经典噪声。
+- <strong>Simplex Noise</strong>：Perlin 的改进，计算量更小、无明显方向性。
+- <strong>FBM（分形布朗运动）</strong>：把多层不同频率、不同振幅的噪声叠加，得到细节丰富的自然纹理。
 ```glsl
 float fbm(vec2 p) {
     float value = 0.0, amp = 0.5, freq = 1.0;
@@ -94,7 +94,7 @@ SDF 用"到形状边界的距离"来描述图形，能轻松做圆角、融合�
 :::
 
 ### 1. 什么是 SDF
-对空间中每个点，SDF 返回它到某个形状边界的**最短距离**：形状内部为负、外部为正、边界上为 0。有了这个距离，画图形就变成"`距离 < 0` 的地方上色"，而做圆角、描边、融合都变成对距离值的数学操作。
+对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。有了这个距离，画图形就变成"`距离 < 0` 的地方上色"，而做圆角、描边、融合都变成对距离值的数学操作。
 ```glsl
 float sdCircle(vec2 p, float r) {
     return length(p) - r;              // 到圆周的距离
@@ -148,7 +148,7 @@ Fresnel 描述"视线越接近掠射角，反射越强"——物体边缘会发�
 **图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。**
 
 ### 4. PBR 简述
-现代 PBR（基于物理的渲染）用**金属度(metalness)**和**粗糙度(roughness)**两个参数描述材质：金属度决定像金属还是非金属，粗糙度决定表面光滑程度（高光是锐利还是弥散）。Three.js 的 `MeshStandardMaterial` 就是完整 PBR 实现；自己写 Shader 时可以按需简化。
+现代 PBR（基于物理的渲染）用<strong>金属度(metalness)</strong>和<strong>粗糙度(roughness)</strong>两个参数描述材质：金属度决定像金属还是非金属，粗糙度决定表面光滑程度（高光是锐利还是弥散）。Three.js 的 `MeshStandardMaterial` 就是完整 PBR 实现；自己写 Shader 时可以按需简化。
 ::: tip 动手练习
 用 Fresnel 公式给一个球加边缘光，把 `power` 从 2 调到 5，观察光带是变宽还是变窄。
 :::
@@ -200,7 +200,7 @@ vec3 color = baseColor + band * glowColor;
 
 ## 下一站
 
-- 继续学习：[调试、性能与 GLSL 3.00](/14-GLSL教程/09 · 调试、性能与 GLSL 3.00)
+- 继续学习：[调试、性能与 GLSL 3.00](</14-GLSL教程/09 · 调试、性能与 GLSL 3.00>)
 - 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

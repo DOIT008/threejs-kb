@@ -53,7 +53,7 @@
   <rect x="714" y="140" width="6" height="120" rx="3" fill="#0d9488"/>
   <rect x="732" y="154" width="54" height="22" rx="11" fill="#0d9488" opacity="0.12"/><text class="tag" x="741" y="169">框架</text>
   <text class="ct" x="734" y="206">Three.js</text>
-  <text class="cs" x="734" y="228">组织场景、相机、材质，帮你更轻松地用 WebGL</text>
+  <text class="cs" x="734" y="228">组织场景与材质，简化 WebGL</text>
 </g>
       <line x1="243" y1="200" x2="270" y2="200" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><text class="small" x="256.5" y="190" text-anchor="middle">编写</text>
       <line x1="465" y1="200" x2="492" y2="200" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/><text class="small" x="478.5" y="190" text-anchor="middle">运行</text>

@@ -17,14 +17,14 @@ knowledgeIds:
 
 > **这篇做出什么**：搞清楚数据怎么从 JavaScript 进入 Shader，又怎么从顶点传到片元，这是读懂任何 Shader 的钥匙。
 >
-> **什么时候看**：刚开始系统学 GLSL，或想补齐底层直觉时 ｜ **什么时候跳过**：只想查某个 API 参数，请看 [API 速查手册](/06-API速查手册/API 01 · 全局约定与常量)
+> **什么时候看**：刚开始系统学 GLSL，或想补齐底层直觉时 ｜ <strong>什么时候跳过</strong>：只想查某个 API 参数，请看 [API 速查手册](</06-API速查手册/API 01 · 全局约定与常量>)
 > **一句话心智模型**：Attribute 每个顶点一份，Uniform 一次绘制共享，Varying 由顶点写出并在三角形内部插值后给片元读入。 <!-- kb-oneliner -->
 >
-> **知识链路**：[渲染管线：从顶点到像素](/14-GLSL教程/04 · 渲染管线：从顶点到像素) → **本篇 数据通道：Attribute、Uniform 与 Varying** → [UV、纹理与程序化图形](/14-GLSL教程/06 · UV、纹理与程序化图形) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
+> **知识链路**：[渲染管线：从顶点到像素](</14-GLSL教程/04 · 渲染管线：从顶点到像素>) → <strong>本篇 数据通道：Attribute、Uniform 与 Varying</strong> → [UV、纹理与程序化图形](</14-GLSL教程/06 · UV、纹理与程序化图形>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 前置知识
 
-- [渲染管线](/14-GLSL教程/04 · 渲染管线：从顶点到像素)
+- [渲染管线](</14-GLSL教程/04 · 渲染管线：从顶点到像素>)
 
 ## 本模块地图
 
@@ -41,7 +41,7 @@ Attribute 是每个顶点各自不同的数据，从几何体传入 Vertex Shade
 :::
 
 ### 1. 什么是 Attribute
-Attribute（顶点属性）是**绑定在每个顶点上的数据**——每个顶点都有一份，彼此不同。Three.js 的几何体自带三个常用属性：
+Attribute（顶点属性）是<strong>绑定在每个顶点上的数据</strong>——每个顶点都有一份，彼此不同。Three.js 的几何体自带三个常用属性：
 - `position`：顶点位置
 - `normal`：顶点法线（光照用）
 - `uv`：纹理坐标（第 18 章）
@@ -73,7 +73,7 @@ Uniform 是从 JavaScript 传进 Shader 的"全局开关"，一次设置，全�
 :::
 
 ### 1. 什么是 Uniform
-Uniform 是**一次绘制调用中保持恒定、所有顶点和片元共享**的数据。它适合传递时间、颜色、矩阵、鼠标位置这类"整体参数"。和 Attribute 的关键区别：**Attribute 每顶点不同，Uniform 全体相同**（回看图 15-1）。
+Uniform 是<strong>一次绘制调用中保持恒定、所有顶点和片元共享</strong>的数据。它适合传递时间、颜色、矩阵、鼠标位置这类"整体参数"。和 Attribute 的关键区别：<strong>Attribute 每顶点不同，Uniform 全体相同</strong>（回看图 15-1）。
 
 ### 2. 两端写法
 ```glsl
@@ -112,7 +112,7 @@ Varying 是 Vertex Shader 传给 Fragment Shader 的桥梁，中间会做插值�
 :::
 
 ### 1. 什么是 Varying 与插值
-Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。**关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）**。这正是渐变、纹理映射能工作的原因。
+Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。
 ![图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。](/glsl/figures/fig-ch17-8.svg)
 
 **图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。**
@@ -131,7 +131,7 @@ void main() {
     gl_FragColor = vec4(vUv.x, vUv.y, 0.5, 1.0);
 }
 ```
-注意两端都要声明**同名同类型**的 `varying vec2 vUv;`。习惯用 `v` 前缀表示 Varying。
+注意两端都要声明<strong>同名同类型</strong>的 `varying vec2 vUv;`。习惯用 `v` 前缀表示 Varying。
 
 ::: warning 常见错误
 两端 Varying 名字或类型不一致会导致链接失败或画面异常；Vertex 里没给它赋值，片元读到的就是未定义值。
@@ -159,7 +159,7 @@ void main() {
 
 ## 下一站
 
-- 继续学习：[UV、纹理与程序化图形](/14-GLSL教程/06 · UV、纹理与程序化图形)
+- 继续学习：[UV、纹理与程序化图形](</14-GLSL教程/06 · UV、纹理与程序化图形>)
 - 回看地图：[GLSL 教程总览](/14-GLSL教程/index)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

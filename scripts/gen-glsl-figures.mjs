@@ -116,7 +116,7 @@ const figures = [
       ${card(48, 140, 195, 120, 'GLSL', '一门语言，语法像 C，运行在 GPU', '#4f46e5', 'url(#gBlue)', '语言')}
       ${card(270, 140, 195, 120, 'Shader', '用 GLSL 写成的小程序，分顶点与片元', '#2563eb', 'url(#gBlue)', '程序')}
       ${card(492, 140, 195, 120, 'WebGL', '浏览器暴露的 GPU 编程接口，负责编译与提交', '#0891b2', 'url(#gTeal)', '接口')}
-      ${card(714, 140, 238, 120, 'Three.js', '组织场景、相机、材质，帮你更轻松地用 WebGL', '#0d9488', 'url(#gTeal)', '框架')}
+      ${card(714, 140, 238, 120, 'Three.js', '组织场景与材质，简化 WebGL', '#0d9488', 'url(#gTeal)', '框架')}
       ${arrow(243, 200, 270, 200, '编写')}
       ${arrow(465, 200, 492, 200, '运行')}
       ${arrow(687, 200, 714, 200, '封装')}
@@ -140,7 +140,7 @@ const figures = [
       <text class="cs" x="500" y="415" text-anchor="middle">这就是为什么 UV 能从 3 个顶点扩散到整张三角形</text>
       ${arrow(500, 332, 500, 360, '', '#f59e0b', 'arrow')}
       ${pill(70, 392, 'main() 是入口', '#4f46e5')}
-      ${pill(820, 392, '必须赋 gl_FragColor', '#0d9488')}
+      ${pill(770, 392, 'gl_FragColor 必填', '#0d9488', 220)}
     `,
   },
   {
@@ -286,7 +286,7 @@ const figures = [
       ${card(770, 140, 182, 88, 'Clamp', '超出边界取边缘像素', '#f59e0b', 'url(#gAmber)', '防拉伸')}
       <rect x="340" y="268" width="612" height="174" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
       <text class="ct" x="366" y="304">Mipmap：远处像素取更小的纹理层级</text>
-      ${[0, 1, 2, 3].map((i) => `<rect x="${366 + i * 132}" y="326" width="${108 / Math.pow(2, i / 2)}" height="${108 / Math.pow(2, i / 2)}" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(${(108 - 108 / Math.pow(2, i / 2)) / 2},${(108 - 108 / Math.pow(2, i / 2)) / 2})"/>`).join('')}
+      ${[0, 1, 2, 3].map((i) => `<rect x="${366 + i * 132}" y="326" width="${88 / Math.pow(2, i / 2)}" height="${88 / Math.pow(2, i / 2)}" rx="6" fill="#93c5fd" stroke="#2563eb" transform="translate(${(88 - 88 / Math.pow(2, i / 2)) / 2},${(88 - 88 / Math.pow(2, i / 2)) / 2})"/>`).join('')}
       <text class="cs" x="366" y="424">LinearMipmapLinearFilter：清晰度与稳定性的常用折中</text>
     `,
   },

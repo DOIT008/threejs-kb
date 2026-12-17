@@ -34,7 +34,7 @@
       <text class="cs" x="500" y="415" text-anchor="middle">这就是为什么 UV 能从 3 个顶点扩散到整张三角形</text>
       <line x1="500" y1="332" x2="500" y2="360" stroke="#f59e0b" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
       <rect x="70" y="392" width="156" height="30" rx="15" fill="#ffffff" stroke="#4f46e5" stroke-width="1.4"/><text class="tag" x="148" y="412" text-anchor="middle" fill="#4f46e5">main() 是入口</text>
-      <rect x="820" y="392" width="234" height="30" rx="15" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/><text class="tag" x="937" y="412" text-anchor="middle" fill="#0d9488">必须赋 gl_FragColor</text>
+      <rect x="770" y="392" width="220" height="30" rx="15" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/><text class="tag" x="880" y="412" text-anchor="middle" fill="#0d9488">gl_FragColor 必填</text>
     
 <text class="foot" x="42" y="498">GLSL 从零到进阶 · 图解</text>
 </svg>

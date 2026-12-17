@@ -467,7 +467,16 @@ html:root {
 .glsl-page .vp-doc table {
   display: table;
   width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
   font-size: 14px;
+}
+.glsl-page .vp-doc th,
+.glsl-page .vp-doc td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
 }
 
 .glsl-page .vp-doc pre {
