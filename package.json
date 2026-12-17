@@ -13,11 +13,14 @@
     "verify:links": "node scripts/scan-links.mjs",
     "verify:coverage": "node scripts/verify-coverage.mjs",
     "verify:api": "node scripts/verify-api.mjs --offline",
+    "verify:kg": "node scripts/verify-kg.mjs",
+    "gen:kg-articles": "node scripts/gen-kg-articles.mjs",
     "refresh:relations": "node scripts/inject-knowledge-path.mjs && node scripts/inject-authority.mjs && node scripts/inject-symptom-links.mjs && node scripts/gen-relation-map.mjs",
     "inject:oneliner": "node scripts/inject-oneliner.mjs",
     "bump:version": "node scripts/bump-version.mjs"
   },
   "dependencies": {
+    "cytoscape": "^3.30.4",
     "three": "^0.187.0",
     "vitepress": "^1.6.4"
   },

@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "vector",
+  "title": "向量 Vector3",
+  "type": "math",
+  "categoryId": "math",
+  "summary": "表示位置、方向、速度与力，是三维数学的基本单位。",
+  "difficulty": 1,
+  "tags": [
+   "向量",
+   "Vector3",
+   "点积",
+   "叉积"
+  ],
+  "aliases": [
+   "Vector3",
+   "Vector2",
+   "向量"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考",
+   "06-API速查手册/API 20 · 数学与几何工具全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "matrix",
+  "title": "矩阵 Matrix4",
+  "type": "math",
+  "categoryId": "math",
+  "summary": "把平移、旋转、缩放统一成一次线性变换。",
+  "difficulty": 2,
+  "tags": [
+   "矩阵",
+   "Matrix4",
+   "变换"
+  ],
+  "aliases": [
+   "Matrix4",
+   "矩阵"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考",
+   "02-核心概念/06 · 坐标与变换"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "euler",
+  "title": "欧拉角 Euler",
+  "type": "math",
+  "categoryId": "math",
+  "summary": "用绕三个轴的转角描述旋转，直观但有万向节锁问题。",
+  "difficulty": 2,
+  "tags": [
+   "欧拉角",
+   "Euler",
+   "旋转",
+   "万向节锁"
+  ],
+  "aliases": [
+   "Euler",
+   "欧拉角"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考",
+   "02-核心概念/06 · 坐标与变换"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "quaternion",
+  "title": "四元数 Quaternion",
+  "type": "math",
+  "categoryId": "math",
+  "summary": "用四维数描述旋转，避免欧拉角的万向节锁。",
+  "difficulty": 3,
+  "tags": [
+   "四元数",
+   "Quaternion",
+   "旋转",
+   "Slerp"
+  ],
+  "aliases": [
+   "Quaternion",
+   "四元数"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "interp",
+  "title": "插值 Lerp / Slerp",
+  "type": "math",
+  "categoryId": "math",
+  "summary": "在两值之间平滑过渡，向量用 Lerp、旋转用 Slerp。",
+  "difficulty": 2,
+  "tags": [
+   "插值",
+   "Lerp",
+   "Slerp",
+   "缓动"
+  ],
+  "aliases": [
+   "Lerp",
+   "Slerp",
+   "插值"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考",
+   "03-动画与交互/08 · 动画循环（r187 新写法）"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "coord",
+  "title": "坐标空间与变换",
+  "type": "concept",
+  "categoryId": "math",
+  "summary": "局部坐标、世界坐标、相机坐标之间的转换关系。",
+  "difficulty": 2,
+  "tags": [
+   "坐标空间",
+   "局部坐标",
+   "世界坐标",
+   "变换"
+  ],
+  "aliases": [
+   "坐标系",
+   "Coordinate System"
+  ],
+  "articleIds": [
+   "02-核心概念/06 · 坐标与变换"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "modelview",
+  "title": "Model / View / Projection 矩阵",
+  "type": "principle",
+  "categoryId": "math",
+  "summary": "顶点从模型空间一路变换到裁剪空间所经历的三个矩阵。",
+  "difficulty": 4,
+  "tags": [
+   "模型矩阵",
+   "视图矩阵",
+   "投影矩阵",
+   "MVP"
+  ],
+  "aliases": [
+   "MVP 矩阵",
+   "MVP"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 11 · 数学工具类全参考",
+   "02-核心概念/06 · 坐标与变换"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "scene",
+  "title": "场景 Scene",
+  "type": "api",
+  "categoryId": "fundamentals",
+  "summary": "所有物体的容器，是渲染的根节点。",
+  "difficulty": 1,
+  "tags": [
+   "Scene",
+   "场景",
+   "根节点"
+  ],
+  "aliases": [
+   "Scene",
+   "场景"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 03 · Scene - Group - Layers",
+   "01-基础入门/03 · 第一个 3D 场景",
+   "01-基础入门/04 · 三件套详解"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "camera",
+  "title": "相机 Camera",
+  "type": "api",
+  "categoryId": "fundamentals",
+  "summary": "决定从哪个位置、用什么投影看场景。",
+  "difficulty": 2,
+  "tags": [
+   "Camera",
+   "透视相机",
+   "正交相机"
+  ],
+  "aliases": [
+   "Camera",
+   "相机"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 04 · 相机全参考",
+   "01-基础入门/04 · 三件套详解"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "renderer",
+  "title": "渲染器 WebGLRenderer",
+  "type": "api",
+  "categoryId": "fundamentals",
+  "summary": "把场景和相机画到 canvas 上的引擎出口。",
+  "difficulty": 2,
+  "tags": [
+   "Renderer",
+   "WebGLRenderer",
+   "渲染"
+  ],
+  "aliases": [
+   "WebGLRenderer",
+   "渲染器"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 05 · WebGLRenderer 全参数",
+   "01-基础入门/04 · 三件套详解"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "loop",
+  "title": "渲染循环 setAnimationLoop",
+  "type": "workflow",
+  "categoryId": "fundamentals",
+  "summary": "按屏幕刷新率持续更新与渲染的循环机制。",
+  "difficulty": 2,
+  "tags": [
+   "渲染循环",
+   "setAnimationLoop",
+   "requestAnimationFrame"
+  ],
+  "aliases": [
+   "动画循环",
+   "渲染循环"
+  ],
+  "articleIds": [
+   "03-动画与交互/08 · 动画循环（r187 新写法）",
+   "01-基础入门/03 · 第一个 3D 场景"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "object3d",
+  "title": "物体 Object3D",
+  "type": "api",
+  "categoryId": "scene-objects",
+  "summary": "所有可放入场景对象的基类，支持父子层级与变换。",
+  "difficulty": 2,
+  "tags": [
+   "Object3D",
+   "场景图",
+   "父子层级",
+   "Group"
+  ],
+  "aliases": [
+   "Object3D",
+   "物体"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 02 · Object3D 全参考",
+   "06-API速查手册/API 03 · Scene - Group - Layers"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "scenegraph",
+  "title": "场景图原理",
+  "type": "principle",
+  "categoryId": "scene-objects",
+  "summary": "父子的局部矩阵相乘得到世界矩阵，构成场景树。",
+  "difficulty": 3,
+  "tags": [
+   "场景图",
+   "Scene Graph",
+   "父子关系",
+   "矩阵更新"
+  ],
+  "aliases": [
+   "Scene Graph",
+   "场景图"
+  ],
+  "articleIds": [
+   "13-原理解释/01 · 为什么用场景图：父子关系与矩阵更新",
+   "06-API速查手册/API 02 · Object3D 全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "geometry",
+  "title": "几何体 BufferGeometry",
+  "type": "api",
+  "categoryId": "geometry-material",
+  "summary": "用属性数组描述顶点位置、法线与 UV 的容器。",
+  "difficulty": 2,
+  "tags": [
+   "几何体",
+   "BufferGeometry",
+   "顶点",
+   "BufferAttribute"
+  ],
+  "aliases": [
+   "BufferGeometry",
+   "几何体"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 06 · 几何体全参考",
+   "02-核心概念/05 · 几何体与材质"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "uv",
+  "title": "UV 与法线",
+  "type": "concept",
+  "categoryId": "geometry-material",
+  "summary": "UV 决定纹理如何贴到表面，法线决定受光方向。",
+  "difficulty": 2,
+  "tags": [
+   "UV",
+   "法线",
+   "normal",
+   "纹理坐标"
+  ],
+  "aliases": [
+   "纹理坐标",
+   "Normal"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 06 · 几何体全参考",
+   "04-进阶特性/11 · 纹理贴图"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "material",
+  "title": "材质 Material",
+  "type": "api",
+  "categoryId": "geometry-material",
+  "summary": "描述物体表面如何与光交互，是几何体的外观。",
+  "difficulty": 2,
+  "tags": [
+   "材质",
+   "Material",
+   "基础材质"
+  ],
+  "aliases": [
+   "Material",
+   "材质"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 07 · Material 基类与基础材质",
+   "02-核心概念/05 · 几何体与材质"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "shaderpipe",
+  "title": "材质与着色器分工",
+  "type": "principle",
+  "categoryId": "geometry-material",
+  "summary": "内置材质封装了着色器，自定义需求才写 ShaderMaterial。",
+  "difficulty": 3,
+  "tags": [
+   "材质",
+   "着色器",
+   "分工",
+   "ShaderMaterial"
+  ],
+  "aliases": [
+   "Material vs Shader"
+  ],
+  "articleIds": [
+   "13-原理解释/02 · 材质与着色器怎么分工"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "light",
+  "title": "光照 Light",
+  "type": "api",
+  "categoryId": "lighting-texture",
+  "summary": "环境光、方向光、点光、聚光等为场景提供照明。",
+  "difficulty": 2,
+  "tags": [
+   "光照",
+   "Light",
+   "方向光",
+   "点光源"
+  ],
+  "aliases": [
+   "Light",
+   "光源"
+  ],
+  "articleIds": [
+   "02-核心概念/07 · 光照与阴影",
+   "06-API速查手册/API 09 · 光照与阴影全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "shadow",
+  "title": "阴影 Shadow",
+  "type": "concept",
+  "categoryId": "lighting-texture",
+  "summary": "光源投射的阴影贴图，涉及投射、接收与软化。",
+  "difficulty": 3,
+  "tags": [
+   "阴影",
+   "Shadow",
+   "阴影贴图",
+   "PCF"
+  ],
+  "aliases": [
+   "Shadow Map",
+   "阴影"
+  ],
+  "articleIds": [
+   "02-核心概念/07 · 光照与阴影",
+   "06-API速查手册/API 09 · 光照与阴影全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "texture",
+  "title": "纹理 Texture",
+  "type": "api",
+  "categoryId": "lighting-texture",
+  "summary": "贴到物体表面的图像数据，含颜色贴图与数据贴图。",
+  "difficulty": 2,
+  "tags": [
+   "纹理",
+   "Texture",
+   "flipY",
+   "mipmap"
+  ],
+  "aliases": [
+   "Texture",
+   "贴图"
+  ],
+  "articleIds": [
+   "04-进阶特性/11 · 纹理贴图",
+   "06-API速查手册/API 10 · 纹理与加载器全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "envmap",
+  "title": "环境贴图 Environment Map",
+  "type": "concept",
+  "categoryId": "lighting-texture",
+  "summary": "用全景图提供环境反射与漫反射光照。",
+  "difficulty": 3,
+  "tags": [
+   "环境贴图",
+   "HDRI",
+   "PMREM",
+   "反射"
+  ],
+  "aliases": [
+   "Environment Map",
+   "HDRI",
+   "天空盒"
+  ],
+  "articleIds": [
+   "04-进阶特性/11 · 纹理贴图",
+   "06-API速查手册/API 18 · 渲染目标与调试"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "pbr",
+  "title": "PBR 材质",
+  "type": "concept",
+  "categoryId": "lighting-texture",
+  "summary": "基于物理的渲染，用金属度/粗糙度描述真实材质。",
+  "difficulty": 3,
+  "tags": [
+   "PBR",
+   "金属度",
+   "粗糙度",
+   "IBL"
+  ],
+  "aliases": [
+   "Physically Based Rendering",
+   "物理渲染"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 08 · PBR 与特殊材质"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "color",
+  "title": "色彩管理",
+  "type": "principle",
+  "categoryId": "lighting-texture",
+  "summary": "sRGB 与线性空间、色调映射决定画面明暗与颜色是否准确。",
+  "difficulty": 3,
+  "tags": [
+   "色彩管理",
+   "sRGB",
+   "toneMapping",
+   "偏暗"
+  ],
+  "aliases": [
+   "ColorManagement",
+   "色彩空间"
+  ],
+  "articleIds": [
+   "13-原理解释/03 · 色彩管理：为什么画面会偏暗偏色",
+   "06-API速查手册/API 25 · ColorManagement 全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "projection",
+  "title": "投影变换",
+  "type": "principle",
+  "categoryId": "rendering-shader",
+  "summary": "透视/正交投影把三维场景映射到二维屏幕。",
+  "difficulty": 3,
+  "tags": [
+   "投影",
+   "透视",
+   "正交",
+   "近远裁剪"
+  ],
+  "aliases": [
+   "Projection",
+   "投影"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 04 · 相机全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "frustum",
+  "title": "视锥剔除",
+  "type": "principle",
+  "categoryId": "rendering-shader",
+  "summary": "只渲染视锥内的物体，减少不可见绘制。",
+  "difficulty": 3,
+  "tags": [
+   "视锥",
+   "剔除",
+   "Frustum",
+   "包围盒"
+  ],
+  "aliases": [
+   "Frustum Culling",
+   "视锥"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 04 · 相机全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "pipeline",
+  "title": "渲染管线",
+  "type": "principle",
+  "categoryId": "rendering-shader",
+  "summary": "顶点处理到片元输出的 GPU 流程，是性能判断的基础。",
+  "difficulty": 4,
+  "tags": [
+   "渲染管线",
+   "光栅化",
+   "GPU",
+   "片元"
+  ],
+  "aliases": [
+   "Rendering Pipeline",
+   "图形管线"
+  ],
+  "articleIds": [
+   "13-原理解释/04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "depth",
+  "title": "深度测试与裁剪",
+  "type": "principle",
+  "categoryId": "rendering-shader",
+  "summary": "深度缓冲决定遮挡关系，裁剪处理近远平面。",
+  "difficulty": 3,
+  "tags": [
+   "深度测试",
+   "z-buffer",
+   "裁剪",
+   "z-fighting"
+  ],
+  "aliases": [
+   "Depth Test",
+   "深度缓冲"
+  ],
+  "articleIds": [
+   "13-原理解释/01 · 为什么用场景图：父子关系与矩阵更新",
+   "06-API速查手册/API 05 · WebGLRenderer 全参数"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "shader",
+  "title": "着色器 Shader",
+  "type": "api",
+  "categoryId": "rendering-shader",
+  "summary": "用 GLSL 编写顶点/片元程序，实现自定义材质。",
+  "difficulty": 4,
+  "tags": [
+   "Shader",
+   "GLSL",
+   "ShaderMaterial",
+   "顶点着色器"
+  ],
+  "aliases": [
+   "GLSL",
+   "着色器"
+  ],
+  "articleIds": [
+   "04-进阶特性/14 · 着色器入门",
+   "13-原理解释/02 · 材质与着色器怎么分工"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "postfx",
+  "title": "后期处理",
+  "type": "concept",
+  "categoryId": "rendering-shader",
+  "summary": "用 EffectComposer 串联多个 Pass 加工最终画面。",
+  "difficulty": 3,
+  "tags": [
+   "后期处理",
+   "EffectComposer",
+   "Bloom",
+   "Pass"
+  ],
+  "aliases": [
+   "Post-processing",
+   "后期"
+  ],
+  "articleIds": [
+   "04-进阶特性/13 · 后期处理",
+   "06-API速查手册/API 16 · 后期处理全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "render3d",
+  "title": "渲染目标与离屏",
+  "type": "api",
+  "categoryId": "rendering-shader",
+  "summary": "用 WebGLRenderTarget / CubeRenderTarget 把画面渲染到纹理。",
+  "difficulty": 4,
+  "tags": [
+   "RenderTarget",
+   "离屏渲染",
+   "CubeCamera",
+   "反射"
+  ],
+  "aliases": [
+   "WebGLRenderTarget",
+   "离屏渲染"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 18 · 渲染目标与调试"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "control",
+  "title": "控制器 Controls",
+  "type": "api",
+  "categoryId": "interaction-animation",
+  "summary": "OrbitControls 等把用户输入转成相机运动。",
+  "difficulty": 2,
+  "tags": [
+   "控制器",
+   "OrbitControls",
+   "target",
+   "交互"
+  ],
+  "aliases": [
+   "OrbitControls",
+   "控制器"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 14 · 控制器全参考",
+   "03-动画与交互/09 · 鼠标控制器"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "raycast",
+  "title": "射线拾取 Raycaster",
+  "type": "api",
+  "categoryId": "interaction-animation",
+  "summary": "从屏幕坐标发射射线，检测与哪些物体相交。",
+  "difficulty": 3,
+  "tags": [
+   "Raycaster",
+   "拾取",
+   "NDC",
+   "相交"
+  ],
+  "aliases": [
+   "Raycaster",
+   "射线拾取"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 12 · Raycaster 与交互",
+   "03-动画与交互/10 · 鼠标交互与射线拾取"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "animation",
+  "title": "动画系统 Mixer",
+  "type": "api",
+  "categoryId": "interaction-animation",
+  "summary": "用 AnimationMixer / Clip / Action 播放关键帧动画。",
+  "difficulty": 3,
+  "tags": [
+   "AnimationMixer",
+   "AnimationClip",
+   "关键帧",
+   "Action"
+  ],
+  "aliases": [
+   "AnimationMixer",
+   "动画系统"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 13 · 动画系统全参考",
+   "03-动画与交互/08 · 动画循环（r187 新写法）"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "particle",
+  "title": "粒子系统",
+  "type": "concept",
+  "categoryId": "interaction-animation",
+  "summary": "用 Points 与自定义着色器批量绘制大量粒子。",
+  "difficulty": 3,
+  "tags": [
+   "粒子",
+   "Points",
+   "BufferGeometry",
+   "着色器"
+  ],
+  "aliases": [
+   "Points",
+   "粒子"
+  ],
+  "articleIds": [
+   "04-进阶特性/15 · 粒子系统",
+   "11-交互实验室/06 · 粒子系统实验室"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "gltf",
+  "title": "glTF 模型",
+  "type": "workflow",
+  "categoryId": "assets",
+  "summary": "加载 glTF / GLB 模型及其材质、动画与场景结构。",
+  "difficulty": 3,
+  "tags": [
+   "glTF",
+   "GLB",
+   "GLTFLoader",
+   "模型"
+  ],
+  "aliases": [
+   "GLTFLoader",
+   "glTF",
+   "GLB"
+  ],
+  "articleIds": [
+   "04-进阶特性/12 · 加载外部模型",
+   "06-API速查手册/API 21 · 加载器与资源工具全参考"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "gltfopt",
+  "title": "glTF 优化管线",
+  "type": "workflow",
+  "categoryId": "assets",
+  "summary": "压缩、纹理烘焙与 LOD 组成的模型上线流程。",
+  "difficulty": 4,
+  "tags": [
+   "glTF 优化",
+   "Draco",
+   "KTX2",
+   "LOD"
+  ],
+  "aliases": [
+   "模型优化管线"
+  ],
+  "articleIds": [
+   "09-生产级专题/02 · glTF 优化管线"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "drawcall",
+  "title": "draw call 瓶颈",
+  "type": "principle",
+  "categoryId": "optimization",
+  "summary": "每次绘制调用都有 CPU 开销，合批与实例化用于减少它。",
+  "difficulty": 4,
+  "tags": [
+   "draw call",
+   "实例化",
+   "合批",
+   "性能"
+  ],
+  "aliases": [
+   "DrawCall",
+   "绘制调用"
+  ],
+  "articleIds": [
+   "13-原理解释/04 · 性能瓶颈怎么判断：CPU、GPU 与 draw call",
+   "04-进阶特性/16 · 性能优化"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "perf",
+  "title": "性能优化",
+  "type": "pattern",
+  "categoryId": "optimization",
+  "summary": "从 draw call、像素填充与内存三方面定位并解决卡顿。",
+  "difficulty": 3,
+  "tags": [
+   "性能",
+   "优化",
+   "剖析",
+   "帧率"
+  ],
+  "aliases": [
+   "Performance",
+   "性能调优"
+  ],
+  "articleIds": [
+   "09-生产级专题/03 · 性能剖析与调优",
+   "04-进阶特性/16 · 性能优化"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "memory",
+  "title": "内存与泄漏",
+  "type": "pattern",
+  "categoryId": "optimization",
+  "summary": "用 dispose 管理与释放 GPU 资源，避免越用越卡。",
+  "difficulty": 3,
+  "tags": [
+   "内存",
+   "dispose",
+   "泄漏",
+   "资源释放"
+  ],
+  "aliases": [
+   "内存泄漏",
+   "Memory Leak"
+  ],
+  "articleIds": [
+   "09-生产级专题/01 · 内存管理与泄漏排查"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "digital",
+  "title": "数字孪生",
+  "type": "project",
+  "categoryId": "engineering",
+  "summary": "把三维场景与业务数据、交互结合成工程应用。",
+  "difficulty": 4,
+  "tags": [
+   "数字孪生",
+   "数据驱动",
+   "物联网",
+   "设备"
+  ],
+  "aliases": [
+   "Digital Twin",
+   "数字工厂"
+  ],
+  "articleIds": [
+   "10-数字孪生与数字工厂/01 · 数字孪生是什么",
+   "10-数字孪生与数字工厂/03 · 设备状态与实时数据驱动"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ },
+ {
+  "id": "webgpu",
+  "title": "WebGPU 迁移",
+  "type": "concept",
+  "categoryId": "engineering",
+  "summary": "WebGPURenderer 与 TSL 节点体系的迁移路径。",
+  "difficulty": 5,
+  "tags": [
+   "WebGPU",
+   "TSL",
+   "WebGPURenderer",
+   "迁移"
+  ],
+  "aliases": [
+   "WebGPURenderer",
+   "TSL"
+  ],
+  "articleIds": [
+   "06-API速查手册/API 24 · WebGPU 与 TSL 节点体系",
+   "09-生产级专题/04 · WebGPU 迁移实战"
+  ],
+  "threeVersion": "r187",
+  "status": "published",
+  "updatedAt": "2026-12-17"
+ }
+]

@@ -1,0 +1,12 @@
+[
+  { "id": "fundamentals",          "name": "Three.js 基础",       "color": "#22d3ee", "summary": "场景、相机、渲染器与渲染循环——一切三维程序的起点。" },
+  { "id": "math",                  "name": "3D 数学基础",         "color": "#38bdf8", "summary": "向量、矩阵、欧拉角、四元数与插值。" },
+  { "id": "scene-objects",         "name": "场景与物体",          "color": "#818cf8", "summary": "Object3D 层级与场景图机制。" },
+  { "id": "geometry-material",     "name": "几何体与材质",        "color": "#a78bfa", "summary": "BufferGeometry、UV 与 Material 的配合。" },
+  { "id": "lighting-texture",      "name": "光照与纹理",          "color": "#f472b6", "summary": "光源、阴影、纹理、PBR、环境贴图与色彩管理。" },
+  { "id": "assets",                "name": "模型与资源",          "color": "#fbbf24", "summary": "glTF / GLB 加载与优化管线。" },
+  { "id": "interaction-animation", "name": "动画与交互",          "color": "#34d399", "summary": "控制器、射线拾取、动画系统与粒子。" },
+  { "id": "rendering-shader",      "name": "渲染与 Shader",       "color": "#2dd4bf", "summary": "坐标系、投影、渲染管线、深度测试、着色器与后期处理。" },
+  { "id": "optimization",          "name": "性能优化",            "color": "#fb7185", "summary": "draw call、实例化、内存与性能剖析。" },
+  { "id": "engineering",           "name": "工程与数字孪生",      "color": "#facc15", "summary": "把三维场景组织为工程应用。" }
+]

@@ -25,6 +25,7 @@ import ParticleLab from './components/ParticleLab.vue'
 import BloomLab from './components/BloomLab.vue'
 import FontLab from './components/FontLab.vue'
 import KnowledgeGraph from './components/KnowledgeGraph.vue'
+import KnowledgeWorkbench from './components/KnowledgeWorkbench.vue'
 
 export default {
   extends: DefaultTheme,
@@ -44,6 +45,7 @@ export default {
     app.component('BloomLab', BloomLab)
     app.component('FontLab', FontLab)
     app.component('KnowledgeGraph', KnowledgeGraph)
+    app.component('KnowledgeWorkbench', KnowledgeWorkbench)
 
     // 切换章节后给正文区重新挂一次淡入动画。
     // 用 class 移除→强制重排→加回的方式触发，保证连续切换也能每次重播。

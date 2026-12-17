@@ -1,0 +1,44 @@
+[
+  {
+    "id": "entry",
+    "name": "Three.js 入门主线",
+    "goal": "能创建、组织并渲染一个基本三维场景",
+    "nodeIds": ["scene", "camera", "renderer", "loop", "object3d", "geometry", "material", "light"],
+    "note": "先跑通三件套，再往场景里加物体/几何体/材质/光。"
+  },
+  {
+    "id": "math",
+    "name": "3D 数学基础",
+    "goal": "理解三维坐标、向量、矩阵、旋转与空间变换",
+    "nodeIds": ["vector", "coord", "matrix", "euler", "quaternion", "interp", "modelview", "projection"],
+    "note": "从向量到矩阵，再到旋转与 MVP，最后落到投影。"
+  },
+  {
+    "id": "shader",
+    "name": "渲染与 Shader",
+    "goal": "理解 GPU 渲染流程并能编写基础自定义 Shader",
+    "nodeIds": ["coord", "modelview", "camera", "projection", "depth", "pipeline", "material", "shaderpipe", "shader", "postfx"],
+    "note": "先建立管线心智模型，再从材质分工过渡到自定义着色器。"
+  },
+  {
+    "id": "assets",
+    "name": "模型与资源工程",
+    "goal": "加载、管理、优化 glTF / GLB 模型及其动画",
+    "nodeIds": ["texture", "uv", "geometry", "gltf", "animation", "gltfopt", "memory"],
+    "note": "纹理与几何基础 → 加载模型 → 播动画 → 优化与释放。"
+  },
+  {
+    "id": "interaction",
+    "name": "交互与动画",
+    "goal": "完成拾取、相机控制、对象交互和动画",
+    "nodeIds": ["object3d", "camera", "control", "raycast", "interp", "animation", "loop"],
+    "note": "控制器与射线拾取构成交互主线，插值与循环驱动动画。"
+  },
+  {
+    "id": "engineering",
+    "name": "Web3D / 数字孪生工程",
+    "goal": "把三维场景、业务数据和交互组织为工程应用",
+    "nodeIds": ["gltf", "raycast", "digital", "perf", "memory", "webgpu"],
+    "note": "以数字孪生为落点，补齐性能、内存与未来渲染后端。"
+  }
+]
