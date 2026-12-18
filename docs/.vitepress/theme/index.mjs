@@ -16,6 +16,7 @@ import MaterialLab from './components/MaterialLab.vue'
 import GeometryGallery from './components/GeometryGallery.vue'
 import TransformLab from './components/TransformLab.vue'
 import CodePlayground from './components/CodePlayground.vue'
+import ShaderPlayground from './components/ShaderPlayground.vue'
 import CasePlayground from './components/CasePlayground.vue'
 import LightLab from './components/LightLab.vue'
 import CameraLab from './components/CameraLab.vue'
@@ -36,6 +37,7 @@ export default {
     app.component('GeometryGallery', GeometryGallery)
     app.component('TransformLab', TransformLab)
     app.component('CodePlayground', CodePlayground)
+    app.component('ShaderPlayground', ShaderPlayground)
     app.component('CasePlayground', CasePlayground)
     app.component('LightLab', LightLab)
     app.component('CameraLab', CameraLab)

@@ -7,11 +7,12 @@ import { figuresA } from './glsl-figures-a.mjs';
 import { figuresB } from './glsl-figures-b.mjs';
 import { figuresC } from './glsl-figures-c.mjs';
 import { figuresD } from './glsl-figures-d.mjs';
+import { figuresE } from './glsl-figures-e.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'docs/public/glsl/figures');
 
-const figures = [...figuresA, ...figuresB, ...figuresC, ...figuresD];
+const figures = [...figuresA, ...figuresB, ...figuresC, ...figuresD, ...figuresE];
 
 export function generateFigures() {
   fs.mkdirSync(OUT, { recursive: true });

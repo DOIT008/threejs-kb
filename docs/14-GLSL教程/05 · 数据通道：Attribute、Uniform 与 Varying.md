@@ -366,7 +366,11 @@ Three.js 使用 GLSL ES 3.00 时还需要配置 `glslVersion: THREE.GLSL3`，且
 
 ## 动手试试 · 数据通道交互演示
 
-把本节的三种数据通道装进一个可拖滑杆的实时场景：uTime/uColorA/uColorB 是 Uniform（JS 每帧改 .value），顶点颜色是 Attribute（几何体一次性提供），两者经 Varying 插值混合成渐变。拖滑杆观察数据如何流动。
+先在下面的编辑器里**自己改一行 GLSL**——把条纹方向从上下改成左右，立刻看效果；改坏了点「恢复初始」即可。这是本章的动手闭环：读代码 → 改代码 → 看结果 → 对答案。
+
+<ShaderPlayground preset="channels" :height="400" />
+
+改完再看完整演示：它把三种数据通道装进一个可拖滑杆的实时场景——uTime/uColorA/uColorB 是 Uniform（JS 每帧改 `.value`），顶点颜色是 Attribute（几何体一次性提供），两者经 Varying 插值混合成渐变。拖滑杆观察数据如何流动。
 
 <iframe src="../glsl/playground/ch05-channels.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch05-channels"></iframe>
 

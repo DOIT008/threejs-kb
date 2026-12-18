@@ -381,7 +381,11 @@ uniform float uTime2;  // Shader 端拼错
 
 ## 动手试试 · 可视化调试交互演示
 
-四个调试视图一键切换：UV 视图看渐变方向、法线视图看方向突变、位置视图看顶点分布——正是正文“把变量输出成颜色”的方法落成可运行代码。
+先在编辑器里**自己把 `if` 分支改写成 `step()` 无分支版**：这是正文讲的性能优化手段，参考答案在下方「看参考答案」里。改完点运行，画面应该保持一致——这就是无分支重写的意义。
+
+<ShaderPlayground preset="debug" :height="400" />
+
+再看完整演示：四个调试视图一键切换——UV 视图看渐变方向、法线视图看方向突变、位置视图看顶点分布，正是正文"把变量输出成颜色"的方法落成可运行代码。
 
 <iframe src="../glsl/playground/ch09-debug.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch09-debug"></iframe>
 

@@ -390,7 +390,11 @@ vec3 color = baseColor + band * glowColor;
 
 ## 动手试试 · 噪声与 SDF 交互演示
 
-切换两种模式：FBM 噪声看 Value Noise 多层叠加（拖层数看细节增减）；SDF 融合看两个圆用 smin 平滑融合（拖 k 看融合区宽窄）。所有代码与正文一致。
+先在编辑器里**自己改 FBM 的层数和频率**：把 `fbm()` 循环里的 `5` 改成 `2`，看细节怎么消失；再把 `4.0` 改成 `8.0`，看频率怎么变。这就是本章的核心手感。
+
+<ShaderPlayground preset="noise" :height="400" />
+
+改完再看完整演示：切换两种模式——FBM 噪声看 Value Noise 多层叠加（拖层数看细节增减）；SDF 融合看两个圆用 smin 平滑融合（拖 k 看融合区宽窄）。所有代码与正文一致。
 
 <iframe src="../glsl/playground/ch08-noise-sdf.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch08-noise-sdf"></iframe>
 
