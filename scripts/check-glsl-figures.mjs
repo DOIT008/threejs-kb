@@ -10,12 +10,20 @@ const DIRS = [
   ['glsl', path.join(ROOT, 'docs/public/glsl/figures')],
   ['topics', path.join(ROOT, 'docs/public/topics/figures')],
 ];
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME = process.env.CHROME_PATH
+  || ['C:/Program Files/Google/Chrome/Application/chrome.exe',
+      '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable',
+      '/usr/bin/chromium', '/usr/bin/chromium-browser']
+  .find((p) => fs.existsSync(p));
 
 const files = DIRS.flatMap(([prefix, dir]) =>
   fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).sort().map((f) => ({ f: `${prefix}/${f}`, p: path.join(dir, f) })) : []);
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+const browser = await chromium.launch(
+  CHROME
+    ? { executablePath: CHROME, headless: true, args: ['--no-sandbox'] }
+    : { headless: true, args: ['--no-sandbox'], channel: 'chrome' },
+);
 const page = await browser.newPage();
 
 const report = [];
