@@ -383,7 +383,7 @@ uniform float uTime2;  // Shader 端拼错
 
 四个调试视图一键切换：UV 视图看渐变方向、法线视图看方向突变、位置视图看顶点分布——正是正文“把变量输出成颜色”的方法落成可运行代码。
 
-<iframe src="/glsl/playground/ch09-debug.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch09-debug"></iframe>
+<iframe src="../glsl/playground/ch09-debug.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch09-debug"></iframe>
 
 ::: tip 提示
 iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。

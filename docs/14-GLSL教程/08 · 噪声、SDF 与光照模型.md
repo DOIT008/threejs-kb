@@ -392,7 +392,7 @@ vec3 color = baseColor + band * glowColor;
 
 切换两种模式：FBM 噪声看 Value Noise 多层叠加（拖层数看细节增减）；SDF 融合看两个圆用 smin 平滑融合（拖 k 看融合区宽窄）。所有代码与正文一致。
 
-<iframe src="/glsl/playground/ch08-noise-sdf.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch08-noise-sdf"></iframe>
+<iframe src="../glsl/playground/ch08-noise-sdf.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch08-noise-sdf"></iframe>
 
 ::: tip 提示
 iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。

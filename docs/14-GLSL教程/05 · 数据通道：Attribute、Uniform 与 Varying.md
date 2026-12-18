@@ -368,7 +368,7 @@ Three.js 使用 GLSL ES 3.00 时还需要配置 `glslVersion: THREE.GLSL3`，且
 
 把本节的三种数据通道装进一个可拖滑杆的实时场景：uTime/uColorA/uColorB 是 Uniform（JS 每帧改 .value），顶点颜色是 Attribute（几何体一次性提供），两者经 Varying 插值混合成渐变。拖滑杆观察数据如何流动。
 
-<iframe src="/glsl/playground/ch05-channels.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch05-channels"></iframe>
+<iframe src="../glsl/playground/ch05-channels.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch05-channels"></iframe>
 
 ::: tip 提示
 iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。
