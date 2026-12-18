@@ -161,7 +161,6 @@ void main() {
 - 把 GLSL 当成 JavaScript 写：忘记强类型与显式转换。
 - 以为 Shader 是一个文件：它实际是一对运行在 GPU 上的小程序。
 - 只看片元着色器，忽略顶点着色器决定位置的事实。
-- <strong>漏掉分号</strong>：`gl_FragColor = vec4(1.0)` 后面忘了 `;`，编译报 "syntax error"。 <strong>Fragment Shader 忘记声明精度</strong>：报 "No precision specified for float"。 <strong>整数和浮点数混用</strong>：`vec4(1, 0, 0, 1)` 在某些实现会报错，要写成 `1.0`。
 
 ## 读后自检
 

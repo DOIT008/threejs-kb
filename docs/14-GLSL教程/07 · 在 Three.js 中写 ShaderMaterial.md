@@ -28,9 +28,9 @@ knowledgeIds:
 
 ## 本模块地图
 
-![后期处理链：把场景渲染到纹理，再用全屏 Shader 加工](/glsl/figures/13-postfx-chain.svg)
+![ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行](/glsl/figures/02-shader-program-structure.svg)
 
-**图 7-0 ·** 后期处理链：把场景渲染到纹理，再用全屏 Shader 加工
+**图 7-0 ·** ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行
 
 <a id="ch21"></a>
 

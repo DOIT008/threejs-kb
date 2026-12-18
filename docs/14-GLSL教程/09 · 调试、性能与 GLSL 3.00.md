@@ -59,7 +59,7 @@ Shader 编译失败时，Three.js 会在浏览器控制台打印 `THREE.WebGLPro
 <a id="ch29"></a>
 
 ## 第 29 章 · Shader 性能优化
-Shader 对每一像素都运行，一点点浪费会被放大 millions 倍。
+Shader 对每一像素都运行，一点点浪费会被放大数百万倍。
 ::: info 学习目标
 理解主要性能开销来源：分支、纹理采样、精度、overdraw、移动设备兼容性。
 :::

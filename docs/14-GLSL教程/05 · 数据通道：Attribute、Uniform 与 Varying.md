@@ -148,8 +148,6 @@ void main() {
 - Shader 与 JS 端 uniform 名字拼写不一致，动画不动。
 - Varying 两端类型不一致导致链接失败。
 - Vertex 里没给 varying 赋值却期望 Fragment 读到正常值。
-- 在 Shader 里声明了 Uniform 但 JS 端没传值，或名字拼错，Uniform 会是默认值，动画"不动"。检查两端名字是否完全一致。
-- 两端 Varying 名字或类型不一致会导致链接失败或画面异常；Vertex 里没给它赋值，片元读到的就是未定义值。
 
 ## 读后自检
 
