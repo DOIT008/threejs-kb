@@ -99,9 +99,9 @@ void main() {
 
 ### 3. 三种数据通道对比（核心插图）
 
-![图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。](/glsl/figures/fig-ch15-1.svg)
+![图 15-1　Attribute / Uniform / Varying 数据通道：CPU 准备数据，Attribute 逐顶点输入，Uniform 全局共享，Varying 经光栅化插值后传给片元着色器。](/glsl/figures/fig-data-channels.jpg)
 
-**图 15-1　Attribute 只在 Vertex Shader 可读；Uniform 两个 Shader 都能读；Varying 负责从 Vertex 传到 Fragment。记住这张图，数据传递就再也不会乱。**
+**图 15-1　Attribute / Uniform / Varying 数据通道：CPU 准备数据，Attribute 逐顶点输入，Uniform 全局共享，Varying 经光栅化插值后传给片元着色器。**
 
 ::: tip 动手练习
 思考：如果想让球体的每个顶点有随机的高低起伏，这个"随机高度"该用 Attribute、Uniform 还是 Varying？（提示：想想"每个顶点不同"这个特征，答案在本节第 2 小节已经给出。）
@@ -188,6 +188,10 @@ Varying 是 Vertex Shader 传给 Fragment Shader 的桥梁，中间会做插值�
 
 Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。
 
+![图 5-1　为什么 Varying 不能直接复制顶点值：片元需要三角形内部的连续插值，而不是最近顶点的离散颜色。](/glsl/figures/fig-varying-not-copy.jpg)
+
+**图 5-1　为什么 Varying 不能直接复制顶点值：GPU 的透视校正插值为每个片元算出独立值，纹理与颜色才能连续。**
+
 先看一个完整案例：一个三角形的三个顶点分别拥有红、绿、蓝三种颜色。
 
 **Vertex Shader：**
@@ -235,9 +239,9 @@ const material = new THREE.ShaderMaterial({
 
 三个顶点的颜色不同，GPU 会在三角形内部生成插值后的颜色——你看到的不是三块纯色，而是连续渐变。
 
-![图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。](/glsl/figures/fig-ch17-1.svg)
+![图 17-1　Varying 插值：顶点输出的值在光栅化阶段自动做透视校正插值，三角形内部每个片元拿到独立值。](/glsl/figures/fig-varying-interpolation.jpg)
 
-**图 17-1　Varying 的插值机制：Vertex 只写了两个端点的颜色，GPU 自动在中间片元插值，形成连续渐变。**
+**图 17-1　Varying 插值：顶点输出的值在光栅化阶段自动做透视校正插值，三角形内部每个片元拿到独立值。**
 
 ### 2. 透视校正插值：为什么纹理在斜视角下不变形
 

@@ -33,8 +33,8 @@ const MODULES = [
   },
   {
     file: '02 · 基础语法：变量、运算、条件、循环与函数.md', title: '基础语法：变量、运算、条件、循环与函数', level: '入门',
-    sections: ['ch3', 'ch4', 'ch5', 'ch6', 'ch7'], extras: ['03-type-system.svg', '04-control-flow.svg'], nos: ['图 2-0', '图 2-1'],
-    captions: ['GLSL 类型系统速览：先搞清值的形状', '控制流：分支、循环与函数在 GPU 上要更克制'],
+    sections: ['ch3', 'ch4', 'ch5', 'ch6', 'ch7'], extras: ['fig-types.jpg', 'fig-control-flow.jpg'], nos: ['图 2-0', '图 2-1'],
+    captions: ['GLSL 类型系统速览：标量、向量、矩阵、采样器与结构体', 'GLSL 控制流：分支、循环与函数在 GPU 上要更克制'],
     desc: '用尽量少的篇幅讲透 GLSL 基本类型、运算符、分支、循环和函数，并补齐 WebGL 兼容性坑点。',
     oneliner: 'GLSL 基础语法像 C，但强类型、无隐式转换、循环要固定上限，函数不能递归。',
     prereq: [['认识 GLSL 与第一个 Shader', `${BASE}/01 · 认识 GLSL 与第一个 Shader`]],
@@ -45,8 +45,8 @@ const MODULES = [
   },
   {
     file: '03 · 向量与矩阵：图形学的语言.md', title: '向量与矩阵：图形学的语言', level: '入门',
-    sections: ['ch8', 'ch9', 'ch10', 'ch11'], extras: ['05-vector-geometry.svg', '06-matrix-chain.svg'], nos: ['图 3-0', '图 3-1'],
-    captions: ['向量运算的几何直觉：长度、归一化、点积、叉积', '四个坐标空间与 MVP 链：gl_Position 从哪里来'],
+    sections: ['ch8', 'ch9', 'ch10', 'ch11'], extras: ['fig-vector-geometry.jpg', 'fig-five-spaces-mvp.jpg'], nos: ['图 3-0', '图 3-1'],
+    captions: ['向量运算的几何直觉：长度、归一化、点积、叉积', '五个坐标空间与 MVP 链：从物体空间走到屏幕空间'],
     desc: '把向量和矩阵翻译成几何直觉：方向、夹角、法线、坐标空间和常用插值函数。',
     oneliner: '向量描述方向与位置，矩阵描述空间变换；dot 看同向程度，cross 造垂直方向，MVP 把顶点送到裁剪空间。',
     prereq: [['基础语法', `${BASE}/02 · 基础语法：变量、运算、条件、循环与函数`], ['Three.js 坐标与变换', '/02-核心概念/06 · 坐标与变换']],
@@ -57,8 +57,8 @@ const MODULES = [
   },
   {
     file: '04 · 渲染管线：从顶点到像素.md', title: '渲染管线：从顶点到像素', level: '入门',
-    sections: ['ch12', 'ch13', 'ch14'], extra: '07-fragment-grid.svg', no: '图 4-0',
-    caption: '片元不等于像素：光栅化、深度测试与混合决定最终画面',
+    sections: ['ch12', 'ch13', 'ch14'], extra: 'fig-fragment-vs-pixel.jpg', no: '图 4-0',
+    caption: '片元不等于像素：光栅化生成候选片元，深度测试与混合决定最终屏幕像素',
     desc: '完整走一遍渲染管线，明确顶点着色器、图元装配、光栅化、片元着色器和输出合并的位置。',
     oneliner: '顶点着色器决定几何体画在哪，片元着色器决定每个片元什么颜色；深度测试与混合最后决定它能不能上屏。',
     prereq: [['向量与矩阵', `${BASE}/03 · 向量与矩阵：图形学的语言`], ['Three.js 渲染器', '/06-API速查手册/API 05 · WebGLRenderer 全参数']],
@@ -210,18 +210,74 @@ function figureMarkdown(svg, caption, name) {
 
 // 已用度量感知内核重画的插图（见 glsl-figures-c.mjs / glsl-figures-d.mjs），抽取时直接引用
 const EXTERNAL_FIGS = {
-  ch1: 'fig-ch1-1.svg',
+  ch1: 'fig-cpu-gpu.jpg',
   ch2: 'fig-ch2-1.svg',
-  ch8: 'fig-ch8-1.svg',
-  ch10: 'fig-ch10-1.svg',
-  ch12: 'fig-ch12-1.svg',
-  ch13: 'fig-ch13-1.svg',
-  ch15: 'fig-ch15-1.svg',
-  ch17: 'fig-ch17-1.svg',
-  ch18: 'fig-ch18-1.svg',
+  ch8: 'fig-component-semantics.jpg',
+  ch10: 'fig-vertex-transform-chain.jpg',
+  ch12: 'fig-gpu-pipeline.jpg',
+  ch13: 'fig-four-spaces.jpg',
+  ch15: 'fig-data-channels.jpg',
+  ch17: 'fig-varying-interpolation.jpg',
+  ch18: 'fig-uv-basics.jpg',
   ch25: 'fig-ch25-1.svg',
   ch26: 'fig-ch26-1.svg',
 };
+
+// 新插图对应的图注；重新生成时不会被旧 HTML 里的图注覆盖
+const FIG_CAPTION_OVERRIDES = {
+  ch1: '图 1-1　CPU 负责串行调度与复杂逻辑，GPU 负责海量并行计算；GLSL 的性能目标就是让 GPU 保持忙碌。',
+  ch8: '图 8-1　同一个向量，两种分量语义：xyzw 表示位置或方向，rgba 表示颜色通道；它们只是同一组分量的不同别名。',
+  ch10: '图 10-1　顶点变换链：矩阵按模型 → 视图 → 投影的顺序右乘，`gl_Position` 输出裁剪空间坐标。',
+  ch12: '图 12-1　GPU 渲染管线：从顶点数据到帧缓冲的完整链路；可编程阶段集中在顶点着色器与片元着色器。',
+  ch13: '图 13-1　顶点经过的四个坐标空间：模型 → 世界 → 观察 → 裁剪；Three.js 内置材质会自动注入矩阵，自定义 Shader 需明确使用。',
+  ch15: '图 15-1　Attribute / Uniform / Varying 数据通道：CPU 准备数据，Attribute 逐顶点输入，Uniform 全局共享，Varying 经光栅化插值后传给片元着色器。',
+  ch17: '图 17-1　Varying 插值：顶点输出的值在光栅化阶段自动做透视校正插值，三角形内部每个片元拿到独立值。',
+  ch18: '图 18-1　UV 是纹理的归一化坐标，与像素位置解耦；三个顶点的 UV 经插值后，每个片元用 texture() 取出对应颜色。',
+};
+
+// 讲解段落中的补充插图：按锚点文本插入，重新生成时保持与章节页一致
+const INLINE_FIGURE_INSERTS = [
+  {
+    anchor: '- 不同维度之间可以合法构造：`vec4(b, 1.0)`、`vec3(b.xy, 0.5)`。',
+    image: 'fig-swizzle.jpg',
+    alt: '图 3-2　swizzle 分量重排：从同一向量中挑选分量、重排顺序或补齐新分量。',
+    caption: '图 3-2　swizzle 分量重排：只重排分量，不改变原始向量；`.xyzw` 与 `.rgba` 只是同一组分量的不同别名。',
+  },
+  {
+    anchor: '- `gl_Position`：顶点着色器最终输出的位置——<strong>裁剪空间坐标，不是最终屏幕坐标</strong>。后面 GPU 还会做透视除法得到 NDC，再映射到屏幕（第 4 章详解）。',
+    image: 'fig-matrix-order.jpg',
+    alt: '图 3-3　矩阵顺序为什么不能写反：右乘先作用于顶点，`P * V * M * position` 才是模型 → 视图 → 投影的正确流程。',
+    caption: '图 3-3　矩阵顺序为什么不能写反：矩阵乘法不满足交换律；记住 `projectionMatrix` 放最左、`position` 放最右，从右往左读。',
+  },
+  {
+    anchor: '`step` 和 `smoothstep` 可以实现阈值判断与平滑过渡，常用于替代简单的数值条件表达式。但<strong>是否比条件分支更快，取决于 GPU、编译器和具体场景，不能一概而论</strong>（第 9 章细讲性能）。',
+    image: 'fig-no-branch.jpg',
+    alt: '图 3-4　GLSL 无分支替代函数：clamp 限幅、step 硬切、mix 混合、smoothstep 柔化边缘。',
+    caption: '图 3-4　GLSL 无分支替代函数：优先让一批线程走同一条算术路径；是否更快仍取决于 GPU、编译器和具体场景。',
+  },
+  {
+    anchor: '三个关键概念不能混淆：<strong>裁剪空间（Clip Space）→ NDC（透视除法后）→ 屏幕空间（视口变换后）</strong>。可以把它们想成同一批顶点的三件衣服：先在裁剪空间量体裁衣（`gl_Position` 就在这），透视除法把"带分母的坐标"约分成 -1~1 的标准码（NDC），最后视口变换把标准码翻译成实际屏幕像素坐标。Shader 里你只管第一件，后两件 GPU 包办。',
+    image: 'fig-clip-to-screen.jpg',
+    alt: '图 4-1　从裁剪空间到屏幕坐标：`gl_Position` 经透视除法得到 NDC，再由视口变换映射到窗口像素。',
+    caption: '图 4-1　从裁剪空间到屏幕坐标：`gl_Position` 经透视除法得到 NDC，再由视口变换映射到窗口像素。',
+  },
+  {
+    anchor: 'Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。',
+    image: 'fig-varying-not-copy.jpg',
+    alt: '图 5-1　为什么 Varying 不能直接复制顶点值：片元需要三角形内部的连续插值，而不是最近顶点的离散颜色。',
+    caption: '图 5-1　为什么 Varying 不能直接复制顶点值：GPU 的透视校正插值为每个片元算出独立值，纹理与颜色才能连续。',
+  },
+];
+
+function insertInlineFigures(md) {
+  let out = md;
+  for (const item of INLINE_FIGURE_INSERTS) {
+    if (!out.includes(item.anchor) || out.includes(`/glsl/figures/${item.image}`)) continue;
+    const block = `![${item.alt}](/glsl/figures/${item.image})\n\n**${item.caption}**`;
+    out = out.replace(item.anchor, `${item.anchor}\n\n${block}`);
+  }
+  return out;
+}
 
 function tableMarkdown(inner) {
   const rows = [...inner.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) =>
@@ -238,7 +294,7 @@ function toMarkdown(sectionId) {
   const html = sections[sectionId] || '';
   const tokens = [];
   const stash = (md) => { tokens.push(md); return `@@TOKEN${tokens.length - 1}@@`; };
-  // 章节内局部计数：模块页与打印版重复调用时生成同名文件，不会产生重复资产
+  // 章节内局部计数：模块页与专题页重复调用时生成同名文件，不会产生重复资产
   let localFig = 0;
   let s = html;
 
@@ -253,7 +309,7 @@ function toMarkdown(sectionId) {
 
   s = s.replace(/[ \t]*<figure class="figure">([\s\S]*?)<\/figure>/g, (m, inner) => {
     const cap = (inner.match(/<figcaption>([\s\S]*?)<\/figcaption>/) || [])[1] || '';
-    const caption = inline(cap) || `图 ${sectionId} 示意图`;
+    const caption = FIG_CAPTION_OVERRIDES[sectionId] || inline(cap) || `图 ${sectionId} 示意图`;
     // 这三张已用度量感知内核重画（见 glsl-figures-c.mjs），直接引用外部资源
     if (EXTERNAL_FIGS[sectionId]) {
       return stash(`![${caption.replace(/[\[\]]/g, '')}](/glsl/figures/${EXTERNAL_FIGS[sectionId]})\n\n**${caption}**`);
@@ -304,7 +360,7 @@ function toMarkdown(sectionId) {
   s = s.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean).join('\n\n');
 
   tokens.forEach((v, i) => { s = s.replace(`@@TOKEN${i}@@`, v); });
-  return s.trim();
+  return insertInlineFigures(s).trim();
 }
 
 const extraFigures = generateFigures();
@@ -421,7 +477,7 @@ ${body}
 ${cards}
 ${topicRow}
 
-[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf) · [打开知识图谱](/00-学习路径/07 · 知识图谱)
+[打开知识图谱](/00-学习路径/07 · 知识图谱)
 
 ## 常见误区
 
@@ -438,7 +494,6 @@ ${topicRow}
 ## 下一站
 
 - 开始学习：[认识 GLSL 与第一个 Shader](${BASE}/01 · 认识 GLSL 与第一个 Shader)
-- 离线阅读：[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf)
 
 ${AUTHORITY}
 `;
@@ -521,68 +576,6 @@ knowledgeIds:
 
 ${AUTHORITY}
 `;
-}
-
-function printPage() {
-  const parts = [`---
-type: reference
-title: GLSL 从零到进阶 · 打印版
-description: GLSL 教程完整打印版，用于导出 PDF。
-pageClass: glsl-page
-aside: false
----
-
-# GLSL 从零到进阶 · 打印版
-
-> **这篇做出什么**：教程完整打印版，适合导出 PDF 或离线通读。
->
-> **什么时候看**：需要连续阅读或导出 PDF 时 ｜ **什么时候跳过**：日常学习请使用 [教程总览](${BASE}/)
-> **一句话心智模型**：从语言与语法，到管线与通道，再到特效、工程和项目——按章节顺序读即可。 <!-- kb-oneliner -->
->
-> **知识链路**：[教程总览](${BASE}/) → **本篇打印版** → [下载 PDF](/downloads/GLSL从零到进阶教程.pdf) ｜ ${ERROR_HELP} <!-- kb-path -->
-
-## 前置知识
-
-- Three.js 基础场景、几何体与材质。
-- 建议按正文顺序阅读，不跳章。
-
-## 打印说明
-
-本页由教程 Markdown 同一份内容生成。打印时请关闭浏览器页眉页脚，并启用背景图形。`,
-  ];
-
-  parts.push(toMarkdown('preface'), toMarkdown('roadmap'));
-  for (const m of MODULES) {
-    parts.push('<div class="glsl-page-break"></div>');
-    parts.push(`## ${m.title}`);
-    for (const f of (m.extras || (m.extra ? [m.extra] : []))) {
-      const i = (m.extras || [m.extra]).indexOf(f);
-      parts.push(figureBlock(f, m.captions?.[i] || m.caption, m.nos?.[i] || m.no));
-    }
-    for (const id of m.sections) parts.push(toMarkdown(id));
-  }
-  // 着色器专题页一并纳入打印版
-  parts.push('<div class="glsl-page-break"></div>');
-  parts.push(shaderTopicPage().replace(/^---[\s\S]*?---\n/, '').replace(/^# .*\n/, '## 着色器专题：从第一个 Shader 到工程化\n'));
-  parts.push(`## 常见误区
-
-- 把 Shader 当普通 JavaScript 写。
-- 跳过心智模型直接抄特效代码。
-- 忽略 uniform 传值、坐标空间与深度测试。
-
-## 读后自检
-
-- 能独立写出顶点与片元着色器。
-- 能说清三种数据通道。
-- 能完成至少三个综合项目。
-
-## 下一站
-
-- [回到教程总览](${BASE}/)
-- [打开知识图谱](/00-学习路径/07 · 知识图谱)
-
-${AUTHORITY}`);
-  return parts.join('\n\n') + '\n';
 }
 
 // 抽取指定章节的第一段代码块（用于着色器专题的模板库）
@@ -773,6 +766,5 @@ for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), normalizeMarkd
 fs.writeFileSync(path.join(OUT, 'index.md'), normalizeMarkdown(indexPage()), 'utf8');
 fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), normalizeMarkdown(quickReferencePage()), 'utf8');
 fs.writeFileSync(path.join(OUT, '12 · 着色器专题.md'), normalizeMarkdown(shaderTopicPage()), 'utf8');
-fs.writeFileSync(path.join(OUT, '99 · 打印版.md'), normalizeMarkdown(printPage()), 'utf8');
 
 console.log(`[glsl-tutorial] 章节 ${Object.keys(sections).length} · 模块 ${MODULES.length} · 新增插图 ${extraFigures.length} · 输出 ${OUT}`);

@@ -121,7 +121,7 @@ knowledgeIds:
 | 练习 | [练习与自测：从看懂到写得出](</14-GLSL教程/13 · 练习与自测>) | 进阶 | 按章节组织的 16 道分级练习题（L1/L2/L3），配折叠参考答案，检验你是不是真会写。 |
 | 工程 | [工程化：Vite + Vue 里的 Shader 工作流](</14-GLSL教程/14 · 工程化：Vite + Vue 里的 Shader 工作流>) | 实战 | 把 Shader 拆成可复用的 .glsl 文件：vite-plugin-glsl / glslify 选型、VSCode 插件、Vite + Vue 六大坑与可运行组件骨架。 |
 
-[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf) · [打开知识图谱](</00-学习路径/07 · 知识图谱>)
+[打开知识图谱](</00-学习路径/07 · 知识图谱>)
 
 ## 常见误区
 
@@ -138,6 +138,5 @@ knowledgeIds:
 ## 下一站
 
 - 开始学习：[认识 GLSL 与第一个 Shader](</14-GLSL教程/01 · 认识 GLSL 与第一个 Shader>)
-- 离线阅读：[下载 PDF 版](/downloads/GLSL从零到进阶教程.pdf)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

@@ -49,9 +49,9 @@ knowledgeIds:
 - <strong>Three.js</strong> 是生产主管——帮你组织场景、相机、材质，把绘制任务整理好交给车间。
 - <strong>GLSL</strong> 是写给工人的作业指导书——告诉 GPU 每一个顶点该怎么摆放、每一个像素该是什么颜色。
 
-![图 1-1　CPU 擅长串行调度，GPU 擅长并行计算；Shader 是运行在 GPU 上的小程序，天然面对"海量像素同时计算"。](/glsl/figures/fig-ch1-1.svg)
+![图 1-1　CPU 负责串行调度与复杂逻辑，GPU 负责海量并行计算；GLSL 的性能目标就是让 GPU 保持忙碌。](/glsl/figures/fig-cpu-gpu.jpg)
 
-**图 1-1　CPU 擅长串行调度，GPU 擅长并行计算；Shader 是运行在 GPU 上的小程序，天然面对"海量像素同时计算"。**
+**图 1-1　CPU 负责串行调度与复杂逻辑，GPU 负责海量并行计算；GLSL 的性能目标就是让 GPU 保持忙碌。**
 
 比喻之外，还要建立更准确的执行模型：
 
