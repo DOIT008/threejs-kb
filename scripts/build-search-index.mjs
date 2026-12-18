@@ -34,7 +34,7 @@ const htmlFiles = walk(DIST, (p) => p.endsWith('.html'))
   .map((p) => path.relative(DIST, p).replace(/\\/g, '/'))
   .filter((rel) => rel !== '404.html' && rel !== 'index.html' && rel !== 'README.html' && !rel.startsWith('assets/') && !rel.startsWith('search-index/'))
 
-const headingRegex = /<h(\d*).*?>(.*?<a.*? href="#.*?".*?(?:.*?)<\/a>)<\/h\1>/gi
+const headingRegex = /<h([1-6])\b[^>]*>([\s\S]*?<a\b[^>]*href="#[^"]*"[^>]*>[\s\S]*?<\/a>)[\s\S]*?<\/h\1>/gi
 const headingContentRegex = /(.*?)<a.*? href="#(.*?)".*?>.*?<\/a>/i
 const stripTags = (s) => s.replace(/<[^>]*>/g, '')
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', times: '×', middot: '·', mdash: '—', ndash: '–', hellip: '…', rarr: '→', larr: '←', laquo: '«', raquo: '»' }
