@@ -42,7 +42,7 @@ knowledgeIds:
 
 **图 8-2 ·** 光照模型拆解：环境、漫反射、高光与边缘光
 
-<a id="ch24"></a>
+<a id="ch08-s1"></a>
 
 ## 第 1 节 · 噪声函数 Noise
 
@@ -148,7 +148,7 @@ float fbm(vec2 p) {
 用 `fbm(uv * 3.0 + uTime * 0.1)` 做一片缓慢流动的云雾；把叠加层数从 3 改到 6 观察细节；再只修改 frequency 和 amplitude，观察云雾、地形的形态变化。
 :::
 
-<a id="ch25"></a>
+<a id="ch08-s2"></a>
 
 ## 第 2 节 · SDF 有符号距离场
 
@@ -242,7 +242,7 @@ float outline =
 依次完成：圆形、圆环（两个 sdCircle 做差集）、圆角矩形（sdBox + 圆角）、两个圆随时间相向运动 + `smin` 的"水滴融合又分离"动画。
 :::
 
-<a id="ch26"></a>
+<a id="ch08-s3"></a>
 
 ## 第 3 节 · 光照与材质
 
@@ -356,7 +356,7 @@ float F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
 自己实现 Lambert、Blinn-Phong，<strong>并不等于自己实现了 PBR</strong>。PBR 还涉及微表面模型、法线分布函数、几何遮蔽项、菲涅耳项以及能量守恒等内容。本章建立概念即可，不必完整实现 Cook-Torrance——但别误以为 Metallic 和 Roughness 两个参数就构成了完整 PBR。
 :::
 
-<a id="ch27"></a>
+<a id="ch08-s4"></a>
 
 ## 第 4 节 · 高级渲染效果（预览）
 
@@ -386,6 +386,16 @@ vec3 color = baseColor + band * glowColor;
 
 ::: tip 知识关联
 到这里你已经具备"看懂任何 Shader 特效代码"的能力，第 10 章的 6 个项目会完整落地这些特效。
+:::
+
+## 动手试试 · 噪声与 SDF 交互演示
+
+切换两种模式：FBM 噪声看 Value Noise 多层叠加（拖层数看细节增减）；SDF 融合看两个圆用 smin 平滑融合（拖 k 看融合区宽窄）。所有代码与正文一致。
+
+<iframe src="/glsl/playground/ch08-noise-sdf.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch08-noise-sdf"></iframe>
+
+::: tip 提示
+iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。
 :::
 
 ## 常见误区

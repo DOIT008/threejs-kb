@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>六个综合项目 · 交互演示</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  #bar { display: flex; gap: 4px; padding: 8px; background: #161b22; border-bottom: 1px solid #30363d; flex-wrap: wrap; }
+  #bar button { padding: 6px 10px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #bar button.on { background: #1f6feb; border-color: #1f6feb; }
+  #main { display: flex; flex: 1; min-height: 0; }
+  #view { flex: 1; min-width: 0; }
+  #panel { width: 240px; padding: 12px; background: #161b22; border-left: 1px solid #30363d; overflow-y: auto; }
+  .ctl { margin-bottom: 10px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 12px; }
+  .ctl label span { color: #58a6ff; font-family: monospace; }
+  .ctl input[type=range] { width: 100%; }
+  .note { font-size: 12px; color: #8b949e; line-height: 1.6; margin-top: 8px; }
+  .note b { color: #e6edf3; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"></div>
+  <div id="main">
+    <div id="view"></div>
+    <div id="panel"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0.6, 3.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+const panel = document.getElementById('panel');
+const bar = document.getElementById('bar');
+
+const COMMON = `
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash(i), b = hash(i + vec2(1,0)), c = hash(i + vec2(0,1)), d = hash(i + vec2(1,1));
+    return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+  }`;
+
+const VERT = `varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+  void main() {
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vPos = mv.xyz;
+    vN = normalMatrix * normal;
+    gl_Position = projectionMatrix * mv;
+  }`;
+
+const demos = {
+  '1 渐变球体': {
+    build() {
+      const u = { uTime: { value: 0 }, uA: { value: new THREE.Color('#3399ff') }, uB: { value: new THREE.Color('#aa66ff') } };
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+        fragmentShader: `precision highp float; uniform float uTime; uniform vec3 uA; uniform vec3 uB; varying vec2 vUv;
+          void main(){ float t = 0.5+0.5*sin(vUv.y*6.2831+uTime); gl_FragColor=vec4(mix(uA,uB,t),1.0); }`
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), m));
+      return { u, update: (t) => u.uTime.value = t };
+    },
+    ctrls: [['速度', 'uTime', 0, 4, 0.8, 1]]
+  },
+  '2 波浪平面': {
+    build() {
+      const u = { uTime: { value: 0 } };
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: `uniform float uTime; varying vec3 vN;
+          void main(){
+            vec3 p = position;
+            float w1 = sin(p.x*3.0+uTime)*0.2, w2 = sin(p.y*2.0+uTime*1.3)*0.15;
+            p.z += w1 + w2;
+            float eps = 0.01;
+            vec3 tx = position + vec3(eps,0,0), ty = position + vec3(0,eps,0);
+            tx.z += sin(tx.x*3.0+uTime)*0.2 + sin(tx.y*2.0+uTime*1.3)*0.15;
+            ty.z += sin(ty.x*3.0+uTime)*0.2 + sin(ty.y*2.0+uTime*1.3)*0.15;
+            vN = normalize(cross(tx-p, ty-p));
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);
+          }`,
+        fragmentShader: `precision highp float; varying vec3 vN;
+          void main(){ vec3 L = normalize(vec3(0.5,1.0,0.8)); gl_FragColor = vec4(vec3(0.2,0.5,0.8)*max(dot(normalize(vN),L),0.0), 1.0); }`
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(6, 6, 96, 96), m);
+      mesh.rotation.x = -Math.PI / 2;
+      scene.add(mesh);
+      camera.position.set(0, 3.2, 3.2); camera.lookAt(0, 0, 0);
+      return { u, update: (t) => u.uTime.value = t };
+    },
+    ctrls: [['速度', 'uTime', 0, 4, 0.8, 1]]
+  },
+  '3 扫描设备': {
+    build() {
+      const u = { uTime: { value: 0 }, uSpeed: { value: 0.5 }, uWidth: { value: 0.05 }, uEdge: { value: 3.0 } };
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: VERT,
+        fragmentShader: `precision highp float; uniform float uTime, uSpeed, uWidth, uEdge;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+          void main(){
+            vec3 N = normalize(vN), V = normalize(-vPos);
+            float scan = fract(vUv.y*3.0 - uTime*uSpeed);
+            float line = smoothstep(1.0-uWidth, 1.0, scan);
+            float fres = pow(1.0 - max(dot(N,V), 0.0), uEdge);
+            vec3 col = vec3(0.1,0.85,1.0)*line + vec3(0.07,0.27,0.67)*fres;
+            gl_FragColor = vec4(col, clamp(line+fres,0.0,1.0)*0.9);
+          }`,
+        transparent: true, depthWrite: false
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), m));
+      return { u, update: (t) => u.uTime.value = t };
+    },
+    ctrls: [['速度', 'uSpeed', 0, 3, 0.5, 2], ['边缘光指数', 'uEdge', 1, 8, 3, 1]]
+  },
+  '4 程序化星空': {
+    build() {
+      const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+      oc.position.z = 1;
+      const u = { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } };
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+        fragmentShader: `precision highp float; uniform float uTime; uniform vec2 uRes; varying vec2 vUv;
+          ${COMMON}
+          float starLayer(vec2 uv, float density, float size, float speed){
+            vec2 aspect = vec2(uRes.x/uRes.y, 1.0);
+            vec2 grid = uv * density * aspect;
+            vec2 id = floor(grid); vec2 f = fract(grid) - 0.5;
+            vec2 sp = vec2(hash(id), hash(id+vec2(1,0))) - 0.5;
+            float d = length(f - sp), best = 1.0;
+            for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
+              vec2 o = vec2(float(x),float(y));
+              d = min(d, length(f - o - (vec2(hash(id+o), hash(id+o+vec2(1,0)))-0.5)));
+            }
+            float star = 1.0 - smoothstep(0.0, size, d);
+            float tw = 0.5 + 0.5*sin(uTime*speed + hash(id)*6.28);
+            return star * tw;
+          }
+          void main(){
+            float stars = starLayer(vUv, 40.0, 0.15, 3.0) + starLayer(vUv, 120.0, 0.05, 5.0)*0.5;
+            gl_FragColor = vec4(vec3(stars), 1.0);
+          }`
+      });
+      oc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
+      scene.add(oc);
+      camera = oc;
+      return { u, update: (t) => u.uTime.value = t, camera: oc };
+    },
+    ctrls: []
+  },
+  '5 设备流光': {
+    build() {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x8899aa, metalness: 0.6, roughness: 0.4 });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = { value: 0 };
+        shader.uniforms.uSpeed = { value: 0.5 };
+        shader.fragmentShader =
+          'uniform float uTime;\nuniform float uSpeed;\n' + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+          #include <map_fragment>
+          float scan = fract(vMapUv.y*3.0 - uTime*uSpeed);
+          float band = smoothstep(0.0,0.1,scan)*(1.0-smoothstep(0.1,0.2,scan));
+          diffuseColor.rgb += vec3(0.0,0.83,1.0)*band*0.8;`);
+        mat.userData.shader = shader;
+      };
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), mat));
+      scene.add(new THREE.DirectionalLight(0xffffff, 2));
+      camera.position.set(0, 0.4, 3.2);
+      return { update: (t) => { if (mat.userData.shader) mat.userData.shader.uniforms.uTime.value = t; } };
+    },
+    ctrls: []
+  },
+  '6 全息显示': {
+    build() {
+      const u = { uTime: { value: 0 }, uDensity: { value: 100 }, uSpeed: { value: 5 }, uNoise: { value: 0.15 }, uAlpha: { value: 0.85 }, uEdge: { value: 2.5 } };
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: VERT,
+        fragmentShader: `precision highp float; uniform float uTime,uDensity,uSpeed,uNoise,uAlpha,uEdge;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+          ${COMMON}
+          void main(){
+            vec3 N = normalize(vN), V = normalize(-vPos);
+            float fres = pow(1.0 - max(dot(N,V),0.0), uEdge);
+            float scan = 0.5+0.5*sin(vUv.y*uDensity + uTime*uSpeed);
+            float nz = hash(vUv + vec2(uTime)) * uNoise;
+            vec3 col = vec3(0.2,0.8,1.0)*(fres + scan*0.3 + nz);
+            float alpha = clamp(fres + scan*0.2, 0.0, uAlpha);
+            gl_FragColor = vec4(col, alpha);
+          }`,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), m));
+      return { u, update: (t) => u.uTime.value = t };
+    },
+    ctrls: [['扫描密度', 'uDensity', 20, 200, 100, 10], ['边缘光指数', 'uEdge', 1, 6, 2.5, 0.5], ['透明度上限', 'uAlpha', 0.3, 1, 0.85, 0.05]]
+  }
+};
+
+let current = null;
+const names = Object.keys(demos);
+for (const name of names) {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => run(name);
+  bar.appendChild(b);
+}
+
+function clearScene() {
+  while (scene.children.length) {
+    const o = scene.children.pop();
+    if (o.isCamera) continue;
+    if (o.geometry) o.geometry.dispose();
+    if (o.material && o.material.dispose) o.material.dispose();
+  }
+}
+
+function run(name) {
+  clearScene();
+  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 0.6, 3.2);
+  controls.object = camera;
+  [...bar.children].forEach(b => b.classList.toggle('on', b.textContent === name));
+  panel.innerHTML = '';
+  const d = demos[name];
+  current = d.build();
+  if (current.camera) { camera = current.camera; controls.object = camera; }
+  for (const [label, key, min, max, step, init] of (d.ctrls || [])) {
+    const c = document.createElement('div');
+    c.className = 'ctl';
+    const val = current.u[key].value;
+    c.innerHTML = `<label>${label}<span>${val.toFixed(2)}</span></label>`;
+    const r = document.createElement('input');
+    r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = init;
+    r.oninput = () => {
+      current.u[key].value = +r.value;
+      c.querySelector('span').textContent = (+r.value).toFixed(2);
+    };
+    c.appendChild(r);
+    panel.appendChild(c);
+  }
+  const note = document.createElement('div');
+  note.className = 'note';
+  const notes = {
+    '1 渐变球体': '<b>Uniform ×2 + Varying</b>：uTime/uColorA/uColorB 驱动，UV 经 Varying 插值成渐变。',
+    '2 波浪平面': '<b>顶点变形 + 法线重建</b>：改顶点位置后法线用差分近似重算，否则光照错误。',
+    '3 扫描设备': '<b>Fresnel + 透明</b>：法线与视线同空间（normalMatrix/modelViewMatrix），透明三件事见第 7 章。',
+    '4 程序化星空': '<b>Hash + 网格</b>：宽高比校正 + 相邻网格检查，星点才不变形不截断。',
+    '5 设备流光': '<b>onBeforeCompile</b>：保留 PBR 材质，注入流光——路线 A 的标准做法。',
+    '6 全息显示': '<b>综合</b>：Fresnel + 扫描 + 噪声 + AdditiveBlending，注意 depthWrite 与排序。'
+  };
+  note.innerHTML = notes[name] || '';
+  panel.appendChild(note);
+}
+
+function resize() {
+  const w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+renderer.setAnimationLoop(() => {
+  if (current && current.update) current.update(performance.now() / 1000);
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+run(names[0]);
+</script>
+</body>
+</html>

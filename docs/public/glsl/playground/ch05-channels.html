@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据通道交互演示</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100vh; }
+  #view { flex: 1; min-width: 0; }
+  #panel { width: 260px; padding: 14px; background: #161b22; border-left: 1px solid #30363d; overflow-y: auto; }
+  #panel h3 { margin: 0 0 10px; font-size: 14px; }
+  .ctl { margin-bottom: 14px; }
+  .ctl label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .ctl label span { color: #58a6ff; font-family: monospace; }
+  .ctl input[type=range] { width: 100%; }
+  .note { font-size: 12px; color: #8b949e; margin-top: 12px; line-height: 1.6; }
+  code { background: #21262d; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view"></div>
+  <div id="panel">
+    <h3>数据通道 · 实时调参</h3>
+    <div class="ctl">
+      <label>uTime（Uniform · 每帧更新）<span id="vTime">0.00</span></label>
+      <input type="range" id="time" min="0" max="6.28" step="0.01" value="0">
+    </div>
+    <div class="ctl">
+      <label>uColorA（Uniform · vec3）<span id="vA">#3399ff</span></label>
+      <input type="range" id="hueA" min="0" max="360" step="1" value="210">
+    </div>
+    <div class="ctl">
+      <label>uColorB（Uniform · vec3）<span id="vB">#aa66ff</span></label>
+      <input type="range" id="hueB" min="0" max="360" step="1" value="270">
+    </div>
+    <div class="note">
+      拖动滑杆：<strong>uTime</strong> 是 Uniform——JS 每帧改 <code>.value</code>，一次 Draw Call 内全体顶点共享；
+      <strong>顶点颜色</strong> 是 Attribute——每个顶点一份，由几何体一次性提供；
+      两者在片元里经 <strong>Varying 插值</strong> 混合成渐变。
+      <br><br>右键拖动旋转视角，滚轮缩放。
+    </div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0.6, 3.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+// Attribute：每个顶点一份的颜色（红→蓝渐变，几何体一次性提供）
+const geometry = new THREE.SphereGeometry(1, 64, 64);
+const count = geometry.attributes.position.count;
+const colors = new Float32Array(count * 3);
+for (let i = 0; i < count; i++) {
+  const y = geometry.attributes.position.getY(i) * 0.5 + 0.5; // 0=南极 1=北极
+  colors[i * 3] = y;         // 红：南极→北极 0→1
+  colors[i * 3 + 1] = 0.2;
+  colors[i * 3 + 2] = 1 - y; // 蓝：反向
+}
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+const uniforms = {
+  uTime:   { value: 0 },
+  uColorA: { value: new THREE.Color('#3399ff') },
+  uColorB: { value: new THREE.Color('#aa66ff') }
+};
+
+const material = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `
+    attribute vec3 color;   // Attribute：每个顶点一份（vertexColors 开启时由 Three.js 声明）
+    varying vec3 vColor;    // Varying：顶点写出、插值后给片元
+    varying vec2 vUv;
+    void main() {
+      vColor = color;
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    precision highp float;
+    uniform float uTime;    // Uniform：一次绘制内共享，JS 每帧更新
+    uniform vec3 uColorA;
+    uniform vec3 uColorB;
+    varying vec3 vColor;
+    varying vec2 vUv;
+    void main() {
+      float t = 0.5 + 0.5 * sin(vUv.y * 6.2831 + uTime);
+      vec3 mixed = mix(uColorA, uColorB, t);
+      gl_FragColor = vec4(mix(vColor * 0.4, mixed, 0.75), 1.0);
+    }`
+});
+
+scene.add(new THREE.Mesh(geometry, material));
+
+function resize() {
+  const w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const $ = (id) => document.getElementById(id);
+const hue2rgb = (h) => new THREE.Color(`hsl(${h}, 85%, 60%)`);
+$('time').oninput = (e) => { uniforms.uTime.value = +e.target.value; $('vTime').textContent = (+e.target.value).toFixed(2); };
+$('hueA').oninput = (e) => { uniforms.uColorA.value = hue2rgb(+e.target.value); $('vA').textContent = `hsl(${e.target.value},85%,60%)`; };
+$('hueB').oninput = (e) => { uniforms.uColorB.value = hue2rgb(+e.target.value); $('vB').textContent = `hsl(${e.target.value},85%,60%)`; };
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

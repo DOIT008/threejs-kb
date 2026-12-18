@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>噪声与 SDF 交互演示</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100vh; }
+  #view { flex: 1; min-width: 0; }
+  #panel { width: 260px; padding: 14px; background: #161b22; border-left: 1px solid #30363d; overflow-y: auto; }
+  #panel h3 { margin: 0 0 10px; font-size: 14px; }
+  .mode { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mode button { flex: 1; padding: 6px 4px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .mode button.on { background: #1f6feb; border-color: #1f6feb; }
+  .ctl { margin-bottom: 12px; }
+  .ctl label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .ctl label span { color: #58a6ff; font-family: monospace; }
+  .ctl input[type=range] { width: 100%; }
+  .note { font-size: 12px; color: #8b949e; margin-top: 10px; line-height: 1.6; }
+  code { background: #21262d; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view"></div>
+  <div id="panel">
+    <h3>噪声 · SDF · 实时调参</h3>
+    <div class="mode">
+      <button id="mNoise" class="on">FBM 噪声</button>
+      <button id="mSdf">SDF 融合</button>
+    </div>
+    <div class="ctl">
+      <label>层数 Octaves<span id="vOct">5</span></label>
+      <input type="range" id="oct" min="1" max="7" step="1" value="5">
+    </div>
+    <div class="ctl">
+      <label>缩放 Scale<span id="vScale">3.0</span></label>
+      <input type="range" id="scale" min="0.5" max="8" step="0.1" value="3">
+    </div>
+    <div class="ctl" id="ctlK">
+      <label>融合宽度 k<span id="vK">0.30</span></label>
+      <input type="range" id="k" min="0.02" max="0.6" step="0.01" value="0.3">
+    </div>
+    <div class="note" id="noteNoise">
+      <strong>FBM</strong> = Hash → Value Noise → 多层叠加（Octave / Frequency / Amplitude）。
+      拖"层数"看细节增减——层数越多细节越丰富，但移动端成本越高。
+    </div>
+    <div class="note" id="noteSdf" style="display:none">
+      两个圆的 SDF 用 <strong>smin</strong> 平滑融合：k 越大融合区越宽。
+      颜色 = 1 - smoothstep(-aa, aa, d)：d&lt;0 在形状内部（亮），边界抗锯齿。
+    </div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
+camera.position.z = 1;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableRotate = false; controls.enablePan = false;
+
+const GLSL_COMMON = `
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+  float fbm(vec2 p, int octaves) {
+    float value = 0.0, amp = 0.5, freq = 1.0;
+    for (int i = 0; i < 7; i++) {
+      if (i >= octaves) break;
+      value += amp * valueNoise(p * freq);
+      freq *= 2.0; amp *= 0.5;
+    }
+    return value;
+  }
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }`;
+
+const noiseFrag = `
+  precision highp float;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform float uScale;
+  uniform int uOctaves;
+  ${GLSL_COMMON}
+  void main() {
+    vec2 p = (vUv - 0.5) * uScale + vec2(uTime * 0.05, uTime * 0.03);
+    float n = fbm(p, uOctaves);
+    vec3 col = mix(vec3(0.05, 0.07, 0.12), vec3(0.35, 0.55, 0.85), n);
+    col += vec3(0.9, 0.75, 0.4) * smoothstep(0.55, 0.75, n) * 0.5;
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+const sdfFrag = `
+  precision highp float;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform float uK;
+  ${GLSL_COMMON}
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float a = length(p - vec2(-0.35 + sin(uTime) * 0.15, 0.0)) - 0.35;
+    float b = length(p - vec2( 0.35 + sin(uTime * 0.8) * 0.15, 0.0)) - 0.35;
+    float d = smin(a, b, uK);
+    float aa = fwidth(d);
+    float fill = 1.0 - smoothstep(-aa, aa, d);
+    vec3 col = mix(vec3(0.1, 0.15, 0.25), vec3(0.2, 0.9, 1.0), fill);
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+const uniforms = {
+  uTime: { value: 0 }, uScale: { value: 3 }, uOctaves: { value: 5 }, uK: { value: 0.3 }
+};
+const material = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: noiseFrag,
+  extensions: { derivatives: true }
+});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+function resize() {
+  const w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h);
+  const aspect = w / h;
+  camera.left = -aspect; camera.right = aspect;
+  camera.top = 1; camera.bottom = -1;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+let mode = 'noise';
+const setMode = (m) => {
+  mode = m;
+  material.fragmentShader = m === 'noise' ? noiseFrag : sdfFrag;
+  material.needsUpdate = true;
+  document.getElementById('mNoise').classList.toggle('on', m === 'noise');
+  document.getElementById('mSdf').classList.toggle('on', m === 'sdf');
+  document.getElementById('noteNoise').style.display = m === 'noise' ? '' : 'none';
+  document.getElementById('noteSdf').style.display = m === 'sdf' ? '' : 'none';
+  document.getElementById('ctlK').style.display = m === 'sdf' ? '' : 'none';
+};
+document.getElementById('mNoise').onclick = () => setMode('noise');
+document.getElementById('mSdf').onclick = () => setMode('sdf');
+
+const $ = (id) => document.getElementById(id);
+$('oct').oninput = (e) => { uniforms.uOctaves.value = +e.target.value; $('vOct').textContent = e.target.value; };
+$('scale').oninput = (e) => { uniforms.uScale.value = +e.target.value; $('vScale').textContent = (+e.target.value).toFixed(1); };
+$('k').oninput = (e) => { uniforms.uK.value = +e.target.value; $('vK').textContent = (+e.target.value).toFixed(2); };
+
+renderer.setAnimationLoop(() => {
+  uniforms.uTime.value += 0.016;
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

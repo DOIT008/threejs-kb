@@ -1,7 +1,7 @@
 ---
 type: guide
 title: GLSL 从零到进阶教程总览
-description: 面向 Three.js 用户的 GLSL 系统教程：30 章理论、6 个项目、矢量图解与 PDF 下载。
+description: 面向 Three.js 用户的 GLSL 系统教程：12 章系统正文、6 个综合项目、39 幅矢量图解与 PDF 下载。
 level: 入门
 template: manual
 pageClass: glsl-page

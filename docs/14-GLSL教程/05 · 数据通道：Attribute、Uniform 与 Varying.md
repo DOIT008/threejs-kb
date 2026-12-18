@@ -32,7 +32,7 @@ knowledgeIds:
 
 **图 5-0 ·** 三种数据通道的生命周期：每顶点、一次绘制共享、插值传递
 
-<a id="ch15"></a>
+<a id="ch05-s1"></a>
 
 ## 第 1 节 · Attribute
 
@@ -107,7 +107,7 @@ void main() {
 思考：如果想让球体的每个顶点有随机的高低起伏，这个"随机高度"该用 Attribute、Uniform 还是 Varying？（提示：想想"每个顶点不同"这个特征，答案在本节第 2 小节已经给出。）
 :::
 
-<a id="ch16"></a>
+<a id="ch05-s2"></a>
 
 ## 第 2 节 · Uniform
 
@@ -175,7 +175,7 @@ Uniform 不只是传简单数值，矩阵、纹理都能传。记住这张表，
 传一个 `uColor` 进去，在 Fragment Shader 里用它替换固定颜色，然后用 JS 做个按钮切换颜色。
 :::
 
-<a id="ch17"></a>
+<a id="ch05-s3"></a>
 
 ## 第 3 节 · Varying
 
@@ -210,6 +210,28 @@ void main() {
     gl_FragColor = vec4(vColor, 1.0);
 }
 ```
+
+**JavaScript（三角形几何体 + 材质）：**
+
+```js
+const geometry = new THREE.BufferGeometry();
+geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    -0.7, -0.7, 0,   0.7, -0.7, 0,   0, 0.7, 0
+], 3));
+geometry.setAttribute('color', new THREE.Float32BufferAttribute([
+    1, 0, 0,   0, 1, 0,   0, 0, 1
+], 3));
+
+const material = new THREE.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    vertexColors: true   // 关键：开启后 Three.js 才注入 attribute vec3 color 声明
+});
+```
+
+::: warning 常见错误：忘开 vertexColors
+`ShaderMaterial` 默认只注入 `position`、`normal`、`uv` 的声明；读取几何体的顶点颜色属性 `color` 时，必须在材质选项里写 `vertexColors: true`，否则 Shader 里 `color` 未声明，直接编译报错。
+:::
 
 三个顶点的颜色不同，GPU 会在三角形内部生成插值后的颜色——你看到的不是三块纯色，而是连续渐变。
 
@@ -264,7 +286,7 @@ void main() {
 三通道对比到此完整：Attribute（每顶点、Vertex 读）、Uniform（一次绘制内共享、两端读）、Varying（Vertex→Fragment 插值）。这是读懂任何 Shader 的钥匙。
 :::
 
-<a id="ch16b"></a>
+<a id="ch05-s4"></a>
 
 ## 第 4 节 · ShaderMaterial 与 RawShaderMaterial
 
@@ -285,7 +307,7 @@ void main() {
 `ShaderMaterial` 并不是自动替你创建所有几何体属性。它只是提供 Three.js 对应的着色器声明和内置数据接口；几何体是否具有 `position`、`normal`、`uv` 等属性，仍然取决于实际 Geometry。自定义 Attribute（如上一节的 `aHeight`）两种材质都需要自己声明，区别只在内置声明。
 :::
 
-<a id="ch16c"></a>
+<a id="ch05-s5"></a>
 
 ## 第 5 节 · GLSL ES 1.00 与 3.00 的数据接口差异
 
@@ -342,6 +364,16 @@ Three.js 使用 GLSL ES 3.00 时还需要配置 `glslVersion: THREE.GLSL3`，且
 
 **验收目标**：能够独立解释每一份数据从 JavaScript 到 GPU，再到片元输出的全过程。
 
+## 动手试试 · 数据通道交互演示
+
+把本节的三种数据通道装进一个可拖滑杆的实时场景：uTime/uColorA/uColorB 是 Uniform（JS 每帧改 .value），顶点颜色是 Attribute（几何体一次性提供），两者经 Varying 插值混合成渐变。拖滑杆观察数据如何流动。
+
+<iframe src="/glsl/playground/ch05-channels.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch05-channels"></iframe>
+
+::: tip 提示
+iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。
+:::
+
 ## 常见误区
 
 - Shader 与 JS 端 uniform 名字拼写不一致，动画不动。
@@ -349,6 +381,7 @@ Three.js 使用 GLSL ES 3.00 时还需要配置 `glslVersion: THREE.GLSL3`，且
 - Varying 两端类型不一致导致链接失败。
 - Vertex 里没给 varying 赋值却期望 Fragment 读到正常值。
 - 以为 ShaderMaterial 会自动创建几何体属性——它只注入声明，属性是否存在取决于 Geometry。
+- 读 `color` 顶点颜色属性却忘开 `vertexColors: true`，Shader 里 `color` 未声明直接编译报错。
 
 ## 读后自检
 

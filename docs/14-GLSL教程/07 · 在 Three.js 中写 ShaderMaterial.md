@@ -32,7 +32,7 @@ knowledgeIds:
 
 **图 7-0 ·** ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行
 
-<a id="ch21"></a>
+<a id="ch07-s1"></a>
 
 ## 第 1 节 · ShaderMaterial 与完整可运行示例
 
@@ -165,7 +165,7 @@ const material = new THREE.ShaderMaterial({
 `transparent` 控制 Three.js 的透明物体渲染处理（排序、混合）；Shader 输出的 Alpha 控制片元透明程度。两者不是同一个概念。另外 `depthWrite: false` 适合某些半透明特效，但不是所有透明材质都应该关闭深度写入，否则可能出现深度关系错误。透明物体排序和深度写入是后面制作能量罩、光环、全息材质时非常重要的知识。
 :::
 
-<a id="ch22"></a>
+<a id="ch07-s2"></a>
 
 ## 第 2 节 · RawShaderMaterial
 
@@ -210,7 +210,7 @@ RawShaderMaterial 并不意味着可以不管 Three.js 的数据约定——你�
 
 真实项目并不总是需要从零实现整套光照系统——第三种方式值得了解。
 
-<a id="ch23"></a>
+<a id="ch07-s3"></a>
 
 ## 第 3 节 · Three.js Shader 动画
 
@@ -283,7 +283,7 @@ uniforms.uMouse.value.set(mouseX, mouseY);
 时间动画后面会一直用：第 8 章噪声流动、第 10 章六个综合项目。
 :::
 
-<a id="ch23b"></a>
+<a id="ch07-s4"></a>
 
 ## 第 4 节 · Shader 文件工程化
 

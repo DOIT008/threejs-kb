@@ -31,7 +31,7 @@ knowledgeIds:
 
 **图 9-0 ·** Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复
 
-<a id="ch28"></a>
+<a id="ch09-s1"></a>
 
 ## 第 1 节 · Shader 调试
 
@@ -70,6 +70,68 @@ Shader 编译失败时，Three.js 会在浏览器控制台打印 `THREE.WebGLPro
 位置和距离值通常不在 0～1 范围内，需要先设计合适的映射区间（如 `* 0.5 + 0.5`），不能直接输出后就认为显示结果代表真实数值。
 :::
 
+### 3. 可视化调试实战：把 UV 和法线输出成颜色
+
+一个完整的调试示例——用 Uniform 切换"看什么"，把调试表里的方法落成可运行代码：
+
+**Vertex Shader：**
+
+```glsl
+uniform float uDebugMode; // 0=UV 视图, 1=法线视图, 2=位置视图
+varying vec3 vDebugColor;
+
+void main() {
+    vUv = uv;
+
+    if (uDebugMode < 0.5) {
+        // UV 视图：x→红, y→绿，蓝色通道固定 0.5 便于区分
+        vDebugColor = vec4(vUv, 0.5, 1.0);
+    } else if (uDebugMode < 1.5) {
+        // 法线视图：-1～1 映射到 0～1
+        vDebugColor = vec4(normal * 0.5 + 0.5, 1.0);
+    } else {
+        // 位置视图：把局部坐标 x/y 映射到颜色，检查顶点分布
+        vDebugColor = vec4(position.xy * 0.5 + 0.5, 0.5, 1.0);
+    }
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+```
+
+**Fragment Shader：**
+
+```glsl
+precision mediump float;
+varying vec3 vDebugColor;
+
+void main() {
+    gl_FragColor = vec4(vDebugColor, 1.0);
+}
+```
+
+**JavaScript 切换调试模式：**
+
+```js
+const material = new THREE.ShaderMaterial({
+    uniforms: { uDebugMode: { value: 0 } }, // 初始看 UV
+    vertexShader,
+    fragmentShader
+});
+
+// 调试时按 1/2/3 切换视图
+addEventListener('keydown', (e) => {
+    if (e.key === '1') material.uniforms.uDebugMode.value = 0; // UV
+    if (e.key === '2') material.uniforms.uDebugMode.value = 1; // 法线
+    if (e.key === '3') material.uniforms.uDebugMode.value = 2; // 位置
+});
+```
+
+**怎么读画面**：UV 视图应该看到从黑到红的水平渐变 + 从黑到绿的垂直渐变；如果渐变方向不对，说明 UV 传递链路有问题。法线视图应该看到平滑过渡的色块，色块突变说明法线方向异常。位置视图能看到顶点在模型空间里的分布。
+
+::: tip 动手练习
+在这个调试 Shader 里故意制造两个错误：① Fragment Shader 里把 `vUv` 写进 `vDebugColor` 但 Vertex 里没赋值；② UV 视图里把 `vUv` 换成 `position`。观察控制台报什么错、画面变成什么样——把"错误现象"和"错误原因"对应起来。
+:::
+
 ### 3. Shader 调试闭环：六步流程
 
 1. **检查浏览器控制台**：找到编译错误、链接错误和 WebGL 警告。
@@ -81,7 +143,7 @@ Shader 编译失败时，Three.js 会在浏览器控制台打印 `THREE.WebGLPro
 
 这个流程比单纯记住几条报错信息更有价值。
 
-<a id="ch29"></a>
+<a id="ch09-s2"></a>
 
 ## 第 2 节 · Shader 性能优化
 
@@ -139,7 +201,42 @@ GPU 确实存在分支发散问题：同一个执行组中的线程走不同分�
 
 ### 5. 性能分析工具：先测量再优化
 
-- `renderer.info`：查看渲染调用、几何体和纹理等统计信息。注意它不是 GPU 耗时分析器——能帮你判断渲染调用数量，但不能直接告诉你某个 Shader 执行了多少毫秒。
+#### renderer.info：数渲染调用，不是 GPU 秒表
+
+`renderer.info` 能告诉你"这一帧提交了多少次绘制、用了多少几何体和纹理"——但不能直接告诉你某个 Shader 执行了多少毫秒。实测代码：
+
+```js
+renderer.render(scene, camera);
+
+const info = renderer.info;
+console.log('Draw Calls:', info.render.calls);      // 绘制调用次数
+console.log('Triangles:', info.render.triangles);   // 三角形总数
+console.log('Geometries:', info.memory.geometries);  // 几何体数量
+console.log('Textures:', info.memory.textures);     // 纹理数量
+```
+
+**怎么用**：Draw Calls 突然翻倍，通常意味着某个材质没共享、阴影贴图多了一套、或透明排序把一个物体拆成了多次绘制——先查调用次数，再怀疑 Shader 本身。三角形数量过大时，瓶颈更可能在顶点处理而不是片元计算。
+
+#### 帧率对比实验：改一个参数，看一次帧率
+
+```js
+let lastTime = performance.now();
+let frames = 0;
+
+renderer.setAnimationLoop(() => {
+    renderer.render(scene, camera);
+    frames++;
+    const now = performance.now();
+    if (now - lastTime >= 1000) {
+        console.log(`FPS: ${frames}`);
+        frames = 0;
+        lastTime = now;
+    }
+});
+```
+
+把 Shader 里的循环从 3 层改成 5 层、纹理采样从 1 次改成 4 次，分别记录 FPS 变化——**只有看到数字变了，优化才算成立**。没有测量数据的"优化"，很可能是在给一个不是瓶颈的地方花力气。
+
 - Chrome DevTools：检查主线程、帧率和页面性能。
 - Spector.js：捕获 WebGL 帧，检查 Draw Call、Shader 和 GPU 状态。
 - GPU Timer Query：在支持的环境下测量 GPU 执行耗时。
@@ -148,7 +245,7 @@ GPU 确实存在分支发散问题：同一个执行组中的线程走不同分�
 把一段含 `if` 的颜色判断改写成 `step` 或 `mix` 实现，用 Spector.js 或帧率对比验证性能是否真的变化——而不是想当然地认为一定更快。
 :::
 
-<a id="ch30"></a>
+<a id="ch09-s3"></a>
 
 ## 第 3 节 · GLSL ES 3.00
 
@@ -233,17 +330,46 @@ void main() {
 3. <strong>Three.js r187 的 WebGLRenderer 支持 WebGL 1 吗？</strong> 不支持——r163 起只使用 WebGL 2。
 :::
 
-<a id="ch30b"></a>
+<a id="ch09-s4"></a>
 
 ## 第 4 节 · 综合调试实战
 
-一个故意包含五种错误的动态 Shader 项目，自己排查修复：
+一个故意包含五种错误的动态 Shader 项目，自己排查修复。每种错误附"应该看到的报错现象"：
 
-1. UV 传递错误。
-2. Uniform 名称不匹配。
-3. 法线没有归一化。
-4. 坐标空间混用。
-5. GLSL 版本配置错误（Shader 里手动写了 `#version 300 es`）。
+**错误 1 · UV 传递错误**（Fragment 里读 `vUv`，Vertex 里忘了写）：
+
+```glsl
+// Vertex Shader
+void main() {
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    // 忘了写 vUv = uv;
+}
+```
+
+现象：链接错误 `varying 'vUv' not found`——Vertex 没有写出，片元读不到。
+
+**错误 2 · Uniform 名称不匹配**（JS 传 `uTime`，Shader 声明 `uTime2`）：
+
+```js
+uniforms: { uTime: { value: 0 } }   // JS 端
+```
+```glsl
+uniform float uTime2;  // Shader 端拼错
+```
+
+现象：编译通过、画面静止——Uniform 没报错但永远是默认值 0，动画"不动"。这是最阴险的一类：编译器不管 JS 端拼写。
+
+**错误 3 · 法线没有归一化**（`dot(N, L)` 直接用插值法线）：
+
+现象：编译成功，但光照出现奇怪的亮斑/暗带——插值会破坏归一化，`dot` 值超出预期范围。
+
+**错误 4 · 坐标空间混用**（法线传的是世界空间，光源方向是观察空间）：
+
+现象：编译成功，光照方向随相机旋转而"转"——两个向量在不同空间，点积结果没有物理意义。
+
+**错误 5 · GLSL 版本配置错误**（`glslVersion: THREE.GLSL3` 但 Shader 里手动写了 `#version`）：
+
+现象：编译报错 `version声明重复`——Three.js 已经加过一次，再手动加就冲突。
 
 **要求完成**：从控制台定位编译错误 → 用颜色输出检查 UV → 可视化法线 → 检查 Uniform 数据 → 修复 GLSL 版本 → 恢复最终 Shader 效果。
 
@@ -251,6 +377,16 @@ void main() {
 
 ::: tip 知识关联
 恭喜走完理论部分。接下来第 10 章的 6 个综合项目，会把分散的知识串成完整作品——那才是真正"能用"的证据。
+:::
+
+## 动手试试 · 可视化调试交互演示
+
+四个调试视图一键切换：UV 视图看渐变方向、法线视图看方向突变、位置视图看顶点分布——正是正文“把变量输出成颜色”的方法落成可运行代码。
+
+<iframe src="/glsl/playground/ch09-debug.html" width="100%" height="480" style="border:1px solid #30363d;border-radius:8px;background:#0d1117" title="ch09-debug"></iframe>
+
+::: tip 提示
+iframe 内的场景用 Three.js r187（CDN 加载），支持鼠标旋转视角。移动端高度可能偏小，建议横屏或电脑端体验。
 :::
 
 ## 常见误区
