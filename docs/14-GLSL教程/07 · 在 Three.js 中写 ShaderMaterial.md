@@ -264,7 +264,7 @@ void main() {
 
 ### 4. Uniform 动画的工程实践
 
-**为什么修改 `.value` 而不是整个对象**：`uniforms.uTime` 是 Three.js 持有的 Uniform 描述对象，Shader 引用的是它内部 `value` 的内容。直接替换整个对象会丢失 Three.js 的绑定关系，所以只改 `value`。
+**为什么修改 `.value` 而不是整个对象**：`uniforms.uTime` 是 Three.js 持有的 Uniform 描述对象，GPU 里引用的是它内部 `value` 指向的东西。直接把整个 `uniforms.uTime` 换成新对象，Three.js 的绑定关系就断了——所以只改 `value`。
 
 **如何传递向量**：
 

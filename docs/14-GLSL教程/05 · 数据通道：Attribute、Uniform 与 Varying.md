@@ -91,7 +91,7 @@ void main() {
 - **`itemSize` 表示每个顶点的数据分量数量**：`new THREE.BufferAttribute(heights, 1)` 中的 `1` 表示每个顶点一个 `float`；如果传顶点颜色，就是 `3`（对应 `vec3`）。
 - **`position` 通常是 `vec3`，`uv` 通常是 `vec2`**：这就是它们在 GLSL 里声明的类型。
 - **自定义 Attribute 的名字必须与 GLSL 声明完全一致**：JS 端写 `'aHeight'`，Shader 里必须写 `attribute float aHeight;`。
-- **索引几何体的共享规则**：如果几何体使用索引（`geometry.index` 存在），同一个索引顶点会共享同一份顶点属性——`setAttribute` 按顶点存数据，索引决定哪些顶点参与绘制。
+- **索引几何体的共享规则**：如果几何体使用索引（`geometry.index` 存在），同一批顶点会被多个三角形重复引用——`setAttribute` 按顶点存数据，索引决定哪些顶点参与绘制，所以一份属性服务多个三角形。
 
 ::: warning 常见错误
 自定义 Attribute 忘记 `setAttribute`，或 JS 端名字与 Shader 声明拼写不一致，Shader 会读到未定义值或直接编译报错。
@@ -244,7 +244,7 @@ const material = new THREE.ShaderMaterial({
 这里有一个容易被忽略的重要概念：
 
 ::: tip 关键概念：默认插值是透视校正插值
-Varying 的默认插值通常是<strong>透视校正插值</strong>，而不是简单地在屏幕空间做线性插值。GPU 会根据顶点在裁剪空间中的深度（1/w 值）加权，让插值结果在透视投影下保持正确。这也是为什么纹理映射在透视视角下仍然能够正确呈现，而不会出现"近处密、远处疏"的透视畸变。
+Varying 的默认插值是<strong>透视校正插值</strong>，而不是简单地在屏幕空间做线性插值。打个比方：如果不做校正，斜着看一张贴图，UV 会"近处密、远处疏"地扭曲（就像铁轨向远方汇聚）。GPU 会拿顶点深度（1/w 值）做加权，让插值结果在透视投影下保持正确——所以斜视角下纹理依然规整，不会变形。
 :::
 
 GLSL 提供了几种插值限定符，初学时先认识前两个：
