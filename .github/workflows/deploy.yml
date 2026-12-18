@@ -47,6 +47,7 @@ jobs:
           node scripts/verify-coverage.mjs
           node scripts/verify-kg.mjs
           node scripts/check-md-syntax.mjs
+          node scripts/check-glsl-figures.mjs
 
       - name: Build with base path
         env:

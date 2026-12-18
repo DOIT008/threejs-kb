@@ -27,7 +27,7 @@ export function buildCoverage() {
       title: titleMap.get(rel) || rel,
       authority: raw.includes('<!-- authority -->'),
       path: raw.includes('<!-- kb-path -->'),
-      learning: type === 'reference' || (
+      learning: (
         /^## .*(常见误区|容易踩的坑|常见错误|避坑)/m.test(raw) &&
         /^## (读后自检|自检|自检与常见误区|读完验收)/m.test(raw) &&
         /^## 前置知识\s*$/m.test(raw) && /^## 下一站\s*$/m.test(raw)

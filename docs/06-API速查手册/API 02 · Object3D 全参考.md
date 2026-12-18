@@ -11,7 +11,22 @@ template: manual
 > **什么时候看**：给物体设位置/旋转/缩放、遍历场景树、挂父子层级时 ｜ **什么时候跳过**：还不清楚场景里有什么——先看 [04 · 三件套详解](</01-基础入门/04 · 三件套详解>)
 > **知识链路**：[API 03 · Scene - Group - Layers](</06-API速查手册/API 03 · Scene - Group - Layers>) → **本篇 API 02 · Object3D 全参考** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
-## 选型速查
+## 前置知识
+- 理解「场景里的一切都是对象」：网格、灯光、相机都继承自 Object3D
+- 会设 position / rotation / scale
+
+## 常见误区
+- 混用 `rotation`（欧拉角）与 `quaternion`：四元数旋转直接赋值会覆盖欧拉角
+- 忘了 `lookAt` 只对「有朝向语义」的对象有效，且会覆盖 rotation
+
+## 读后自检
+- 能说出 Object3D 的 position / rotation / scale / quaternion / matrixWorld 各自管什么
+- 知道 `updateMatrixWorld` 什么时候需要手动调
+
+## 下一站
+- [Scene - Group - Layers](</06-API速查手册/API 03 · Scene - Group - Layers>)——组织对象的容器
+- [数学工具类](</06-API速查手册/API 11 · 数学工具类全参考>)——变换的数学底座
+## 选型速查查
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |

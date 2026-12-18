@@ -11,7 +11,22 @@ template: manual
 > **什么时候看**：调 Standard / Physical 材质，或用法线/深度/着色器材质时 ｜ **什么时候跳过**：还没用过 Standard 材质——先看 [API 07 · 基础材质](</06-API速查手册/API 07 · Material 基类与基础材质>)
 > **知识链路**：[05 · 几何体与材质](</02-核心概念/05 · 几何体与材质>) → **本篇 API 08 · PBR 与特殊材质** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
-## 选型速查
+## 前置知识
+- 已理解 MeshStandardMaterial 的 metalness / roughness 基本用法
+- 想选 Standard / Physical / ShaderMaterial 等特殊材质
+
+## 常见误区
+- 金属材质没配环境贴图——metalness=1 无 envMap 时接近黑铁色
+- 在 ShaderMaterial 里重复声明 position/uv——内置声明自动注入，重复会 redefinition 报错
+
+## 读后自检
+- 能根据需求在 Standard / Physical / Shader / RawShader 之间选型
+- 知道 onBeforeCompile「小改内置着色器」比从零写 ShaderMaterial 省事
+
+## 下一站
+- [GLSL 教程 07 · 在 Three.js 中写 ShaderMaterial](</14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial>)——自定义着色器正主
+- [光照与阴影](</06-API速查手册/API 09 · 光照与阴影全参考>)——PBR 材质靠什么受光
+## 选型速查查
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |
@@ -228,27 +243,11 @@ const mat = new THREE.ShaderMaterial({
 
 比 ShaderMaterial 更底层——**不会自动注入**内置 uniform 和 attribute，全部要自己声明（包括 `projectionMatrix`、`position` 这些）。适合完全掌控着色器、或对齐旧版 GLSL 代码。
 
-```js
-const mat = new THREE.RawShaderMaterial({
-  vertexShader: `
-    precision highp float;
-    uniform mat4 projectionMatrix;   // 都要自己声明
-    uniform mat4 modelViewMatrix;
-    attribute vec3 position;
-    void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
-  `,
-  fragmentShader: `precision highp float; void main(){ gl_FragColor = vec4(1.0,0.0,0.0,1.0); }`,
-});
-```
-
-::: tip 与 ShaderMaterial 的区别
-| | ShaderMaterial | RawShaderMaterial |
-|---|---|---|
-| 内置 uniform/attribute | 自动注入 | 自己声明 |
-| 精度限定符 | 自动加 | 自己写 |
-| 着色器前缀 | Three.js 生成 | 没有 |
-| 适用场景 | 大多数自定义效果 | 完全掌控、移植已有 GLSL |
+::: tip 与 ShaderMaterial 的区别（一句话）
+ShaderMaterial 自动注入 `position`/`uv`/矩阵与精度限定符；RawShaderMaterial 什么都不加，`attribute`、`uniform`、`precision` 全自己写。日常项目优先 ShaderMaterial，要完全掌控或移植已有 GLSL 才用 RawShaderMaterial。
 :::
+
+完整可跑示例、逐行注释与选型细节见 [GLSL 教程 · 在 Three.js 中写 ShaderMaterial（第 21/22 章）](</14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial#ch22>)。
 
 ## 八、PointsMaterial（点材质）
 

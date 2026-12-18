@@ -11,7 +11,22 @@ template: manual
 > **什么时候看**：想了解 WebGPU 节点体系、NodeMaterial 或找 TSL 入口时 ｜ **什么时候跳过**：还在 WebGL 基础阶段——先看核心章节
 > **知识链路**：[13 · 后期处理](</04-进阶特性/13 · 后期处理>) → **本篇 API 24 · WebGPU 与 TSL 节点体系** ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
-## 这篇解决什么问题
+## 前置知识
+- 已熟练 WebGLRenderer + ShaderMaterial 路线
+- 想跟进 r187 的 WebGPU / Node Material 新路线
+
+## 常见误区
+- 把 TSL 节点当 GLSL 字符串写——NodeMaterial 用节点图，`vec3` 思维要换成 `.r/.g/.b` 属性流
+- WebGPURenderer 与 WebGLRenderer 混用同一场景——两条渲染器不能同时渲染一个场景
+
+## 读后自检
+- 能说清 GLSL 路线与 TSL 节点路线的分工
+- 知道 NodeMaterial 的 `.set` / `attribute` / `texture` 节点入口
+
+## 下一站
+- [WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>)——从 WebGL 项目平滑迁移的步骤与坑
+- [渲染与后期专题](</15-核心专题/01 · 渲染与后期专题>)——WebGL 路线的横向汇总作为对照
+## 这篇解决什么问题题
 
 ::: warning 和另一篇的分工
 - 想**动手迁移**项目（改导入、加 `await renderer.init()`、兼容性清单、完整示例）→ 看 [09 · WebGPU 迁移实战](</09-生产级专题/04 · WebGPU 迁移实战>)

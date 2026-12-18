@@ -13,6 +13,21 @@ template: manual
 
 **一句话理解**：`Raycaster` 像一支从相机（或枪口、手指）射出的激光笔。`intersectObject` 是瞄一个靶，`intersectObjects` 是一排靶一起打；`Layers` 是给靶子分组、只让激光认某一组；`near/far` 是激光的有效射程；`threshold` 是给细线和点套一根“粗管”好瞄准。
 
+## 前置知识
+- 理解鼠标事件与 3D 坐标是两套坐标系
+- 会 `event.clientX / clientY` 取鼠标位置
+
+## 常见误区
+- 直接拿 clientX 当 3D 坐标——必须先转 NDC（除以宽高、减 1、取反 y）
+- `intersectObjects` 忘传第二参 `true`——子对象不递归，嵌套模型点不中
+
+## 读后自检
+- 能完整写出「鼠标 → NDC → Raycaster → hits[0]」链路
+- 知道 `recursive` / `layers` / `firstHitOnly` 三个开关各解决什么
+
+## 下一站
+- [鼠标交互与射线拾取](</03-动画与交互/10 · 鼠标交互与射线拾取>)——完整交互实战
+- [交互与拾取专题](</15-核心专题/03 · 交互与拾取专题>)——横向汇总
 ## Raycaster（射线投射器） {#raycaster}
 
 ```js

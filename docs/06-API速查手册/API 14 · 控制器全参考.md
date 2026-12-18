@@ -13,7 +13,22 @@ template: manual
 
 所有控制器都在 `three/addons/controls/` 下。
 
-## 选型速查
+## 前置知识
+- 已理解相机靠 position + lookAt 摆位
+- 想让用户拖拽旋转视角或漫游
+
+## 常见误区
+- 多个控制器同时 attach 同一 DOM——事件抢注，OrbitControls 与 PointerLock 互斥
+- `controls.target` 忘了随场景更新——相机围着旧点转，新模型「没反应」
+
+## 读后自检
+- 能按需求选 Orbit / Fly / FirstPerson / Trackball 等控制器
+- 知道 `enableDamping` 要每帧 `controls.update()` 才生效
+
+## 下一站
+- [鼠标交互与射线拾取](</03-动画与交互/10 · 鼠标交互与射线拾取>)——控制器与拾取共存
+- [交互与拾取专题](</15-核心专题/03 · 交互与拾取专题>)——决策表
+## 选型速查查
 
 | 你的需求 | 用哪个 | 别用哪个 & 为什么 |
 | --- | --- | --- |

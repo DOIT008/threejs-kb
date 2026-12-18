@@ -926,5 +926,85 @@
   "type": "contains",
   "description": "WebGPU 迁移与版本演进属于工程上线方向。",
   "confidence": "medium"
+ },
+ {
+  "id": "r319",
+  "sourceId": "material",
+  "targetId": "shader-material",
+  "type": "contrasts",
+  "description": "内置材质调参数即可；ShaderMaterial 从零写 GLSL。能在内置材质上小改就用 onBeforeCompile，别动不动从零写。",
+  "confidence": "high"
+ },
+ {
+  "id": "r320",
+  "sourceId": "render3d",
+  "targetId": "postfx",
+  "type": "contrasts",
+  "description": "直接渲染一行代码出画面；后期链用 EffectComposer 逐 Pass 加工。要泛光、描边、景深才值得上后期链。",
+  "confidence": "high"
+ },
+ {
+  "id": "r321",
+  "sourceId": "webgpu",
+  "targetId": "render3d",
+  "type": "contrasts",
+  "description": "WebGPURenderer + TSL 节点是 r187 新路线；WebGLRenderer + GLSL 是当前主力存量路线。新项目可评估迁移，存量不必急着换。",
+  "confidence": "medium"
+ },
+ {
+  "id": "r322",
+  "sourceId": "noise",
+  "targetId": "sdf",
+  "type": "contrasts",
+  "description": "噪声做「有机质感」：云雾、地形、粗糙表面；SDF 做「几何定义」：圆角、胶囊、布尔组合。两者常组合使用。",
+  "confidence": "high"
+ },
+ {
+  "id": "r323",
+  "sourceId": "light",
+  "targetId": "envmap",
+  "type": "contrasts",
+  "description": "直接光（灯）决定明暗与投影；环境贴图给间接光与反射。金属表面几乎全靠环境贴图上色，两者缺一不可。",
+  "confidence": "high"
+ },
+ {
+  "id": "r324",
+  "sourceId": "glsl",
+  "targetId": "webgpu",
+  "type": "contrasts",
+  "description": "GLSL 字符串路线成熟、资料多；TSL 节点路线是官方主推的未来。两条路线概念相通，学通一条迁移另一条成本低。",
+  "confidence": "medium"
+ },
+ {
+  "id": "r325",
+  "sourceId": "gltf",
+  "targetId": "gltfopt",
+  "type": "contrasts",
+  "description": "原始 glTF 加载简单但体积大；经 Draco / Meshopt / KTX2 压缩后体积小、加载需配解码器。生产环境走后者。",
+  "confidence": "high"
+ },
+ {
+  "id": "r326",
+  "sourceId": "renderer",
+  "targetId": "pipeline",
+  "type": "implements",
+  "description": "WebGLRenderer 把「场景 → 投影 → 光栅化 → 输出」这条抽象管线落地为每帧调用。",
+  "confidence": "high"
+ },
+ {
+  "id": "r327",
+  "sourceId": "material",
+  "targetId": "pbr",
+  "type": "implements",
+  "description": "MeshStandardMaterial / MeshPhysicalMaterial 用 roughness / metalness / envMap 把 PBR 物理模型落实为可调参数。",
+  "confidence": "high"
+ },
+ {
+  "id": "r328",
+  "sourceId": "animation",
+  "targetId": "interp",
+  "type": "implements",
+  "description": "AnimationMixer 与补间库把「插值」落实为关键帧之间的平滑过渡，切后台后按 delta 推进。",
+  "confidence": "medium"
  }
 ]

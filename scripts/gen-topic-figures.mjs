@@ -348,7 +348,151 @@ const perf = fig('06-performance-loop.svg', '性能与工程：先测量，再�
   return { body, bottom: y + note.h };
 });
 
-const figures = [overview, renderChain, lightMaterial, interaction, assets, animation, perf];
+// ---------------------------------------------------------------- 07 场景结构
+const sceneStructure = fig('07-scene-structure.svg', '场景结构：场景里到底有什么', 'Scene 是根容器；物体分三类：可见的 Mesh（几何体 + 材质）、组织用的 Group、灯光与相机。渲染器只画 Mesh。', () => {
+  const wFull = INNER;
+  let y = TOP;
+  let body = '';
+
+  const root = panelSpec({
+    w: wFull, tag: '根容器', title: 'THREE.Scene',
+    sub: '所有物体的容器；scene.background 定背景，scene.environment 给 PBR 环境光与反射，fog 控制远近雾化',
+    accent: INK.blue, fill: GRAD.blue, titleSize: 16, subSize: 12, pad: 16,
+  });
+  body += root.render(X0, y);
+  y += root.h + 26;
+
+  body += text(X0, y + 7, '三类子物体：只有 Mesh 会被画出来', { size: 13, weight: 750, fill: INK.ink });
+  y += 20;
+  const w3 = Math.floor((INNER - 2 * 16) / 3);
+  const cats = row([
+    panelSpec({ w: w3, tag: '组织类', title: 'Group / Object3D', sub: '空容器：把相关物体打包，变换（旋转/缩放）会传导给所有子对象', accent: INK.teal, fill: GRAD.teal, titleSize: 15, subSize: 11.6, pad: 14 }),
+    panelSpec({ w: w3, tag: '可见类', title: 'Mesh', sub: '几何体 + 材质的组合，渲染器真正画的就是它', accent: INK.violet, fill: GRAD.violet, titleSize: 15, subSize: 11.6, pad: 14 }),
+    panelSpec({ w: w3, tag: '支撑类', title: 'Light / Camera', sub: '不可见但必需：灯决定明暗，相机决定视角，两者都进场景', accent: INK.amber, fill: GRAD.amber, titleSize: 15, subSize: 11.6, pad: 14 }),
+  ], y, { gap: 16, arrows: false });
+  body += cats.svg;
+  y += cats.h + 26;
+
+  body += text(X0, y + 7, 'Mesh 的两半：形状归几何体，外观归材质', { size: 13, weight: 750, fill: INK.ink });
+  y += 20;
+  const w2 = Math.floor((INNER - 60) / 2);
+  const halves = row([
+    panelSpec({ w: w2, tag: '形状', title: 'BufferGeometry', sub: '顶点 position / 法线 normal / UV / 索引；改顶点后要 position.needsUpdate = true', accent: INK.indigo, fill: GRAD.blue, titleSize: 15.5, subSize: 11.8, pad: 14 }),
+    panelSpec({ w: w2, tag: '外观', title: 'Material', sub: 'Basic / Standard / Physical / Shader…；贴图、roughness、metalness 都挂在这里', accent: INK.rose, fill: GRAD.rose, titleSize: 15.5, subSize: 11.8, pad: 14 }),
+  ], y, { gap: 60 });
+  body += halves.svg;
+  y += halves.h + 24;
+
+  const note = noteSpec({
+    w: INNER, title: '排查画面问题时先问三个问题', tone: 'amber', pad: 18, titleSize: 15, bodySize: 12.8,
+    body: '① Mesh 在不在场景里（忘了 scene.add）；② 相机对着它吗（camera.position / lookAt）；③ 材质和灯光配齐了吗（Basic 不用灯，Standard 没灯就黑）。三个都「是」还没画面，再看渲染器与 canvas。',
+  });
+  body += note.render(X0, y);
+  return { body, bottom: y + note.h };
+});
+
+// ---------------------------------------------------------------- 08 坐标系与变换
+const coordSystem = fig('08-coordinate-system.svg', '坐标系与变换：点要过四道门才上屏', '模型自己的坐标先经 position / rotation / scale 摆进世界空间，再经相机矩阵进视图空间，最后投影成屏幕坐标。', () => {
+  const w4 = Math.floor((INNER - 3 * 16) / 4);
+  let y = TOP;
+  let body = '';
+  const flow = row([
+    panelSpec({ w: w4, tag: '① 局部空间', title: '模型自己的坐标', sub: '顶点数据原样存的地方；模型原点在自己的 (0,0,0)', accent: INK.violet, fill: GRAD.violet, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: '② 世界空间', title: 'position · rotation · scale', sub: '三个变换把局部坐标摆进整个场景；父 Group 的变换会叠加', accent: INK.blue, fill: GRAD.blue, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: '③ 视图空间', title: '相机矩阵', sub: '以相机为原点、相机朝向为 -Z；lookAt 与 quaternion 决定这一步', accent: INK.teal, fill: GRAD.teal, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: '④ 屏幕', title: '投影矩阵 + viewport', sub: '透视除法后到 NDC [-1,1]，再按 canvas 尺寸映射到像素', accent: INK.amber, fill: GRAD.amber, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+  ], y, { gap: 16 });
+  body += flow.svg;
+  y += flow.h + 26;
+
+  body += text(X0, y + 7, '高频操作各管哪一道门', { size: 13, weight: 750, fill: INK.ink });
+  y += 20;
+  const cards = row([
+    panelSpec({ w: w4, title: 'position.set(x, y, z)', sub: '直接摆世界坐标；改完若在渲染前手动改，要 updateMatrixWorld()', accent: INK.blue, fill: GRAD.blue, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: 'rotation vs quaternion', sub: '欧拉角直观好读；连续旋转用四元数避免万向节锁，两者赋值会互相覆盖', accent: INK.teal, fill: GRAD.teal, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: 'lookAt(target)', sub: '让 -Z 朝向目标；会覆盖 rotation，只对有朝向语义的对象用', accent: INK.violet, fill: GRAD.violet, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: 'matrixWorld', sub: '最终合成矩阵，渲染时自动算；自己改顶点/矩阵时记得标记 needsUpdate', accent: INK.amber, fill: GRAD.amber, titleSize: 14, subSize: 11.2, pad: 13 }),
+  ], y, { gap: 16, arrows: false });
+  body += cards.svg;
+  y += cards.h + 24;
+
+  const note = noteSpec({
+    w: INNER, title: '两个最常见的「位置不对」', tone: 'rose', pad: 18, titleSize: 15, bodySize: 12.8,
+    body: '① 物体在世界原点 (0,0,0) 却看不见——相机也在原点且朝向不对，先移相机再看物体；② 缩放后法线没重算——scale 改变后调用 mesh.geometry.computeVertexNormals()，否则光照发闷。',
+  });
+  body += note.render(X0, y);
+  return { body, bottom: y + note.h };
+});
+
+// ---------------------------------------------------------------- 09 色彩管理链路
+const colorChain = fig('09-color-space-chain.svg', '色彩管理：一条链路，四步都对才不偏色', '颜色贴图按 sRGB 声明 → 线性化后算光照 → toneMapping 压高光 → 输出端转回 sRGB 上屏；任何一步断链都会偏暗偏灰。', () => {
+  const w4 = Math.floor((INNER - 3 * 16) / 4);
+  let y = TOP;
+  let body = '';
+  const flow = row([
+    panelSpec({ w: w4, tag: 'STEP 01', title: '输入声明', sub: '颜色贴图 texture.colorSpace = SRGBColorSpace；代码里的十六进制颜色默认按 sRGB 解析', accent: INK.blue, fill: GRAD.blue, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: 'STEP 02', title: '线性化', sub: 'sRGB 输入转成线性值；光照、模糊、混合都必须在线性空间算', accent: INK.teal, fill: GRAD.teal, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: 'STEP 03', title: '色调映射', sub: 'toneMapping（如 ACESFilmic）压高光、保暗部；NoToneMapping 时别指望过曝被救回来', accent: INK.amber, fill: GRAD.amber, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, tag: 'STEP 04', title: 'sRGB 输出', sub: 'outputColorSpace = SRGBColorSpace（r152+ 默认）；用后期链时由 OutputPass 收尾', accent: INK.violet, fill: GRAD.violet, titleSize: 14.5, subSize: 11.2, pad: 13 }),
+  ], y, { gap: 16 });
+  body += flow.svg;
+  y += flow.h + 26;
+
+  body += text(X0, y + 7, '三个典型症状，分别断在哪一环', { size: 13, weight: 750, fill: INK.ink });
+  y += 20;
+  const cards = row([
+    panelSpec({ w: w4, title: '整体发灰、偏暗', sub: '输出端没转 sRGB（outputColorSpace 错）或后期链缺 OutputPass；颜色对了但像蒙了层纱', accent: INK.rose, fill: GRAD.rose, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '金属发黑', sub: 'STEP 02 缺环境光：metalness=1 的表面靠 scene.environment 反射上色，没给就接近纯黑', accent: INK.violet, fill: GRAD.violet, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '颜色过饱和、亮部死白', sub: 'STEP 03 缺失：没开 toneMapping 时高光直接顶到 1；加 ACESFilmic 并调 exposure', accent: INK.amber, fill: GRAD.amber, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '贴图颜色「发闷」', sub: 'STEP 01 没声明：颜色贴图忘了 colorSpace，纹理被当线性数据解释，颜色变淡', accent: INK.blue, fill: GRAD.blue, titleSize: 14, subSize: 11.2, pad: 13 }),
+  ], y, { gap: 16, arrows: false });
+  body += cards.svg;
+  y += cards.h + 24;
+
+  const note = noteSpec({
+    w: INNER, title: '一条铁律', tone: 'blue', pad: 18, titleSize: 15, bodySize: 12.8,
+    body: '转换只能发生两次：输入一次（sRGB → 线性）、输出一次（线性 → sRGB）。中间环节（光照、后期 Pass）全部按线性处理；谁多转一次，谁的画面就灰一度。',
+  });
+  body += note.render(X0, y);
+  return { body, bottom: y + note.h };
+});
+
+// ---------------------------------------------------------------- 10 报错排查流程
+const errorTriage = fig('10-error-triage.svg', '报错排查：先定位再动手，别整页重写', '完整复制报错 → 按关键词查总表 → 归类症状 → 最小改动修复 → 复现验证。多数报错只错一行。', () => {
+  const w5 = Math.floor((INNER - 4 * 14) / 5);
+  const w4 = Math.floor((INNER - 3 * 16) / 4);
+  let y = TOP;
+  let body = '';
+  const flow = row([
+    panelSpec({ w: w5, tag: 'STEP 01', title: '完整复制报错', sub: '含文件名与行号；截图只给一半等于没给', accent: INK.rose, fill: GRAD.rose, titleSize: 13.8, subSize: 10.8, pad: 12 }),
+    panelSpec({ w: w5, tag: 'STEP 02', title: '按关键词查总表', sub: '错误速查第一节总表按报错关键词索引，先定位条目', accent: INK.rose, fill: GRAD.rose, titleSize: 13.8, subSize: 10.8, pad: 12 }),
+    panelSpec({ w: w5, tag: 'STEP 03', title: '归类症状', sub: '黑屏 / 材质 / 动画 / 交互 / 性能：决定去翻哪篇正文', accent: INK.violet, fill: GRAD.violet, titleSize: 13.8, subSize: 10.8, pad: 12 }),
+    panelSpec({ w: w5, tag: 'STEP 04', title: '最小改动修复', sub: '只改定位到的一行；改完先跑再提交', accent: INK.teal, fill: GRAD.teal, titleSize: 13.8, subSize: 10.8, pad: 12 }),
+    panelSpec({ w: w5, tag: 'STEP 05', title: '复现验证', sub: '同样操作再走一遍；没修好回到 STEP 01 带新报错', accent: INK.blue, fill: GRAD.blue, titleSize: 13.8, subSize: 10.8, pad: 12 }),
+  ], y, { gap: 14 });
+  body += flow.svg;
+  y += flow.h + 26;
+
+  body += text(X0, y + 7, '高频症状先查哪里', { size: 13, weight: 750, fill: INK.ink });
+  y += 20;
+  const cards = row([
+    panelSpec({ w: w4, title: '黑屏 / 一片空白', sub: 'canvas 尺寸为 0 → 相机没对着物体 → 材质全黑（Basic 无灯也黑、Standard 没灯也黑）', accent: INK.rose, fill: GRAD.rose, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '材质发白 / 发灰', sub: '色彩空间链路断在输出端 → 贴图忘声明 colorSpace → toneMapping 缺失', accent: INK.amber, fill: GRAD.amber, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '动画不动', sub: '主循环没跑（忘 requestAnimationFrame）→ delta 没传 → mixer.update 没写', accent: INK.teal, fill: GRAD.teal, titleSize: 14, subSize: 11.2, pad: 13 }),
+    panelSpec({ w: w4, title: '点不中 / 拖不动', sub: 'NDC 没按 canvas rect 换算 → intersectObjects 忘递归 → 控制器事件被抢注', accent: INK.blue, fill: GRAD.blue, titleSize: 14, subSize: 11.2, pad: 13 }),
+  ], y, { gap: 16, arrows: false });
+  body += cards.svg;
+  y += cards.h + 24;
+
+  const note = noteSpec({
+    w: INNER, title: '三条纪律', tone: 'rose', pad: 18, titleSize: 15, bodySize: 12.8,
+    body: '① 控制台没报错不代表没问题：WebGL 的很多错误只表现在画面里，要主动用 renderer.info 与像素读回检查；② 一次只改一个变量，否则不知道是哪步生效的；③ 修完把报错关键词记进自己的笔记，下次同类问题直接命中。',
+  });
+  body += note.render(X0, y);
+  return { body, bottom: y + note.h };
+});
+
+const figures = [overview, renderChain, lightMaterial, interaction, assets, animation, perf, sceneStructure, coordSystem, colorChain, errorTriage];
 
 export function generateTopicFigures() {
   fs.mkdirSync(OUT, { recursive: true });
