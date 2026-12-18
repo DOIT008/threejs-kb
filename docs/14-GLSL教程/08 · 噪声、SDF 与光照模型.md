@@ -44,57 +44,123 @@ knowledgeIds:
 
 <a id="ch24"></a>
 
-## 第 24 章 · 噪声函数 Noise
+## 第 1 节 · 噪声函数 Noise
+
 噪声是程序化生成云雾、地形、流体的核心。它让随机变得"连续自然"。
 ::: info 学习目标
-理解随机数与噪声的区别，认识 Hash / Value Noise / Perlin / Simplex / FBM。
+理解随机数与噪声的区别，能自己写出 Value Noise 和 FBM，分清各噪声家族的本质差异。
 :::
 
-### 1. 随机 vs 噪声
-纯随机数是散乱的噪点，相邻像素毫无关系；<strong>噪声则是"平滑的随机"</strong>——相邻位置的值接近，远处才不同。这种连续性正是自然界的纹理（云、石头、水波）的特征。
+### 1. 随机 vs 噪声：Hash 不是噪声
 
-### 2. Hash 函数：伪随机基础
+纯随机数是散乱的噪点，相邻像素毫无关系；<strong>噪声则是"平滑的随机"</strong>——相邻位置的值接近，远处才不同。这种连续性正是自然界纹理（云、石头、水波）的特征。
+
+::: warning 关键概念：Hash 函数本身不是噪声
+Hash 只是提供伪随机值的基础函数，<strong>本身并不具有空间连续性</strong>——相邻位置的 Hash 值可能完全不同。直接把 Hash 结果当颜色用，画面就是一片硬噪点。噪声 = Hash + 插值。
+:::
+
 ```glsl
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 ```
+
 输入一个坐标，输出一个 0–1 的"看起来随机"的数。同样的输入永远得到同样的输出——这是关键，保证画面稳定不闪烁。
 
-### 3. 从 Value Noise 到 FBM
-- <strong>Value Noise</strong>：把空间分成格子，每个格点一个哈希值，中间用 smoothstep 插值，得到平滑噪声。
-- <strong>Gradient / Perlin Noise</strong>：用梯度代替点值，方向性更自然，是经典噪声。
-- <strong>Simplex Noise</strong>：Perlin 的改进，计算量更小、无明显方向性。
-- <strong>FBM（分形布朗运动）</strong>：把多层不同频率、不同振幅的噪声叠加，得到细节丰富的自然纹理。
+### 2. Value Noise 的完整实现
+
+Value Noise 把空间分成格子，每个格点一个哈希值，中间做平滑插值。四个步骤：
+
+1. 用 `floor()` 找到当前网格左下角整数坐标。
+2. 用 `fract()` 得到当前点在网格内部的局部坐标。
+3. 计算四个网格角点的 Hash 值。
+4. 用平滑插值（smoothstep 权重）在四个角点之间混合。
+
+```glsl
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    vec2 u = f * f * (3.0 - 2.0 * f); // smoothstep 权重
+
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+
+    return mix(
+        mix(a, b, u.x),
+        mix(c, d, u.x),
+        u.y
+    );
+}
+```
+
+最重要的不是记住代码，而是理解这条链：<strong>`floor → fract → hash → interpolation`</strong>。
+
+### 3. 各噪声家族的本质区别
+
+- **Value Noise**：对网格点的随机值进行插值（上例）。
+- **Gradient Noise**：在格点设置随机梯度，通过梯度与位移的点积进行插值——梯度向量计算的是"这个格点对当前点的贡献方向和强度"。
+- **Perlin Noise**：经典的 Gradient Noise 实现。
+- **Simplex Noise**：用单纯形网格划分空间（通常能改善高维噪声的方向性和计算效率，但实际性能取决于维度、实现和硬件）。
+
+不是"Simplex 一定更快"这么简单——理解它们各自在插值什么，才能真正用对。
+
+### 4. FBM：把噪声叠出细节
+
+FBM（分形布朗运动）把多层不同频率、不同振幅的噪声叠加，得到细节丰富的自然纹理：
+
 ```glsl
 float fbm(vec2 p) {
-    float value = 0.0, amp = 0.5, freq = 1.0;
+    float value = 0.0;
+    float amplitude = 0.5;
+    float frequency = 1.0;
+
     for (int i = 0; i < 5; i++) {
-        value += amp * noise(p * freq);
-        freq *= 2.0;   // 频率翻倍
-        amp  *= 0.5;   // 振幅减半
+        value += amplitude * valueNoise(p * frequency); // 注意：调用上面实现的 valueNoise
+
+        frequency *= 2.0; // 频率翻倍
+        amplitude  *= 0.5; // 振幅减半
     }
+
     return value;
 }
 ```
+
+（FBM 依赖上面的 `valueNoise()`，缺了它代码无法运行。）
+
+五个核心概念：
+
+- **Octave（倍频程）**：每一层噪声。
+- **Frequency（频率）**：单位距离内的重复次数。
+- **Amplitude（振幅）**：每层的贡献强度。
+- **Lacunarity（空隙度）**：频率的层间增长倍率（本例为 2.0）。
+- **Persistence（持续度）**：振幅的层间衰减倍率（本例为 0.5）。
+
 这就是著名的"octave 叠加"：每层频率更高、振幅更小，叠出来既有大形状又有细节。云雾、地形、流光都靠它。
+
 ::: tip 动手练习
-用 `fbm(uv * 3.0 + uTime * 0.1)` 做一片缓慢流动的云雾；把叠加层数从 3 改到 6，观察细节变化。
-:::
-::: tip 知识关联
-噪声广泛用于第 27 章高级效果（流光、熔岩、水面）和项目 4（星空）、项目 6（全息）。
+用 `fbm(uv * 3.0 + uTime * 0.1)` 做一片缓慢流动的云雾；把叠加层数从 3 改到 6 观察细节；再只修改 frequency 和 amplitude，观察云雾、地形的形态变化。
 :::
 
 <a id="ch25"></a>
 
-## 第 25 章 · SDF 有符号距离场
+## 第 2 节 · SDF 有符号距离场
+
 SDF 用"到形状边界的距离"来描述图形，能轻松做圆角、融合、布尔运算和动画。
 ::: info 学习目标
-理解距离场原理，掌握圆/矩形 SDF、平滑融合（smin）与图形组合。
+理解距离场原理，掌握圆/矩形 SDF、平滑融合（smin）与图形组合，区分精确 SDF 与近似距离函数。
 :::
 
-### 1. 什么是 SDF
-对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。有了这个距离，画图形就变成"`距离 < 0` 的地方上色"，而做圆角、描边、融合都变成对距离值的数学操作。
+### 1. 什么是 SDF：符号才是关键
+
+对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。符号告诉你点在形状内还是外——有了符号，形状融合、布尔运算才有了数学基础（第 6 章讲过圆形 SDF 的雏形）。
+
 ```glsl
 float sdCircle(vec2 p, float r) {
     return length(p) - r;              // 到圆周的距离
@@ -105,67 +171,201 @@ float sdBox(vec2 p, vec2 b) {
 }
 ```
 
+::: warning 精确表述：区分精确 SDF 与近似距离函数
+上面的公式在标准欧氏度量下是精确的。但程序化图形中，有些函数只提供近似距离，或只满足符号正确、并不保证数值严格等于最短距离。复合运算（见下）后的结果尤其如此——不能把所有组合结果都当成精确 SDF。这不影响做视觉效果，但影响描边宽度、Ray Marching 步进等依赖真实距离的场景。
+:::
+
 ![图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。](/glsl/figures/fig-ch25-1.svg)
 
 **图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。**
 
-### 2. 平滑融合 smin
+### 2. 布尔运算：并集、交集、差集
+
+```glsl
+// 并集：两个形状"或"
+float opUnion(float a, float b) {
+    return min(a, b);
+}
+
+// 交集：两个形状"且"
+float opIntersection(float a, float b) {
+    return max(a, b);
+}
+
+// 差集：从 a 中减去 b
+float opSubtraction(float a, float b) {
+    return max(a, -b);
+}
+```
+
+`min/max` 是常用的组合运算，但复合结果不一定处处保留严格的欧氏距离性质。
+
+### 3. 平滑融合 smin
+
 ```glsl
 float smin(float a, float b, float k) {
     float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
     return mix(b, a, h) - k * h * (1.0 - h);
 }
 ```
-`k` 控制融合的柔和程度。用它把两个 SDF 距离"平滑地取最小"，两个形状靠近时就会像水滴一样融合在一起。
+
+参数 `k` 的含义：
+
+- `k` 越大，融合区域越宽。
+- `k` 越小，融合越接近普通 `min()`。
+- `k` 必须为正，避免除零和非预期行为。
+
+用它把两个 SDF 距离"平滑地取最小"，两个形状靠近时就会像水滴一样融合。类似地还有 smooth subtraction 和 smooth intersection，用来制作切割、孔洞和复杂形状。
+
+### 4. SDF 的抗锯齿与描边
+
+```glsl
+float d = sdCircle(vUv - 0.5, 0.25);
+
+float aa = fwidth(d); // 第 6 章讲过：导数函数，GLSL ES 1.00 需扩展
+
+float fill = 1.0 - smoothstep(-aa, aa, d); // 抗锯齿填充
+```
+
+描边通过距离阈值区间实现：
+
+```glsl
+float outline =
+    1.0 - smoothstep(
+        0.02 - aa,
+        0.02 + aa,
+        abs(d)
+    );
+```
+
 ::: tip 动手练习
-用两个随时间相向运动的圆 SDF + `smin`，做一个"水滴融合又分离"的动画。
+依次完成：圆形、圆环（两个 sdCircle 做差集）、圆角矩形（sdBox + 圆角）、两个圆随时间相向运动 + `smin` 的"水滴融合又分离"动画。
 :::
 
 <a id="ch26"></a>
 
-## 第 26 章 · 光照与材质
+## 第 3 节 · 光照与材质
+
 自己在 Shader 里实现光照模型——理解 PBR 材质背后到底在算什么。
 ::: info 学习目标
-掌握 Lambert / Phong / Blinn-Phong / Fresnel，理解金属度与粗糙度。
+掌握 Lambert / Phong / Blinn-Phong / Fresnel，理解坐标空间约定与 PBR 的边界。
 :::
 
-### 1. Lambert 漫反射
-最基础的光照：`diffuse = max(dot(N, L), 0.0)`，表面正对光最亮，背对光为 0。第 9 章已经见过。
+### 1. 坐标空间约定：光照计算的前提
 
-### 2. Phong 与 Blinn-Phong 高光
 ```glsl
-vec3 N = normalize(normal);       // 法线
-vec3 L = normalize(lightDir);    // 指向光
-vec3 V = normalize(viewDir);     // 指向相机
-vec3 H = normalize(L + V);       // 半角向量
-float spec = pow(max(dot(N, H), 0.0), 64.0); // 高光
+float diffuse = dot(normal, lightDir);
 ```
 
-### 3. Fresnel 边缘光（重点）
-Fresnel 描述"视线越接近掠射角，反射越强"——物体边缘会发亮。它是全息、能量护盾、边缘发光效果的灵魂。
+这段代码只有在两个向量处于同一个坐标空间时才有意义。本章统一约定：
+
+- 所有参与光照计算的方向向量必须归一化。
+- 法线和光线方向必须处于同一坐标空间——如果 `vNormal` 和 `vPosition` 是相机空间数据，光源位置也必须转换到相机空间，不能把世界空间光源位置直接拿来计算。
+- 位置向量和方向向量不能混淆（光线方向 = 光源位置 - 表面位置）。
+- 非均匀缩放下，法线需要通过 `normalMatrix` 变换，不能直接用 `modelViewMatrix`（第 3 章）。
+- 插值后的法线在片元着色器中通常还需要重新归一化。
+
+这能把第 3 章的 `normalMatrix`、第 5 章的 Varying 和第 7 章的 ShaderMaterial 串起来。
+
+### 2. Lambert 漫反射
+
+最基础的光照：
+
+```glsl
+vec3 N = normalize(vNormal);              // 表面法线，指向表面外侧
+vec3 L = normalize(uLightPosition - vPosition); // 从表面指向光源
+
+float diffuse = max(dot(N, L), 0.0);
+
+vec3 finalColor = uColor * diffuse;
+```
+
+- `N` 与 `L` 必须归一化、同一坐标空间。
+- 点积小于 0 时，表示光线位于表面背面，`max(..., 0.0)` 截断为 0，不产生正向漫反射。
+
+### 3. Phong 与 Blinn-Phong：两个模型分开讲
+
+**Phong：反射向量模型**
+
+```glsl
+vec3 R = reflect(-L, N);                  // 反射向量
+float spec = pow(max(dot(R, V), 0.0), n); // S = max(R·V, 0)^n
+```
+
+使用反射向量 `R` 和视线方向 `V` 计算高光。
+
+**Blinn-Phong：半角向量模型**
+
+```glsl
+vec3 H = normalize(L + V);                // 半角向量
+float spec = pow(max(dot(N, H), 0.0), n); // S = max(N·H, 0)^n
+```
+
+使用光线方向和视线方向的半角向量 `H` 计算高光。
+
+::: warning 别混为一谈
+很多教程把两者混着写。Blinn-Phong 通常更常用（计算更稳、效果接近），但它们是不同的模型——标题里写 Phong、代码里却是 Blinn-Phong，只会让读者困惑。高光指数 `n` 越大，高光通常越集中、越锐利。
+:::
+
+### 4. Fresnel 边缘光：艺术化公式与 Schlick 近似
+
+常见的艺术化边缘光近似公式（注意 `max` 截断）：
+
+```glsl
+float fresnel = pow(
+    1.0 - max(dot(N, V), 0.0),
+    uPower
+);
+```
+
+其中 `N`、`V` 都必须归一化并处于同一坐标空间。
+
+更接近物理反射行为的 Schlick 近似：
+
+```glsl
+// F = F0 + (1 - F0) * pow(1 - max(dot(N, V), 0.0), 5.0)
+float F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+```
+
+`F0` 表示正视角下的基础反射率。要分清：
+
+- 简单 Fresnel 边缘光主要用于视觉特效（全息、能量护盾）。
+- Schlick Fresnel 是更接近物理反射行为的近似模型。
+- PBR 材质会把 Fresnel 纳入反射计算，而不是简单叠加一层边缘颜色。
+
 ![图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。](/glsl/figures/fig-ch26-1.svg)
 
 **图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。**
 
-### 4. PBR 简述
-现代 PBR（基于物理的渲染）用<strong>金属度(metalness)</strong>和<strong>粗糙度(roughness)</strong>两个参数描述材质：金属度决定像金属还是非金属，粗糙度决定表面光滑程度（高光是锐利还是弥散）。Three.js 的 `MeshStandardMaterial` 就是完整 PBR 实现；自己写 Shader 时可以按需简化。
 ::: tip 动手练习
 用 Fresnel 公式给一个球加边缘光，把 `power` 从 2 调到 5，观察光带是变宽还是变窄。
 :::
 
-<a id="ch27"></a>
+### 5. PBR 简述：两个参数不等于完整 PBR
 
-## 第 27 章 · 高级渲染效果
-把前面的技术组合起来，做一组可直接复用的特效。
-::: info 学习目标
-认识扫描线、边缘发光、全息、流光、水面、星空、能量护盾、科技 HUD 的实现思路。
+| 概念 | 作用 |
+|---|---|
+| Base Color | 表面基础颜色 |
+| Metallic | 金属属性（金属还是非金属） |
+| Roughness | 表面粗糙程度（高光是锐利还是弥散） |
+| Normal | 表面朝向 |
+| Fresnel | 视角相关的反射变化 |
+| Energy Conservation | 能量守恒（反射+透射+吸收总量守恒） |
+
+::: warning 边界
+自己实现 Lambert、Blinn-Phong，<strong>并不等于自己实现了 PBR</strong>。PBR 还涉及微表面模型、法线分布函数、几何遮蔽项、菲涅耳项以及能量守恒等内容。本章建立概念即可，不必完整实现 Cook-Torrance——但别误以为 Metallic 和 Roughness 两个参数就构成了完整 PBR。
 :::
 
-### 特效实现思路速查
+<a id="ch27"></a>
+
+## 第 4 节 · 高级渲染效果（预览）
+
+把前面的技术组合起来，先认识一组可直接复用的特效思路（完整落地在第 10 章的六个综合项目里）：
+
 | 特效 | 关键技术 |
 | --- | --- |
 | 扫描线 | `fract(uv.y * N - uTime)` + 窄带高亮 |
-| 边缘发光 | Fresnel（第 26 章） |
+| 边缘发光 | Fresnel（第 3 节） |
 | 全息效果 | Fresnel + 扫描线 + 半透明 + 颜色抖动 |
 | 流光 | 沿 UV 方向移动的高亮带 + `smoothstep` |
 | 水面 | 多层 sin 波纹 + 法线扰动 + Fresnel |
@@ -173,6 +373,7 @@ Fresnel 描述"视线越接近掠射角，反射越强"——物体边缘会发�
 | 星空 | Hash 随机点 + 噪声 + 闪烁 |
 | 能量护盾 | Fresnel + 噪声 + 六边形网格 + 碰撞涟漪 |
 | 科技 HUD | SDF 线条 + 网格 + 扫描 + 发光叠加 |
+
 ```glsl
 float flow = fract(vUv.y - uTime * 0.3);
 float band = smoothstep(0.0, 0.1, flow) * (1.0 - smoothstep(0.1, 0.2, flow));
@@ -182,21 +383,26 @@ vec3 color = baseColor + band * glowColor;
 ::: tip 动手练习
 选一个特效（推荐流光），结合 FBM 噪声给它加上"粗细不均"的变化，让它更自然。
 :::
+
 ::: tip 知识关联
-这些特效会在第十阶段的 6 个项目里完整落地。到这里你已经具备"看懂任何 Shader 特效代码"的能力了。
+到这里你已经具备"看懂任何 Shader 特效代码"的能力，第 10 章的 6 个项目会完整落地这些特效。
 :::
 
 ## 常见误区
 
 - 把 Hash 随机当连续噪声，画面出现硬噪点。
-- FBM 层数越多越好，忽略移动端性能。
+- FBM 代码里调用没定义的 `noise()`，或忽略移动端性能盲目加层数。
+- 把 Phong 和 Blinn-Phong 混为一谈。
 - Fresnel 指数调得越大却期待边缘更宽。
+- 在不同坐标空间的向量之间直接点积。
 
 ## 读后自检
 
-- 能解释 Hash、Value Noise、FBM 的关系。
-- 能用 smin 融合两个 SDF 图形。
-- 能分别说出 Lambert、Blinn-Phong、Fresnel 解决的视觉问题。
+- 能说出 Hash 与噪声的区别，并独立写出 valueNoise 的四步链。
+- 能解释 Octave / Frequency / Amplitude / Lacunarity / Persistence。
+- 能用 smin 融合两个 SDF 图形，知道 k 的含义。
+- 能说出 Phong 与 Blinn-Phong 的区别，以及 Fresnel 艺术化公式与 Schlick 近似的差别。
+- 能复述光照计算的坐标空间五条约定。
 
 ## 下一站
 

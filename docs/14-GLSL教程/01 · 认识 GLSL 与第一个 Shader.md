@@ -35,7 +35,7 @@ knowledgeIds:
 
 <a id="ch1"></a>
 
-## 第 1 章 · GLSL 是什么？
+## 第 1 节 · GLSL 是什么？
 本章只解决一个问题：为什么我们需要 GLSL？先不写复杂代码，也不讲公式，先建立认知。
 
 ::: info 学习目标
@@ -53,22 +53,38 @@ knowledgeIds:
 
 **图 1-1　CPU 擅长串行调度，GPU 擅长并行计算；Shader 是运行在 GPU 上的小程序，天然面对"海量像素同时计算"。**
 
+比喻之外，还要建立更准确的执行模型：
+
+- <strong>CPU</strong> 负责场景组织、业务逻辑、数据准备和提交绘制任务。
+- <strong>GPU</strong> 负责执行图形流水线中的大量并行计算。
+- <strong>Vertex Shader</strong> 针对顶点执行计算；<strong>Fragment Shader</strong> 针对光栅化生成的片元执行计算。
+- GPU 的优势不只是工人数量多，还在于它的硬件结构专门针对大规模并行数据处理设计：同一类 Shader 程序可以同时作用于大量顶点或片元，但实际执行方式由 GPU 硬件和驱动调度。
+- GPU 也不只有 Shader 核心——光栅化、纹理采样、深度测试等都是专用硬件阶段，第 4 章会展开。
+
 ### 2. GLSL 的全称与它和 JavaScript 的区别
 GLSL 全称是 <strong>OpenGL Shading Language</strong>（OpenGL 着色语言）。它是一门<strong>专门用来编写着色器（Shader）的编程语言</strong>，语法长得有点像 C，但和 JavaScript 有本质区别：
+
 | 对比 | JavaScript | GLSL |
 | --- | --- | --- |
-| 运行在 | CPU（主线程） | GPU（成百上千核心同时跑） |
-| 执行方式 | 基本串行 | 高度并行，同一段代码对每个顶点/像素各跑一遍 |
-| 典型用途 | 业务逻辑、交互、调度 | 计算顶点位置、计算像素颜色 |
-| 数据类型 | 动态、弱类型 | 强类型，必须写清 float / int / vec3 |
-| 谁调用它 | 浏览器 | WebGL / Three.js 提交给 GPU |
+| 主要职责 | 场景管理、交互、数据准备 | 图形流水线中的计算 |
+| 执行环境 | 浏览器 JavaScript 引擎 | GPU 图形执行环境 |
+| 数据处理 | 业务逻辑与各种数据结构 | 大量顶点、片元等图形数据 |
+| 类型系统 | 动态类型 | 强类型 |
+| 典型任务 | 更新设备状态、控制动画 | 顶点变形、颜色计算、纹理采样 |
+
+注意：JavaScript 也可以通过 Web Worker 等机制做并行任务，GPU 的 Shader 执行也不是"每个核心各干各的活"——上表对比的是<strong>主要用途</strong>，不是绝对化的执行方式。作为第一印象可以接受，但不要让"串行 vs 并行"变成绝对认知。
 
 ### 3. 一个 Shader 从编写到运行的全过程
 1. 你在 JavaScript 里用字符串写好 GLSL 源码。
-2. Three.js 把源码交给 WebGL，WebGL 调用 GPU 驱动<strong>编译</strong>成 GPU 能执行的程序。
-3. 当渲染一个物体时，GPU 对<strong>每个顶点</strong>执行一次 Vertex Shader，算出它该出现在屏幕哪里。
-4. 再对覆盖到的<strong>每个像素（片元）</strong>执行一次 Fragment Shader，算出它的颜色。
-5. 所有像素颜色组合成最终画面，显示到屏幕。
+2. Three.js 把源码交给 <strong>WebGL</strong>——WebGL 提供 JavaScript 与 GPU 图形功能交互的接口；Three.js 是建立在 WebGL 之上的 3D 引擎。
+3. WebGL 实现和驱动把 Shader 源码<strong>编译、链接</strong>成 GPU 能执行程序。
+4. 当渲染一个物体时，GPU 对<strong>每个顶点</strong>执行一次 Vertex Shader，算出它的裁剪空间位置。
+5. <strong>光栅化</strong>阶段根据三角形覆盖情况生成<strong>片元（Fragment）</strong>；GPU 对这些片元执行 Fragment Shader，计算颜色等输出。
+6. 片元经过深度测试、模板测试、混合等后续处理后，才可能影响最终屏幕像素。
+
+::: warning 关键概念：片元 ≠ 像素
+<strong>片元（Fragment）不等于最终屏幕像素（Pixel）</strong>。一个像素位置可能对应多个候选片元；片元可能因为深度或模板测试而无法写入最终帧缓冲；多重采样还会让片元和样本的关系更复杂。所以更准确的说法是：GPU 对光栅化产生的<strong>片元</strong>执行 Fragment Shader，而不是"对每个像素执行一次"。这句话是后面理解渲染管线的基础，第 4 章会完整展开。
+:::
 
 ### 4. 为什么普通材质不够用
 用 Three.js 内置材质创建一个红色球体很简单：
@@ -84,7 +100,11 @@ scene.add(sphere);
 - 球体表面扫过动态的<strong>扫描线</strong>；
 - 球体随时间产生<strong>波浪形变</strong>；
 - 球体内部类似<strong>能量流动</strong>的效果。
-这时就要<strong>自定义 Shader</strong>——而 GLSL 就是你用来编写这些 GPU 图形程序的语言。上面这些特效，在后面的第 21–27 章和 6 个项目里，你会一个个亲手做出来。
+这时就要<strong>自定义 Shader</strong>——而 GLSL 就是你用来编写这些 GPU 图形程序的语言。上面这些特效，在第 10 章的 6 个综合项目里，你会一个个亲手做出来。
+
+::: tip 重要补充：自定义 Shader ≠ 一切从零写
+Three.js 内置材质本身就有大量能力。对于需要保留 PBR、贴图和现有光照系统、只修改局部效果的场景，还可以使用 `onBeforeCompile` 修改内置材质的 Shader。实际项目中，既可以用 ShaderMaterial 完全控制着色器，也可以在内置材质基础上修改部分逻辑——具体选择取决于你需要控制的范围（详见第 7 章）。
+:::
 
 ::: tip 动手练习
 用你自己的话，向一个不懂编程的朋友解释：为什么"给 100 万个像素各算一次颜色"这种活，GPU 比 CPU 合适？（提示：想想工厂工人多的那个比喻。）
@@ -94,32 +114,60 @@ scene.add(sphere);
 2. <strong>Shader 是"一段程序"还是"一个文件"？</strong> 是一段运行在 GPU 上的小程序。通常有两类：Vertex Shader（算顶点位置）和 Fragment Shader（算像素颜色）。
 :::
 ::: tip 知识关联
-GLSL → Shader → WebGL → Three.js 是层层递进的关系：GLSL 是语言，Shader 是用它写的程序，WebGL 是运行这些程序的接口，Three.js 是帮你更方便地使用 WebGL 的框架。第 12 章会把这条链讲完整。
+GLSL → Shader → WebGL → Three.js 是层层递进的关系：GLSL 是语言，Shader 是用它写的程序，WebGL 是运行这些程序的接口，Three.js 是帮你更方便地使用 WebGL 的框架。第 4 章《渲染管线》会把这条链讲完整。
 :::
 
 <a id="ch2"></a>
 
-## 第 2 章 · 认识 Shader 程序结构
+## 第 2 节 · 认识 Shader 程序结构
 万丈高楼平地起。这一章认识 GLSL 程序最基本的骨架，能读懂最简单的着色器代码。
 ::: info 学习目标
 能读懂一段最简单的 GLSL 程序，理解 main() 入口、语句、代码块、分号和大括号的作用，掌握注释写法。
 :::
 
-### 1. 一个最简单的 GLSL 程序
-先看一个 Fragment Shader 的最小例子——它把每个像素都涂成红色：
+::: info 运行环境说明
+本篇代码基于 <strong>Three.js r187</strong>（WebGLRenderer 自 r163 起只使用 WebGL 2）。示例采用 <strong>GLSL ES 1.00 风格语法</strong>——Three.js 的 ShaderMaterial 默认处理传统 GLSL 风格源码；何时需要显式启用 GLSL 3.00，本篇末尾会交代。
+:::
+
+### 1. 第一个 Vertex Shader：决定顶点画在哪
+先看顶点着色器的最小例子——它把模型的每个顶点转换到裁剪空间：
+
 ```glsl
+// Vertex Shader（GLSL ES 1.00 风格）
+void main() {
+    gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+}
+```
+
+三个概念先混个脸熟（矩阵乘法原理第 3 章再讲）：
+
+- `position`：当前顶点的位置（模型局部空间坐标）。
+- `modelViewMatrix`：模型视图矩阵，把局部坐标变换到相机空间。
+- `projectionMatrix`：投影矩阵，把相机空间坐标变换到裁剪空间。
+
+暂时不需要理解矩阵乘法的细节，只需要知道：这段代码负责把模型顶点转换到裁剪空间。**注意 `gl_Position` 得到的是裁剪空间坐标，不是最终屏幕坐标**——透视除法和视口变换还在后续阶段发生（第 4 章详解）。
+
+### 2. 第一个 Fragment Shader：决定像素什么颜色
+再看片元着色器的最小例子——它把每个片元涂成红色：
+
+```glsl
+// Fragment Shader（GLSL ES 1.00 风格）
 // 精度声明：告诉 GPU 用多高的精度算浮点数
 precision mediump float;
 
-// 入口函数：GPU 对每个像素都会调用它一次
+// 入口函数：GPU 对每个片元都会调用它一次
 void main() {
-    // 设置这个像素的最终颜色：红=1, 绿=0, 蓝=0, 不透明=1
+    // 设置这个片元的最终颜色：红=1, 绿=0, 蓝=0, 不透明=1
     gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);
 }
 ```
+
 别急着记，我们逐行拆开看。
 
-### 2. main() 是什么？为什么需要入口函数
+### 3. main() 是什么？为什么需要入口函数
 `main()` 是程序的<strong>入口函数</strong>——GPU 运行这段 Shader 时，就是从这个函数的第一行开始执行的。就像工厂的作业指导书第一页写着"从这里开始干活"。
 如果没有 `main()`，GPU 就不知道该从哪里执行，编译时就会报错。每个 Shader（无论顶点还是片元）<strong>必须有且只有一个</strong> `main()`。
 
@@ -127,33 +175,67 @@ void main() {
 
 **图 2-1　精度声明 + 入口函数 + 代码块 + 语句，构成了最简单的 Shader 骨架。语句以分号结尾，代码块用大括号包裹。**
 
-### 3. 语句、代码块、分号与大括号
+### 4. 语句、代码块、分号与大括号
 - <strong>语句</strong>：一条完整的指令，比如给变量赋值。<strong>每条语句必须以分号 `;` 结尾</strong>——漏掉分号是最常见的编译错误。
 - <strong>代码块</strong>：用一对大括号 `{ }` 包起来的一组语句，形成一个执行单元。`main()` 的函数体就是一个代码块。
 - <strong>注释</strong>：单行用 `//`，多行用 `/* ... */`。注释不参与执行，是写给人看的说明。
 
-### 4. 逐行解释
+### 5. 逐行解释
 | 代码 | 含义 |
 | --- | --- |
-| `precision mediump float;` | 声明浮点数用中等精度。Fragment Shader 必须声明精度，否则报错。 |
+| `precision mediump float;` | 声明浮点数默认精度。GLSL ES 的片元着色器没有默认浮点精度，需要明确指定，否则可能编译失败。 |
 | `void main()` | `void` 表示这个函数不返回值；`main` 是固定的入口名。 |
-| `gl_FragColor` | GLSL 内置变量，代表当前像素的最终颜色，你给它赋值就等于决定了像素颜色。 |
+| `gl_FragColor` | GLSL ES 1.00 的内置片元颜色输出变量。注意：GLSL ES 3.00 已移除它，需要自定义输出变量（见下表）。 |
 | `vec4(1.0, 0.0, 0.0, 1.0)` | 一个四维向量，分别表示红、绿、蓝、透明度，取值 0.0–1.0。这里就是"不透明的红色"。 |
+
+::: tip 关于精度声明的适用条件
+GLSL ES 的片元着色器需要明确浮点数的默认精度，否则可能编译失败。但在 Three.js 中，`ShaderMaterial` 会提供相关前置代码（包括精度声明），所以实际写 Three.js Shader 时不是每条都必须手动写这一行——本篇为了理解 GLSL 本身，仍然显式写出。第 2 章会系统讲精度限定符。
+:::
+
+### 6. 两个内置变量的职责（分属不同阶段）
+| 变量 | 所属阶段 | 作用 |
+| --- | --- | --- |
+| `gl_Position` | Vertex Shader | 输出顶点的<strong>裁剪空间</strong>位置（齐次坐标），不是屏幕坐标 |
+| `gl_FragColor` | GLSL ES 1.00 Fragment Shader | 输出片元颜色 |
+| `fragColor`（自定义） | GLSL ES 3.00 Fragment Shader | 用户声明的片元颜色输出变量：`out vec4 fragColor;` |
+
+### 7. GLSL ES 1.00 与 3.00：只认接口差异，不展开语法
+在当前 WebGL 2 的 Three.js 学习中，我们主要接触 Vertex Shader 和 Fragment Shader——它们分别参与顶点处理和片元处理，是自定义实时图形效果的基础。Shader 并非只有这两类，但入门阶段先掌握这两种即可。
+
+两者的片元输出写法不同（GLSL ES 3.00 用显式输出变量）：
+
+```glsl
+// GLSL ES 3.00 风格（Three.js 中需设置 glslVersion: THREE.GLSL3）
+precision mediump float;
+
+out vec4 fragColor;
+
+void main() {
+    fragColor = vec4(1.0, 0.0, 0.0, 1.0);
+}
+```
+
+本篇先只教 GLSL ES 1.00 风格，但代码旁已标注版本；第 9 章会系统讲 GLSL 3.00 与 `glslVersion` 配置。
 
 ::: warning 常见错误
 <strong>漏掉分号</strong>：`gl_FragColor = vec4(1.0)` 后面忘了 `;`，编译报 "syntax error"。
-      <strong>Fragment Shader 忘记声明精度</strong>：报 "No precision specified for float"。
-      <strong>整数和浮点数混用</strong>：`vec4(1, 0, 0, 1)` 在某些实现会报错，要写成 `1.0`。
+<strong>整数和浮点数混用</strong>：`vec4(1, 0, 0, 1)` 在某些实现会报错，要写成 `1.0`。
 :::
-::: tip 动手练习
-把上面例子里的 `vec4(1.0, 0.0, 0.0, 1.0)` 改成 `vec4(0.0, 0.0, 1.0, 1.0)`，猜猜画面会变成什么颜色？再试试把最后一个 `1.0` 改成 `0.5`。
-:::
+
+### 8. 三个动手实验
+- <strong>实验 A：修改片元颜色</strong>——把红色改成蓝色、绿色和黄色，观察结果。
+- <strong>实验 B：修改顶点位置</strong>——在 Vertex Shader 里给 `position` 加一个偏移（如 `vec4(position.x + 0.5, position.y, position.z, 1.0)`），观察物体位置/形状的变化。
+- <strong>实验 C：比较两个 Shader</strong>——分别只改 Vertex Shader 和只改 Fragment Shader，理解它们各自影响画面的哪个方面：顶点位置 vs 片元颜色。
+
+这三个实验会让你第一次建立"顶点位置"和"片元颜色"之间的直观联系。
+
 ::: tip 学习检查
 1. <strong>为什么每条语句要以分号结尾？</strong> 分号告诉编译器"这条语句结束了"，是语法要求。漏掉会导致编译错误。
 2. <strong>注释会影响程序运行吗？</strong> 不会。注释只给人看，编译器会忽略它们。
+3. <strong>`gl_Position` 和 `gl_FragColor` 分别属于哪个阶段、输出什么？</strong> 前者是 Vertex Shader 的裁剪空间位置输出，后者是 GLSL ES 1.00 Fragment Shader 的颜色输出。
 :::
 ::: tip 知识关联
-`vec4` 是"向量"的一种，第 8 章会系统讲向量；`gl_FragColor` 是 Fragment Shader 的专属内置变量，第 14 章详解两类 Shader 的分工。
+`vec4` 是"向量"的一种，第 3 章《向量与矩阵》会系统讲向量；两类 Shader 的分工由第 4 章《渲染管线》详解。
 :::
 
 ## 常见误区
@@ -166,7 +248,8 @@ void main() {
 
 - 能说清 CPU、GPU、Three.js、GLSL 四者分工。
 - 能逐行解释一个最小片元着色器。
-- 能说出 main()、gl_Position、gl_FragColor 各管什么。
+- 能分别说出 `gl_Position`（Vertex Shader，裁剪空间位置）和 `gl_FragColor`（GLSL ES 1.00 Fragment Shader，片元颜色）各管什么。
+- 能说出片元与最终屏幕像素的区别。
 
 ## 下一站
 
