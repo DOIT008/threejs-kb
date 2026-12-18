@@ -8,11 +8,12 @@ import { figuresB } from './glsl-figures-b.mjs';
 import { figuresC } from './glsl-figures-c.mjs';
 import { figuresD } from './glsl-figures-d.mjs';
 import { figuresE } from './glsl-figures-e.mjs';
+import { figuresF } from './glsl-figures-f.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'docs/public/glsl/figures');
 
-const figures = [...figuresA, ...figuresB, ...figuresC, ...figuresD, ...figuresE];
+const figures = [...figuresA, ...figuresB, ...figuresC, ...figuresD, ...figuresE, ...figuresF];
 
 export function generateFigures() {
   fs.mkdirSync(OUT, { recursive: true });

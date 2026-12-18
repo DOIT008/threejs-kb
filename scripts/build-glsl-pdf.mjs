@@ -30,6 +30,9 @@ try {
     if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
   });
   await page.emulateMedia({ media: 'print' });
+  // 等所有 @font-face 就绪：中文子集字体若未加载完，pdf() 会塌缩页数、漏嵌字体
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1200);
   await page.pdf({
     path: OUT,
     format: 'A4',

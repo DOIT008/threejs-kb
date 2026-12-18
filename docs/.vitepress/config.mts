@@ -314,6 +314,7 @@ export default defineConfig({
           { text: "11 · 速查与排错", link: "/14-GLSL教程/11 · 速查与排错" },
           { text: "12 · 着色器专题", link: "/14-GLSL教程/12 · 着色器专题" },
           { text: "13 · 练习与自测", link: "/14-GLSL教程/13 · 练习与自测" },
+          { text: "14 · 工程化：Vite + Vue", link: "/14-GLSL教程/14 · 工程化：Vite + Vue 里的 Shader 工作流" },
           { text: "99 · 打印版", link: "/14-GLSL教程/99 · 打印版" },
         ]
       },
