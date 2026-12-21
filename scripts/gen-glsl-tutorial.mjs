@@ -238,6 +238,12 @@ const FIG_CAPTION_OVERRIDES = {
 // 讲解段落中的补充插图：按锚点文本插入，重新生成时保持与章节页一致
 const INLINE_FIGURE_INSERTS = [
   {
+    anchor: '理解矩阵的作用与列主序，掌握平移、缩放、旋转矩阵与齐次坐标，能复述 MVP 变换链。',
+    image: 'fig-vec-mat-types-table.jpg',
+    alt: '图 3-9　GLSL vec 与 mat 类型对照表：vec2/vec3/vec4 的分量与常用场景，mat2/mat3/mat4 的维度与用途；w=1 表示空间点、w=0 表示方向向量，mat4 × vec4 是顶点着色器的核心运算。',
+    caption: '图 3-9　vec 与 mat 类型速查：一张表看懂各类型的分量、常用场景与高频要点；进入矩阵前先用它把 vec 与 mat 的分工对照清楚。',
+  },
+  {
     anchor: '矩阵是一个按行列的数字方阵，你可以把它理解成一张<strong>"变换配方表"</strong>：旋转、缩放、平移、投影都能写成一张表。拿着顶点（向量）去查表乘一下，变换就一步完成了——不用在代码里手写"把 x 换成 x·cosθ − y·sinθ"这种一堆公式。',
     image: 'fig-matrix-as-transform.jpg',
     alt: '图 3-5　矩阵不是"点的集合"，而是"变换规则"：`mat[列][行]` 存的是变换系数；向量乘上去得到新向量，`w=1` 表示位置点、`w=0` 表示方向。',
