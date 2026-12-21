@@ -185,8 +185,8 @@ void main() {
 }`,
   },
   pbr: {
-    label: '进阶：Cook-Torrance 高光',
-    note: 'GGX 法线分布 × Fresnel-Schlick × 几何遮蔽，就是 PBR 镜面反射的三大项。',
+    label: '进阶：完整 Cook-Torrance 高光',
+    note: 'D_GGX × G_Smith × F_Schlick ÷ (4·NoL·NoV)，这就是完整 Cook-Torrance 镜面项；代码里三项与分母全都在。',
     frag: `precision highp float;
 uniform float uTime;
 uniform vec2 uResolution;
@@ -198,8 +198,16 @@ float D_GGX(float NoH, float rough) {
   float d = NoH * NoH * (a2 - 1.0) + 1.0;
   return a2 / (3.14159 * d * d);
 }
-float F_Schlick(float VoH, vec3 F0) {
-  return F0.r + (1.0 - F0.r) * pow(1.0 - VoH, 5.0);
+float G_SchlickGGX(float NoV, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) / 8.0;
+  return NoV / (NoV * (1.0 - k) + k);
+}
+float G_Smith(float NoV, float NoL, float rough) {
+  return G_SchlickGGX(NoV, rough) * G_SchlickGGX(NoL, rough);
+}
+vec3 F_Schlick(float VoH, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
 }
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
@@ -210,13 +218,19 @@ void main() {
   vec3 V = vec3(0.0, 0.0, 1.0);
   vec3 H = normalize(L + V);
   float rough = 0.25;
-  float spec = D_GGX(max(dot(N, H), 0.0), rough)
-             * F_Schlick(max(dot(V, H), 0.0), vec3(0.04));
-  vec3 col = vec3(0.02) + vec3(1.0) * spec * max(dot(N, L), 0.0);
+  float NoL = max(dot(N, L), 0.0);
+  float NoV = max(dot(N, V), 1e-4);
+  float NoH = max(dot(N, H), 0.0);
+  float VoH = max(dot(V, H), 0.0);
+  float D = D_GGX(NoH, rough);
+  float G = G_Smith(NoV, NoL, rough);
+  vec3  F = F_Schlick(VoH, vec3(0.04));
+  vec3 spec = (D * G * F) / max(4.0 * NoV * NoL, 1e-4);
+  vec3 col = vec3(0.02) + spec * NoL;
   gl_FragColor = vec4(col, 1.0);
 }`,
-    task: '把 rough 从 0.25 调到 0.7，观察高光从锐利小点扩散成柔和大片。',
-    hint: 'rough 越大，D_GGX 分布越宽，高光越散。把 0.25 改成 0.7 即可。',
+    task: '把 rough 从 0.25 调到 0.7，观察高光从锐利小点扩散成柔和大片；代码里 D / G / F 三项与分母都在。',
+    hint: 'rough 越大，D_GGX 分布越宽、G 的边缘衰减也越强；把 0.25 改成 0.7 即可。',
     answer: `precision highp float;
 uniform float uTime;
 uniform vec2 uResolution;
@@ -228,8 +242,16 @@ float D_GGX(float NoH, float rough) {
   float d = NoH * NoH * (a2 - 1.0) + 1.0;
   return a2 / (3.14159 * d * d);
 }
-float F_Schlick(float VoH, vec3 F0) {
-  return F0.r + (1.0 - F0.r) * pow(1.0 - VoH, 5.0);
+float G_SchlickGGX(float NoV, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) / 8.0;
+  return NoV / (NoV * (1.0 - k) + k);
+}
+float G_Smith(float NoV, float NoL, float rough) {
+  return G_SchlickGGX(NoV, rough) * G_SchlickGGX(NoL, rough);
+}
+vec3 F_Schlick(float VoH, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
 }
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
@@ -240,9 +262,16 @@ void main() {
   vec3 V = vec3(0.0, 0.0, 1.0);
   vec3 H = normalize(L + V);
   float rough = 0.7;
-  float spec = D_GGX(max(dot(N, H), 0.0), rough)
-             * F_Schlick(max(dot(V, H), 0.0), vec3(0.04));
-  gl_FragColor = vec4(vec3(0.02) + vec3(spec) * max(dot(N, L), 0.0), 1.0);
+  float NoL = max(dot(N, L), 0.0);
+  float NoV = max(dot(N, V), 1e-4);
+  float NoH = max(dot(N, H), 0.0);
+  float VoH = max(dot(V, H), 0.0);
+  float D = D_GGX(NoH, rough);
+  float G = G_Smith(NoV, NoL, rough);
+  vec3  F = F_Schlick(VoH, vec3(0.04));
+  vec3 spec = (D * G * F) / max(4.0 * NoV * NoL, 1e-4);
+  vec3 col = vec3(0.02) + spec * NoL;
+  gl_FragColor = vec4(col, 1.0);
 }`,
   },
 }
