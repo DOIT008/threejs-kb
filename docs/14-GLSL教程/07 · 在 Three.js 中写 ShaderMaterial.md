@@ -28,7 +28,7 @@ knowledgeIds:
 
 ## 本模块地图
 
-![ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行](/glsl/figures/02-shader-program-structure.svg)
+![ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行](/glsl/figures/02-shader-program-structure.jpg)
 
 **图 7-0 ·** ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行
 

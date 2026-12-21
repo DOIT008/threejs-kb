@@ -27,7 +27,7 @@ knowledgeIds:
 
 ## 本模块地图
 
-![Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复](/glsl/figures/14-debug-loop.svg)
+![Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复](/glsl/figures/14-debug-loop.jpg)
 
 **图 9-0 ·** Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复
 

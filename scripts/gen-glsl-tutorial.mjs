@@ -18,7 +18,7 @@ const BASE = '/14-GLSL教程';
 const MODULES = [
   {
     file: '01 · 认识 GLSL 与第一个 Shader.md', title: '认识 GLSL 与第一个 Shader', level: '入门',
-    sections: ['ch1', 'ch2'], extra: '02-shader-program-structure.svg', no: '图 1-0',
+    sections: ['ch1', 'ch2'], extra: '02-shader-program-structure.jpg', no: '图 1-0',
     caption: '最小 Shader 程序结构：两个入口、一个传值通道',
     desc: '从渲染工厂的比喻出发，理解 GLSL 的定位、程序结构与最简顶点/片元着色器。',
     oneliner: 'GLSL 是写给 GPU 的语言；Shader 是用它写的程序；Vertex Shader 决定画在哪，Fragment Shader 决定什么颜色。',
@@ -105,7 +105,7 @@ const MODULES = [
   },
   {
     file: '08 · 噪声、SDF 与光照模型.md', title: '噪声、SDF 与光照模型', level: '进阶',
-    sections: ['ch24', 'ch25', 'ch26', 'ch27'], extras: ['10-noise-fbm.svg', '11-sdf-smooth.svg', '12-lighting-decomposition.svg'], nos: ['图 8-0', '图 8-1', '图 8-2'],
+    sections: ['ch24', 'ch25', 'ch26', 'ch27'], extras: ['10-noise-fbm.jpg', '11-sdf-smooth.jpg', '12-lighting-decomposition.jpg'], nos: ['图 8-0', '图 8-1', '图 8-2'],
     captions: ['从 Hash 到 FBM：多层噪声叠加出自然细节', 'SDF：用距离画形状与平滑融合', '光照模型拆解：环境、漫反射、高光与边缘光'],
     desc: '进入高级 Shader 的核心工具箱：噪声、距离场、光滑融合、Lambert / Blinn-Phong / Fresnel 与常见特效思路。',
     oneliner: '噪声提供自然变化，SDF 提供形状与边缘，光照模型提供立体感；高级特效大多只是这三者的组合。',
@@ -117,7 +117,7 @@ const MODULES = [
   },
   {
     file: '09 · 调试、性能与 GLSL 3.00.md', title: '调试、性能与 GLSL 3.00', level: '进阶',
-    sections: ['ch28', 'ch29', 'ch30'], extra: '14-debug-loop.svg', no: '图 9-0',
+    sections: ['ch28', 'ch29', 'ch30'], extra: '14-debug-loop.jpg', no: '图 9-0',
     caption: 'Shader 调试闭环：读日志、最小复现、可视化变量、逐段恢复',
     desc: '从“能写”到“能修、能跑得快”：编译错误、变量可视化、性能开销与 GLSL ES 3.00 的选用边界。',
     oneliner: 'Shader 调试第一招是把可疑量输出成颜色；性能优化先减少分支、采样和 overdraw，再考虑语言版本升级。',
@@ -219,8 +219,8 @@ const EXTERNAL_FIGS = {
   ch15: 'fig-data-channels.jpg',
   ch17: 'fig-varying-interpolation.jpg',
   ch18: 'fig-uv-basics.jpg',
-  ch25: 'fig-ch25-1.svg',
-  ch26: 'fig-ch26-1.svg',
+  ch25: 'fig-ch25-1.jpg',
+  ch26: 'fig-ch26-1.jpg',
 };
 
 // 新插图对应的图注；重新生成时不会被旧 HTML 里的图注覆盖

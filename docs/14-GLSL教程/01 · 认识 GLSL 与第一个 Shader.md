@@ -29,7 +29,7 @@ knowledgeIds:
 
 ## 本模块地图
 
-![最小 Shader 程序结构：两个入口、一个传值通道](/glsl/figures/02-shader-program-structure.svg)
+![最小 Shader 程序结构：两个入口、一个传值通道](/glsl/figures/02-shader-program-structure.jpg)
 
 **图 1-0 ·** 最小 Shader 程序结构：两个入口、一个传值通道
 

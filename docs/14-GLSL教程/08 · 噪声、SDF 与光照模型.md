@@ -30,15 +30,15 @@ knowledgeIds:
 
 ## 本模块地图
 
-![从 Hash 到 FBM：多层噪声叠加出自然细节](/glsl/figures/10-noise-fbm.svg)
+![从 Hash 到 FBM：多层噪声叠加出自然细节](/glsl/figures/10-noise-fbm.jpg)
 
 **图 8-0 ·** 从 Hash 到 FBM：多层噪声叠加出自然细节
 
-![SDF：用距离画形状与平滑融合](/glsl/figures/11-sdf-smooth.svg)
+![SDF：用距离画形状与平滑融合](/glsl/figures/11-sdf-smooth.jpg)
 
 **图 8-1 ·** SDF：用距离画形状与平滑融合
 
-![光照模型拆解：环境、漫反射、高光与边缘光](/glsl/figures/12-lighting-decomposition.svg)
+![光照模型拆解：环境、漫反射、高光与边缘光](/glsl/figures/12-lighting-decomposition.jpg)
 
 **图 8-2 ·** 光照模型拆解：环境、漫反射、高光与边缘光
 
@@ -175,7 +175,7 @@ float sdBox(vec2 p, vec2 b) {
 上面的公式在标准欧氏度量下是精确的。但程序化图形中，有些函数只提供近似距离，或只满足符号正确、并不保证数值严格等于最短距离。复合运算（见下）后的结果尤其如此——不能把所有组合结果都当成精确 SDF。这不影响做视觉效果，但影响描边宽度、Ray Marching 步进等依赖真实距离的场景。
 :::
 
-![图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。](/glsl/figures/fig-ch25-1.svg)
+![图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。](/glsl/figures/fig-ch25-1.jpg)
 
 **图 25-1　SDF 让图形组合变成简单的数学：min 是并集、max 是交集、smin 是带圆角的融合。这是程序化建模的基础。**
 
@@ -333,7 +333,7 @@ float F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
 - Schlick Fresnel 是更接近物理反射行为的近似模型。
 - PBR 材质会把 Fresnel 纳入反射计算，而不是简单叠加一层边缘颜色。
 
-![图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。](/glsl/figures/fig-ch26-1.svg)
+![图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。](/glsl/figures/fig-ch26-1.jpg)
 
 **图 26-1　Fresnel 用 `pow(1.0 - dot(N, V), power)` 让边缘发光，是项目 3、6 的核心技术。**
 
