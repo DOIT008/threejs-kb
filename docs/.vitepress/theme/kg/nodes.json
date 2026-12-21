@@ -1032,7 +1032,7 @@
    "14-GLSL教程/index",
    "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
    "14-GLSL教程/02 · 基础语法：变量、运算、条件、循环与函数",
-   "14-GLSL教程/11 · 速查与排错"
+   "14-GLSL教程/08 · 调试、性能与速查"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1056,7 +1056,7 @@
   "articleIds": [
    "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
    "14-GLSL教程/04 · 渲染管线：从顶点到像素",
-   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1082,7 +1082,7 @@
   "articleIds": [
    "14-GLSL教程/01 · 认识 GLSL 与第一个 Shader",
    "14-GLSL教程/04 · 渲染管线：从顶点到像素",
-   "14-GLSL教程/06 · UV、纹理与程序化图形"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1104,8 +1104,8 @@
    "自定义材质"
   ],
   "articleIds": [
-   "14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial",
-   "14-GLSL教程/10 · 六个综合项目"
+   "14-GLSL教程/06 · Three.js Shader 工程",
+   "14-GLSL教程/09 · 六个综合项目"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1129,9 +1129,9 @@
    "uTime"
   ],
   "articleIds": [
-   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying",
-   "14-GLSL教程/07 · 在 Three.js 中写 ShaderMaterial",
-   "14-GLSL教程/10 · 六个综合项目"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理",
+   "14-GLSL教程/06 · Three.js Shader 工程",
+   "14-GLSL教程/09 · 六个综合项目"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1156,7 +1156,7 @@
    "uv"
   ],
   "articleIds": [
-   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1178,8 +1178,8 @@
    "插值变量"
   ],
   "articleIds": [
-   "14-GLSL教程/05 · 数据通道：Attribute、Uniform 与 Varying",
-   "14-GLSL教程/06 · UV、纹理与程序化图形"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理",
+   "14-GLSL教程/05 · 数据通道、UV 与纹理"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1204,8 +1204,8 @@
    "程序化纹理"
   ],
   "articleIds": [
-   "14-GLSL教程/08 · 噪声、SDF 与光照模型",
-   "14-GLSL教程/10 · 六个综合项目"
+   "14-GLSL教程/07 · 噪声、SDF 与光照模型",
+   "14-GLSL教程/09 · 六个综合项目"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1229,8 +1229,8 @@
    "距离场"
   ],
   "articleIds": [
-   "14-GLSL教程/06 · UV、纹理与程序化图形",
-   "14-GLSL教程/08 · 噪声、SDF 与光照模型"
+   "14-GLSL教程/05 · 数据通道、UV 与纹理",
+   "14-GLSL教程/07 · 噪声、SDF 与光照模型"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1254,8 +1254,8 @@
    "rim light"
   ],
   "articleIds": [
-   "14-GLSL教程/08 · 噪声、SDF 与光照模型",
-   "14-GLSL教程/10 · 六个综合项目"
+   "14-GLSL教程/07 · 噪声、SDF 与光照模型",
+   "14-GLSL教程/09 · 六个综合项目"
   ],
   "threeVersion": "r187",
   "status": "published",
@@ -1279,8 +1279,8 @@
    "颜色可视化"
   ],
   "articleIds": [
-   "14-GLSL教程/09 · 调试、性能与 GLSL 3.00",
-   "14-GLSL教程/11 · 速查与排错"
+   "14-GLSL教程/08 · 调试、性能与速查",
+   "14-GLSL教程/08 · 调试、性能与速查"
   ],
   "threeVersion": "r187",
   "status": "published",

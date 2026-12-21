@@ -1,7 +1,7 @@
 ---
 type: tutorial
-title: 在 Three.js 中写 ShaderMaterial
-description: 把 GLSL 装进 Three.js 材质，理解 ShaderMaterial 与 RawShaderMaterial 的边界，并用 uTime 驱动动画。
+title: Three.js Shader 工程
+description: 把 GLSL 装进 Three.js 材质做动画，再拆成可复用的 .glsl 文件，避开 Vite + Vue 工程里的高频坑。
 level: 进阶
 template: manual
 pageClass: glsl-page
@@ -11,18 +11,18 @@ knowledgeIds:
   - postfx
 ---
 
-# 在 Three.js 中写 ShaderMaterial
+# Three.js Shader 工程
 
 > **这篇做出什么**：把 GLSL 装进 Three.js 材质，理解 ShaderMaterial 与 RawShaderMaterial 的边界，并用 uTime 驱动动画。
 >
 > **什么时候看**：已能写基础 Shader，想做复杂效果与工程落地时 ｜ <strong>什么时候跳过</strong>：只想查某个 API 参数，请看 [API 速查手册](</06-API速查手册/API 01 · 全局约定与常量>)
 > **一句话心智模型**：ShaderMaterial 帮你注入内置 attribute 和矩阵声明，但光照、雾等默认不启用；RawShaderMaterial 全部自己声明；日常项目优先用 ShaderMaterial。 <!-- kb-oneliner -->
 >
-> **知识链路**：[UV、纹理与程序化图形](</14-GLSL教程/06 · UV、纹理与程序化图形>) → <strong>本篇 在 Three.js 中写 ShaderMaterial</strong> → [噪声、SDF 与光照模型](</14-GLSL教程/08 · 噪声、SDF 与光照模型>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
+> **知识链路**：[数据通道、UV 与纹理](</14-GLSL教程/05 · 数据通道、UV 与纹理>) → <strong>本篇 Three.js Shader 工程</strong> → [噪声、SDF 与光照模型](</14-GLSL教程/07 · 噪声、SDF 与光照模型>) ｜ 出问题看 [错误速查](</00-学习路径/03 · 常见错误速查>) <!-- kb-path -->
 
 ## 前置知识
 
-- [UV、纹理与程序化图形](</14-GLSL教程/06 · UV、纹理与程序化图形>)
+- [数据通道、UV 与纹理](</14-GLSL教程/05 · 数据通道、UV 与纹理>)
 - [材质与着色器分工](</13-原理解释/02 · 材质与着色器怎么分工>)
 
 ## 本模块地图
@@ -311,6 +311,231 @@ const material = new THREE.ShaderMaterial({
 
 `?raw` 后缀让 Vite 把文件内容作为字符串导入，Shader 代码就能单独维护、单独调试、享受编辑器的高亮和检查。
 
+
+<!-- merged-from:14-工程化 -->
+## 为什么需要工程化
+
+前面章节都把 GLSL 写在 JS 模板字符串里。那样做入门最快，但项目一大就会遇到三个麻烦：
+
+- **没法复用**：noise、光照、色彩变换这些片段在多个 Shader 里重复粘贴，改一处要改好几遍。
+- **没有工具支持**：字符串里的 GLSL 多数编辑器只当普通文本，没有语法高亮、补全和报错。
+- **难以维护**：几百行 Shader 挤在 JS 里，文件大小、语法提示、热更新都难受。
+
+工程化就是把 Shader 拆成独立的 `.glsl`/`.vert`/`.frag` 文件，用构建插件在打包时拼回字符串，再交给 Three.js。心智模型很简单：**浏览器只认字符串，插件在构建期把文件拼成字符串**——理解这一点，后面所有"坑"都能自己推理出来。
+
+![工程化链路：从 .glsl 文件到屏幕](/glsl/figures/21-vite-glsl-toolchain.svg)
+
+## 一、两个构建插件，二选一
+
+![两个插件对比](/glsl/figures/22-glsl-plugin-choice.svg)
+
+### 1. vite-plugin-glsl（首选）
+
+它做的事很朴素：把 `.glsl/.vert/.frag/.wgsl` 文件当字符串导入，并把 `#include` 指向的片段**递归内联**进来。版本 1.6.4，兼容 Three.js / Babylon.js / lygia，GLSL、WGSL 都支持。
+
+```bash
+npm i -D vite-plugin-glsl
+```
+
+```js
+// vite.config.js
+import { defineConfig } from 'vite';
+import glsl from 'vite-plugin-glsl';
+
+export default defineConfig({
+  plugins: [glsl({
+    include: ['**/*.glsl', '**/*.vert', '**/*.frag', '**/*.wgsl'],
+    removeDuplicatedImports: true,  // 自动去重，避免函数重复定义
+    minify: true,                   // 生产压缩；调试期设 false 便于看报错行号
+    watch: true                     // 改 shader 热更新
+  })]
+});
+```
+
+TypeScript 项目要在 `tsconfig.json` 加类型声明，否则 `import frag from './a.frag'` 会报 TS2307：
+
+```json
+{ "compilerOptions": { "types": ["vite-plugin-glsl/ext"] } }
+```
+
+用法：
+
+```js
+import vertex from './shaders/main.vert';
+import fragment from './shaders/main.frag';
+```
+
+```glsl
+// main.frag
+#version 300 es
+precision highp float;
+out vec4 fragColor;
+
+#include utils/noise.glsl;   // 相对路径，后缀可省，支持 ../
+#include ../common/palette.glsl;
+
+void main() {
+  fragColor = vec4(noise(gl_FragCoord.xy), 0.0, 0.0, 1.0);
+}
+```
+
+::: warning 最常踩的三个坑
+- **重名 chunk**：同一个片段被 `#include` 两次，函数会重复定义。开 `removeDuplicatedImports: true` 自动去重。
+- **和 Three.js 内置 chunk 混淆**：插件的 `#include noise.glsl`（无尖括号）由插件拼接；Three.js 的 `#include <common>`（带尖括号）插件会**主动跳过**，交给 ShaderMaterial 自己解析。两种写法可以共存，别写反。
+- **纯 ESM**：从 v0.3 起它是 ESM-only，`package.json` 要有 `"type": "module"`，配置文件用 `vite.config.js`（ESM）或 `vite.config.mts`。
+:::
+
+### 2. vite-plugin-glslify（按需）
+
+glslify 是另一套生态：用 `#pragma glslify: name = require('包名')` 从 npm 直接引入现成的 Shader 模块（如 `glsl-noise`、`glsl-easings`）。`vite-plugin-glslify` 让 Vite 能编译这种语法。
+
+```js
+// vite.config.js —— 注意是具名导出
+import { glslify } from 'vite-plugin-glslify';
+export default { plugins: [glslify()] };
+```
+
+```js
+const frag = glsl`
+  #pragma glslify: ease = require('glsl-easings/sine-in')
+  precision mediump float;
+  void main() { gl_FragColor = vec4(ease(0.5), 1.0); }
+`;
+```
+
+它还能转译带 `glsl` 标签的模板字符串和 `.glsl/.vert/.frag` 文件。价值在社区模块复用，但版本停在 2.3.0、更新低频。**新项目、配合 Three.js，直接用 vite-plugin-glsl 就够了**；只有你确实依赖那批 `glsl-*` 包时才引入它。两个插件都会拦截 `.glsl` 文件，**不要同时装**。
+
+## 二、VSCode 插件：让写 Shader 像写 JS
+
+语法高亮、补全、实时报错靠编辑器插件，分三层配：
+
+| 插件 | 作用 | 建议 |
+|---|---|---|
+| `slevesque.shader`（Shader Languages Support） | HLSL / GLSL / Cg 语法高亮 | 必装，装量 130 万+ |
+| `glsl_analyzer`（nolanderc） | LSP：补全、跳转、格式化、实时报错 | 必装，比老牌 GLSL Lint 强 |
+| `glsl-literal`（boyswan） | 让 JS 模板字符串里的 GLSL 也高亮 | 写内联 Shader 时装 |
+| `glsl-canvas` / `Shader Toy` | 编辑器内实时预览 | 想边写边看时装 |
+
+再加文件关联，让 `.vert/.frag` 也走 GLSL 高亮（写进 `.vscode/settings.json`）：
+
+```json
+{ "files.associations": { "*.glsl": "glsl", "*.vert": "glsl", "*.frag": "glsl" } }
+```
+
+::: tip LSP 报错以浏览器为准
+`glsl_analyzer` 不知道 Three.js 在编译前注入的 `uniform` / `varying`（如 `projectionMatrix`），可能对内置变量误报。最终以浏览器实际编译结果为准——GLSL 的真相永远在运行时。
+:::
+
+## 三、Vite + Vue 六大坑
+
+![Vite + Vue 的六个高频坑](/glsl/figures/23-vue-shader-pitfalls.svg)
+
+### 配置期
+
+1. **TS 类型声明**：`tsconfig.json` 的 `types` 加 `"vite-plugin-glsl/ext"`（见上），否则导入 `.frag` 报 TS2307。
+2. **必须 ESM**：`package.json` 加 `"type": "module"`，否则导入纯 ESM 的插件直接报错。
+
+### 编码期
+
+3. **响应式陷阱**：Three.js 对象**不要**放进 `ref` / `reactive`。Vue 的 Proxy 代理会破坏 `Mesh` / `Material` 内部 `this` 指向和矩阵运算。用 `shallowRef` 包容器 DOM，或用普通变量持有 Three 对象；只有需要模板响应的状态（FPS、开关）才用 `ref`。
+4. **Uniform 更新**：每帧只改 `material.uniforms.uTime.value`，别整体替换 `uniforms` 对象——换对象会断开 Three.js 的绑定。
+
+### 运行与部署期
+
+5. **资源释放**：SPA 路由切走组件时，`onBeforeUnmount` 里 `cancelAnimationFrame` + `geometry.dispose()` + `material.dispose()` + `renderer.dispose()`，否则显存泄漏。
+6. **子路径部署**：部署到子路径（如 GitHub Pages 的 `/threejs-kb/`）时，Shader 用 `import` 走打包最安全；HTML 里引用的其他资源若写死绝对路径 `/xxx`，会被解析到域名根目录而 404，要按 base 回退相对层级。
+
+## 四、一个可运行的最小组件
+
+把上面所有点合起来，就是一个安全的 Vue 单文件组件骨架：
+
+```vue
+<script setup>
+import { onMounted, onBeforeUnmount, shallowRef } from 'vue';
+import * as THREE from 'three';
+import vert from './shaders/main.vert';   // 构建插件转成字符串
+import frag from './shaders/main.frag';
+
+const host = shallowRef();          // 只包 DOM，不包 Three 对象
+let renderer, material, geometry, mesh, raf;
+
+onMounted(() => {
+  renderer = new THREE.WebGLRenderer();   // 必须在 onMounted：SSR 期没有 WebGL
+  host.value.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 2, 0.1, 100);
+  camera.position.z = 3;
+
+  geometry = new THREE.PlaneGeometry(2, 2);
+  material = new THREE.ShaderMaterial({
+    vertexShader: vert,
+    fragmentShader: frag,
+    uniforms: { uTime: { value: 0 } }
+  });
+  mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  const tick = () => {
+    material.uniforms.uTime.value = performance.now() / 1000;  // 只改 .value
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+});
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(raf);        // 停循环、释放显存
+  geometry?.dispose();
+  material?.dispose();
+  renderer?.dispose();
+});
+</script>
+
+<template><div ref="host"></div></template>
+```
+
+::: tip 调试顺序
+Shader 编译报错时，先把 `minify` 设成 `false` 再看浏览器控制台的行号；确认功能后再打开压缩。构建期报错和运行期编译错误是两回事——前者看终端，后者看浏览器。
+:::
+<!-- /merged-from:14-工程化 -->
+
+## 五、onBeforeCompile 与 Shader Chunk：扩展内置材质
+
+自己写 `ShaderMaterial` 要从零处理光照、阴影、雾，工作量大。更多时候你只是想在 Three.js 自带材质（`MeshStandardMaterial` 等）上**加一点自定义逻辑**——比如给顶点加个波浪、在片元里叠一层扫描线。这就是 `onBeforeCompile` 的用武之地。
+
+**Shader Chunk 是什么**：Three.js 把内置材质的 GLSL 拆成许多可复用的片段（chunk），用 `#include <name>` 拼起来。比如 `#include <common>` 放公共函数、`#include <begin_vertex>` 定义 `transformed`、`#include <worldpos_vertex>` 算世界坐标。这些 chunk 的源码在 `THREE.ShaderChunk` 里可以查到。
+
+**onBeforeCompile 怎么用**：Three.js 在编译材质前给你一个钩子，让你在 `shader.vertexShader` / `shader.fragmentShader` 字符串上做文本替换——把某个 `#include` 换成你改写过的版本：
+
+```js
+material.onBeforeCompile = (shader) => {
+  shader.uniforms.uTime = { value: 0 };              // 注入自定义 uniform
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform float uTime;')
+    .replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      transformed.y += sin(position.x * 3.0 + uTime) * 0.1;  // 顶点波浪
+    `);
+};
+```
+
+这样既保留了标准材质的 PBR / 阴影 / 雾，又加上了你的效果。几个关键点：
+
+| 要点 | 说明 |
+| --- | --- |
+| 先声明再使用 | 新 uniform 要 `#include <common>` 后补声明，还要挂到 `shader.uniforms` |
+| 锚点要选对 | 用稳定的 `#include` 作为替换点，别匹配可能被改动的代码行 |
+| 版本敏感 | chunk 名称和内容随 Three.js 版本变化，升级后要重新核对 `THREE.ShaderChunk` |
+| 缓存键 | 多个材质用不同改写时，设置 `material.customProgramCacheKey` 避免复用错程序 |
+
+::: warning 与 ShaderMaterial 怎么选
+**改一点点**内置材质 → `onBeforeCompile`；**完全自定义**渲染逻辑、不在乎自带光照 → `ShaderMaterial`。前者省事但依赖内部实现、升级有风险；后者自由但什么都得自己写。别为了一个小波浪就从头撸 PBR。
+:::
+
+::: tip 知识关联
+`onBeforeCompile` 是很多 Three.js 特效库（如自定义水面、溶解、扫描）的底层手法。理解它需要先熟悉第 3 节的坐标变换和本章的 uniform 管理。 <!-- kb-path -->
+:::
+
 ## 常见误区
 
 - 在 ShaderMaterial 中重复声明 position / uv / 内置矩阵。
@@ -329,7 +554,7 @@ const material = new THREE.ShaderMaterial({
 
 ## 下一站
 
-- 继续学习：[噪声、SDF 与光照模型](</14-GLSL教程/08 · 噪声、SDF 与光照模型>)
+- 继续学习：[噪声、SDF 与光照模型](</14-GLSL教程/07 · 噪声、SDF 与光照模型>)
 - 回看地图：[GLSL 教程总览](/14-GLSL教程/)
 
 **依据与校验**：Three.js r187 ｜ GLSL ES 1.00 / 3.00 规范要点 ｜ [Three.js ShaderMaterial 文档](https://threejs.org/docs/pages/ShaderMaterial.html) ｜ 校验 2026-12-17 ｜ 复现：按正文最小着色器在 r187 场景运行 <!-- authority -->

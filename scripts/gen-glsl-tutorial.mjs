@@ -795,9 +795,17 @@ ${AUTHORITY}
 `;
 }
 
-for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), normalizeMarkdown(modulePage(m, MODULES.indexOf(m))), 'utf8');
-fs.writeFileSync(path.join(OUT, 'index.md'), normalizeMarkdown(indexPage()), 'utf8');
-fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), normalizeMarkdown(quickReferencePage()), 'utf8');
-fs.writeFileSync(path.join(OUT, '12 · 着色器专题.md'), normalizeMarkdown(shaderTopicPage()), 'utf8');
+// 章节正文现以 docs/14-GLSL教程/ 下的手工深度编辑版为准（14→11 章合并后）。
+// 本脚本的模板产出的是旧版结构，默认不再覆写章节，仅保留 gen-glsl-figures 生成插图的能力。
+// 如需强制重写模板（会丢失手工内容），显式设置 GLSL_FORCE_WRITE_CHAPTERS=1。
+if (process.env.GLSL_FORCE_WRITE_CHAPTERS === '1') {
+  for (const m of MODULES) fs.writeFileSync(path.join(OUT, m.file), normalizeMarkdown(modulePage(m, MODULES.indexOf(m))), 'utf8');
+  fs.writeFileSync(path.join(OUT, 'index.md'), normalizeMarkdown(indexPage()), 'utf8');
+  fs.writeFileSync(path.join(OUT, '11 · 速查与排错.md'), normalizeMarkdown(quickReferencePage()), 'utf8');
+  fs.writeFileSync(path.join(OUT, '12 · 着色器专题.md'), normalizeMarkdown(shaderTopicPage()), 'utf8');
+  console.warn('[glsl-tutorial] 已强制覆写章节模板（手工内容可能丢失）');
+} else {
+  console.log('[glsl-tutorial] 跳过章节写出（默认）；正文以 docs/14-GLSL教程/ 手工版为准');
+}
 
 console.log(`[glsl-tutorial] 章节 ${Object.keys(sections).length} · 模块 ${MODULES.length} · 新增插图 ${extraFigures.length} · 输出 ${OUT}`);
