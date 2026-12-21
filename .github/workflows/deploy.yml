@@ -45,6 +45,7 @@ jobs:
           node scripts/verify-version.mjs
           node scripts/verify-api.mjs --offline
           node scripts/verify-coverage.mjs
+          node scripts/verify-chapter-anchors.mjs
           node scripts/verify-kg.mjs
           node scripts/check-md-syntax.mjs
           node scripts/check-glsl-figures.mjs

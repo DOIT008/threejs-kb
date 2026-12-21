@@ -247,7 +247,7 @@ const mat = new THREE.ShaderMaterial({
 ShaderMaterial 自动注入 `position`/`uv`/矩阵与精度限定符；RawShaderMaterial 什么都不加，`attribute`、`uniform`、`precision` 全自己写。日常项目优先 ShaderMaterial，要完全掌控或移植已有 GLSL 才用 RawShaderMaterial。
 :::
 
-完整可跑示例、逐行注释与选型细节见 [GLSL 教程 · Three.js Shader 工程（第 6 章）](</14-GLSL教程/06 · Three.js Shader 工程#ch07-s2>)。
+完整可跑示例、逐行注释与选型细节见 [GLSL 教程 · Three.js Shader 工程（第 6 章）](</14-GLSL教程/06 · Three.js Shader 工程#ch06-s2>)。
 
 ## 八、PointsMaterial（点材质）
 
