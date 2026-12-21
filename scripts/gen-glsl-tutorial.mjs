@@ -411,7 +411,7 @@ function figureBlock(file, caption, no) {
 }
 
 function frontmatter(m) {
-  return `---\ntype: tutorial\ntitle: ${m.title}\ndescription: ${m.desc}\nlevel: ${m.level}\ntemplate: manual\npageClass: glsl-page\naside: false\nknowledgeIds:\n${(m.knowledgeIds || ['glsl']).map((k) => `  - ${k}`).join('\n')}\n---`;
+  return `---\ntype: tutorial\ntitle: ${m.title}\ndescription: ${m.desc}\nlevel: ${m.level}\ntemplate: manual\npageClass: glsl-page\nknowledgeIds:\n${(m.knowledgeIds || ['glsl']).map((k) => `  - ${k}`).join('\n')}\n---`;
 }
 
 function qs(list) { return list.map((x) => `- ${x}`).join('\n'); }
@@ -477,7 +477,6 @@ description: 面向 Three.js 用户的 GLSL 系统教程：30 章理论、6 个�
 level: 入门
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shader
@@ -543,7 +542,6 @@ description: GLSL 类型、内置函数、数据通道、常见编译错误与�
 level: 入门
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - glsl-debug
@@ -673,7 +671,6 @@ description: 把散落在 5 个模块的着色器内容串成一条学习线，�
 level: 进阶
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shader

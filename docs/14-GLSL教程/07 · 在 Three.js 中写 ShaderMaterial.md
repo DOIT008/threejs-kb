@@ -5,7 +5,6 @@ description: 把 GLSL 装进 Three.js 材质，理解 ShaderMaterial 与 RawShad
 level: 进阶
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shader

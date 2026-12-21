@@ -5,7 +5,6 @@ description: 把散落的 .glsl 文件变成工程资产：vite-plugin-glsl 与 
 level: 进阶
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shader

@@ -5,7 +5,6 @@ description: 从"能写"到"能修、能跑得快"：编译错误、变量可视
 level: 进阶
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - glsl-debug

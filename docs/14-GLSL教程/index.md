@@ -5,7 +5,6 @@ description: 面向 Three.js 用户的 GLSL 系统教程：12 章系统正文、
 level: 入门
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shader

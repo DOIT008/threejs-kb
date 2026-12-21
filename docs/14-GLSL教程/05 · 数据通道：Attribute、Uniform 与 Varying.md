@@ -5,7 +5,6 @@ description: 搞清楚数据怎么从 JavaScript 进入 Shader，又怎么从顶
 level: 入门
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - uniform

@@ -5,7 +5,6 @@ description: 进入高级 Shader 的核心工具箱：噪声、距离场、光�
 level: 进阶
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - noise

@@ -5,7 +5,6 @@ description: 从渲染工厂的比喻出发，理解 GLSL 的定位、程序结�
 level: 入门
 template: manual
 pageClass: glsl-page
-aside: false
 knowledgeIds:
   - glsl
   - shaderpipe
