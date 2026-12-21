@@ -31,6 +31,21 @@ knowledgeIds:
 
 **图 7-0 ·** ShaderMaterial 的两半：JS 配置 uniforms 与两段 GLSL，GPU 编译后逐顶点/逐片元执行
 
+### 先确认：一个 demo 能跑 ≠ 一个工程功能可用
+
+真实项目还要回答这些问题——工程章节要解决的正是它们：
+
+- 它能否正确作用于普通 Mesh、GLTF、蒙皮模型、实例化对象？
+- 参数能否从业务状态稳定驱动？多个对象能否共享程序和材质？
+- 组件卸载时资源是否释放？Three.js 升级后是否仍兼容？
+- 它属于 WebGL GLSL 方案，还是 WebGPU/TSL 方案？
+
+**写码前先确认渲染路线与版本**：①当前 Renderer 是 WebGLRenderer 还是 WebGPURenderer；②当前 Three.js 具体版本（以项目锁文件为准）；③用 GLSL ShaderMaterial/RawShaderMaterial 还是 TSL/NodeMaterial；④是否依赖内置灯光、雾、阴影、裁剪、蒙皮、Morph、实例化。
+
+> WebGL GLSL ShaderMaterial 代码不能直接当作 WebGPU TSL 代码用。TSL 是 Three.js 的节点式着色语言，可面向不同后端生成着色器；它的节点 API、材质输出和渲染流程应按当前版本官方文档验证，不是 GLSL 的简单语法别名。
+
+ShaderMaterial 与 RawShaderMaterial 的选择不是"谁更高级"：前者提供 Three.js 自动注入的内置属性/Uniform 与 Shader 前缀宏，后者更接近自行管理声明、控制更直接但责任更多。看你是否要自动注入能力、是否愿意承担底层声明责任。
+
 <a id="ch07-s1"></a>
 
 ## 第 1 节 · ShaderMaterial 与完整可运行示例
@@ -536,6 +551,53 @@ material.onBeforeCompile = (shader) => {
 `onBeforeCompile` 是很多 Three.js 特效库（如自定义水面、溶解、扫描）的底层手法。理解它需要先熟悉第 3 节的坐标变换和本章的 uniform 管理。 <!-- kb-path -->
 :::
 
+## 工程清单：从 demo 到可维护模块
+
+### GLTF 集成检查清单
+
+给 GLTF 模型加 Shader 前，不要遍历后全部替换材质。先检查：是否有多个 Mesh / 多材质组；是否用蒙皮、Morph Targets、实例化或批处理；原材质是否含贴图、透明、AlphaTest、双面、深度写入、雾、灯光等行为；几何体是否有 UV、法线、切线及所需自定义属性；目标效果是完全替换材质，还是在原 PBR 材质上叠加。
+
+若要保留原有 PBR 外观，完全替换为自定义 ShaderMaterial 往往丢失原材质功能，应评估 `onBeforeCompile` 扩展或节点材质。`onBeforeCompile` 是对内置 Shader 的定制入口，升级时要核对 Shader chunk 变化，并合理提供 `customProgramCacheKey()`，避免不同定制变体错误复用程序。
+
+### 材质复用与资源生命周期
+
+- 相同参数与渲染状态的对象可共享材质；但普通 Uniform 按材质共享，不能让共享材质上的每个 Mesh 独立写同一个 Uniform——每个设备仅需不同颜色/强度时，优先用实例属性、Uniform 分组或合理材质变体。
+- 组件卸载或场景移除时，按资源所有权释放自建材质、纹理、几何体和渲染目标；不要随意 dispose 从 GLTF 缓存或其他组件共享的资源。
+- 用 `renderer.info` 观察 programs、render.calls、triangles，排查材质变体与 Draw Call 增长。
+
+### 业务状态驱动 Shader：状态归一化
+
+业务层把设备状态映射成有限明确的视觉参数，不要让 Shader 直接理解 WebSocket 消息、Pinia Store 或业务枚举：
+
+```js
+const visualByStatus = {
+  normal:  { color: "#32c982", intensity: 0.35, pulse: 0.0 },
+  warning: { color: "#ffb547", intensity: 0.9,  pulse: 0.35 },
+  alarm:   { color: "#ff4058", intensity: 1.6,  pulse: 1.0 }
+};
+function applyDeviceStatus(material, status) {
+  const v = visualByStatus[status] ?? visualByStatus.normal;
+  material.uniforms.uColor.value.set(v.color);
+  material.uniforms.uIntensity.value = v.intensity;
+  material.uniforms.uPulse.value = v.pulse;
+}
+```
+
+业务层负责状态归一化，渲染层只接收稳定的视觉参数。
+
+| 常见工程故障 | 可能原因 | 检查方向 |
+| --- | --- | --- |
+| GLTF 变纯色/丢贴图 | 替换材质丢失原功能 | 确认是否应扩展原材质 |
+| 动画模型变形异常 | 自定义顶点代码未考虑 skinning/morph | 检查顶点输入和变换顺序 |
+| 多设备颜色一起变化 | 共享材质却写同一个 Uniform | 调整材质实例或数据传递策略 |
+| GPU 程序数量持续增长 | 动态拼接 shader、材质变体失控 | 检查 defines、cache key、材质创建 |
+| 卸载后显存不降 | GPU 资源未释放或仍被引用 | 检查资源所有权与 dispose |
+| 升级 Three.js 后失效 | 内部 chunk/API 变化 | 对照当前版本源码和官方文档验证 |
+
+::: tip 本篇能力验收
+把"设备状态材质"做成可复用模块：支持 normal / warning / alarm 三态；多个设备可独立呈现状态；时间动画不重建材质；组件销毁时只释放自己拥有的资源；能说明 GLTF 原材质功能是否被保留。通过标准：从 demo 走向可维护工程模块，并能解释方案边界。
+:::
+
 ## 常见误区
 
 - 在 ShaderMaterial 中重复声明 position / uv / 内置矩阵。
@@ -551,6 +613,8 @@ material.onBeforeCompile = (shader) => {
 - 能独立写出 RawShaderMaterial 版本的完整声明。
 - 知道顶点变形后法线不会自动更新，以及两种近似思路。
 - 知道 Shader 文件如何用 `?raw` 导入工程化管理。
+- 能说明 WebGL GLSL 与 WebGPU/TSL 的边界，写代码前会先确认 Renderer、Three.js 版本和材质路线。
+- 给 GLTF 加 Shader 前能按清单检查，知道何时该扩展原材质而非整体替换；能按资源所有权正确释放。
 
 ## 下一站
 
