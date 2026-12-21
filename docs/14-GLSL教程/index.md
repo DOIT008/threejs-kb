@@ -69,7 +69,17 @@ knowledgeIds:
 :::
 
 ### 一个贯穿全书的约定：GLSL 有两个版本
-本教程以 Three.js `WebGLRenderer` 最常用的 <strong>GLSL ES 1.00</strong> 语法作为入门基础（也就是 `attribute`、`varying`、`gl_FragColor`、`texture2D` 这套）。现代 GLSL ES 3.00 的差异放到<strong>第 8 章</strong>专门讲，不混在前面制造混乱。注意 Three.js r187 只使用 WebGL 2，GLSL 1.00 只是传统语法风格，不代表 WebGL 1 环境。
+本教程以 Three.js `WebGLRenderer` 最常用的 <strong>GLSL ES 1.00</strong> 语法作为入门基础（也就是 `attribute`、`varying`、`gl_FragColor`、`texture2D` 这套）。现代 GLSL ES 3.00 的差异放到[第 8 章](</14-GLSL教程/08 · 调试、性能与速查#ch08-s3>)专门讲，不混在前面制造混乱。注意 Three.js r187 只使用 WebGL 2，GLSL 1.00 只是传统语法风格，不代表 WebGL 1 环境。
+
+| 约定项 | 全书统一口径 |
+| --- | --- |
+| Three.js 版本 | r187；每章页脚的"依据与校验"也按这个版本标注 |
+| 渲染器 | `WebGLRenderer`；r163 起只使用 WebGL 2 |
+| Shader 主线语法 | GLSL ES 1.00 风格：`attribute` / `varying` / `gl_FragColor` / `texture2D()` |
+| 现代语法 | GLSL ES 3.00 风格在[第 8 章](</14-GLSL教程/08 · 调试、性能与速查#ch08-s3>)集中讲，需用 `glslVersion: THREE.GLSL3` |
+| WebGL 与 GLSL 的关系 | WebGL 2 是 API，GLSL 1.00/3.00 是着色语言版本；两者不能画等号 |
+| 代码验收 | 可执行片段用 WebGL 1 / GLSL ES 1.00 编译器实测，完整项目在 r187 场景运行 |
+
 | 概念 | GLSL ES 1.00（本书主线） | GLSL ES 3.00（第 8 章） |
 | --- | --- | --- |
 | 顶点输入 | `attribute` | `in` |

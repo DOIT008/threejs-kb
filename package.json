@@ -23,8 +23,10 @@
     "bump:version": "node scripts/bump-version.mjs",
     "check:md": "node scripts/check-md-syntax.mjs",
     "check:figures": "node scripts/check-glsl-figures.mjs",
+    "verify:glsl-deps": "node scripts/verify-glsl-deps.mjs",
+    "verify:shader": "node scripts/verify-shader-runtime.mjs",
     "verify:anchors": "node scripts/verify-chapter-anchors.mjs",
-    "verify:all": "npm run verify:structure && npm run verify:coverage && npm run verify:links && npm run verify:anchors && npm run verify:kg && npm run verify:version && npm run check:md && npm run check:figures"
+    "verify:all": "npm run verify:structure && npm run verify:coverage && npm run verify:links && npm run verify:anchors && npm run verify:glsl-deps && npm run verify:shader && npm run verify:kg && npm run verify:version && npm run check:md && npm run check:figures"
   },
   "dependencies": {
     "cytoscape": "^3.30.4",

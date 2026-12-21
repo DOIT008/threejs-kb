@@ -46,9 +46,15 @@ jobs:
           node scripts/verify-api.mjs --offline
           node scripts/verify-coverage.mjs
           node scripts/verify-chapter-anchors.mjs
+          node scripts/verify-glsl-deps.mjs
           node scripts/verify-kg.mjs
           node scripts/check-md-syntax.mjs
           node scripts/check-glsl-figures.mjs
+
+      - name: Shader compile and runtime checks
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/verify-shader-runtime.mjs
 
       - name: Build with base path
         env:
