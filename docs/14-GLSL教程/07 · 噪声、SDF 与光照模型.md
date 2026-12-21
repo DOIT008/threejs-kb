@@ -51,6 +51,19 @@ knowledgeIds:
 
 一个效果通常需要多个工具配合。按目标选噪声：随机颗粒/抖动用 Hash 或 Value Noise；平滑连续变化用 Value/Gradient/Perlin/Simplex 类；云雾山脉多尺度细节用 FBM；扭曲流动纹理用 Domain Warping。GPU 侧伪随机不等于真随机——需要稳定外观时，随机输入应由位置、UV、实例 ID 或固定种子决定。Ray Marching 也只有当场函数满足距离/保守距离估计条件时，才能把当前值当安全步长，任意噪声不保证安全。
 
+### 本篇内部导航：带着效果来，直接翻到对应一节
+
+这一篇把噪声、SDF、光照三块放在一起，跨度大。别从头顺读——带着你想做的画面变化来查这张表，直接跳过去：
+
+| 你想要的画面变化 | 翻到哪一节 | 核心工具 |
+|---|---|---|
+| 自然的不规则变化：云雾、山脉、抖动、流动纹理 | 第 1 节 · 噪声 | Hash → Value Noise → FBM → Domain Warping |
+| 程序化形状、柔和融合、描边、体积感 | 第 2 节 · SDF | 距离场 + 布尔运算 + smin + Ray Marching |
+| 明暗、高光、边缘光、金属质感 | 第 3 节 · 光照 | Lambert → Blinn-Phong → Fresnel → 完整 PBR |
+| 以假乱真的金属与环境反射 | 第 3 节第 5–6 小节 | Cook-Torrance + TBN + IBL + Tone Mapping |
+
+三块可以独立用，也能叠加：**噪声负责"变化"，SDF 负责"形状"，光照负责"看起来真实"**。一个全息护盾就是三者叠加——噪声抖动 + SDF 网格 + Fresnel 边缘光。
+
 <a id="ch08-s1"></a>
 
 ## 第 1 节 · 噪声函数 Noise
@@ -413,8 +426,99 @@ float F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
 | Energy Conservation | 能量守恒（反射+透射+吸收总量守恒） |
 
 ::: warning 边界
-自己实现 Lambert、Blinn-Phong，<strong>并不等于自己实现了 PBR</strong>。PBR 还涉及微表面模型、法线分布函数、几何遮蔽项、菲涅耳项以及能量守恒等内容。本章建立概念即可，不必完整实现 Cook-Torrance——但别误以为 Metallic 和 Roughness 两个参数就构成了完整 PBR。
+自己实现 Lambert、Blinn-Phong，<strong>并不等于自己实现了 PBR</strong>。PBR 还涉及微表面模型、法线分布函数、几何遮蔽项、菲涅耳项以及能量守恒等内容。别误以为 Metallic 和 Roughness 两个参数就构成了完整 PBR。下一节把这条完整链条逐个拆给你——**你不需要背公式，但要知道每个环节在解决什么问题**。
 :::
+
+### 6. 完整 PBR 学习链：从效果倒着推出来
+
+前面 5 小节给了你概念。这一节换个方向：**不从公式出发，从"我想做一个以假乱真的金属球"这个效果出发，一步步问"还差什么"**——每差一样，就逼出 PBR 的一个环节。走完这条链，你就知道 Cook-Torrance 那些名词各自在替你解决什么问题。
+
+::: tip 阅读约定
+下面出现的公式只是给你看"它长什么样"，**不用背、不用手推**。真要用时，Three.js 的 `MeshStandardMaterial` 已经帮你算好了；自己写 Shader 时直接套用现成实现即可。你要记住的是每一格的"为什么需要它"。
+:::
+
+**第一步：想让高光随粗糙度变——光靠 `shininess` 不够**
+
+Blinn-Phong 用一个手调的 `shininess` 幂次控制高光大小，调大调小全凭手感，和"粗糙度"这个物理量没有对应关系。要让它有物理意义，就得换个模型：把表面看成无数个朝向随机的小镜子（**微表面模型**）。粗糙＝小镜子朝向乱，高光就散得开；光滑＝朝向齐，高光就集中。
+
+描述"这些小镜子朝向怎么分布"的函数，就是**法线分布函数（NDF）**。业界默认用 **GGX**——因为它的高光有一个自然的"长尾"，比老的高斯模型更接近真实材质。这一步逼出：`D_GGX`。
+
+**第二步：不能让高光凭空变亮——能量守恒**
+
+微表面反射的光，不能超过照进来的光。如果只把 D、F、G 三项乘起来，某些角度会算出大于 1 的亮度，画面出现"越调越亮"的假象。所以公式底下要除以一个归一化项 `4 · NdotL · NdotV`——这就是**能量守恒**在公式里的落点。这一步逼出：那个分母。
+
+**第三步：凹凸表面会互相挡光——几何遮蔽**
+
+微表面不全是平的：凸起会挡住斜射的光，凹陷处反射出去的光会被邻近凸起挡住。掠射角（视线贴着表面）时这个效应特别明显，边缘会不自然地发亮。补一个 **Smith 几何项** `G`，专门按视角和粗糙度把这种遮挡算进去。这一步逼出：`G_Smith`。
+
+**第四步：边缘反射更强——菲涅尔**
+
+你在第 3 节已经学过 Fresnel。在 PBR 里它不是可选的边缘装饰，而是必须进反射计算的一项：视线越接近掠射角，反射率越高，所有材质都如此。用 **Schlick 近似** `F = F0 + (1−F0)(1−cosθ)^5` 就够了。这一步逼出：`F_Schlick`。
+
+**把四步拼起来，就是 Cook-Torrance BRDF**
+
+| 环节 | 公式里的符号 | 它替你解决什么 | 缺了会怎样 |
+|---|---|---|---|
+| 法线分布 D | `D_GGX` | 高光的形状与大小跟着粗糙度变 | 高光大小只能手调，没有物理意义 |
+| 几何遮蔽 G | `G_Smith` | 凹凸表面的自遮挡，边缘衰减 | 边缘不自然发亮 |
+| 菲涅尔 F | `F_Schlick` | 掠射角反射增强 | 材质少了"真实感"的关键一维 |
+| 能量守恒 | `/ (4·NdotL·NdotV)` | 反射不超过入射光 | 某些角度过曝、越调越亮 |
+
+```glsl
+// Cook-Torrance 镜面反射项——直接用，不必手推
+float D_GGX(float NoH, float rough) {
+  float a = rough * rough;
+  float a2 = a * a;
+  float d = NoH * NoH * (a2 - 1.0) + 1.0;
+  return a2 / (3.14159 * d * d);
+}
+float G_Smith(float NoV, float NoL, float rough) {
+  float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+  float gv = NoV / (NoV * (1.0 - k) + k);
+  float gl = NoL / (NoL * (1.0 - k) + k);
+  return gv * gl;
+}
+vec3 F_Schlick(float cosT, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(1.0 - cosT, 5.0);
+}
+vec3 cookTorrance(vec3 N, vec3 V, vec3 L, float rough, vec3 F0) {
+  vec3  H   = normalize(V + L);
+  float NoV = max(dot(N, V), 0.0);
+  float NoL = max(dot(N, L), 0.0);
+  float NoH = max(dot(N, H), 0.0);
+  float VoH = max(dot(V, H), 0.0);
+  float D = D_GGX(NoH, rough);
+  float G = G_Smith(NoV, NoL, rough);
+  vec3  F = F_Schlick(VoH, F0);
+  return (D * G * F) / max(4.0 * NoV * NoL, 1e-4); // 能量守恒归一化
+}
+```
+
+**第五步：想让表面有细小凹凸——法线贴图与 TBN**
+
+上面所有计算都依赖法线 `N`。如果模型表面有一道道划痕、毛孔，几何法线是平的，光照就平，看起来像塑料贴纸。办法是用**法线贴图**在每像素给出一个" perturbed 法线"。但贴图里存的法线是**切线空间**的（相对表面局部坐标），要先转到世界/视图空间才能用——负责这个转换的就是 **TBN 矩阵**（Tangent / Bitangent / Normal 三个基向量）。这一步逼出：`TBN`。
+
+::: tip 为什么这一步必须在 PBR 里讲
+Lambert / Phong 用的是几何法线，TBN 可有可无；一到 PBR，高光对法线极其敏感，没有法线贴图的高光会"平得发假"。所以报告把 TBN 与法线贴图列为 PBR 必补项。Three.js 的 `MeshStandardMaterial.normalMap` 已内置 TBN；只有自己写 Shader 时才需要手动构造。
+:::
+
+**第六步（进阶）：想把环境也反射出来——IBL / HDR / Tone Mapping**
+
+前五步只算了灯光直射。但真实金属会反射周围环境——空旷的房间和热闹的街道，同一块金属看起来完全不同。补上这三样，才到商用品质：
+
+| 环节 | 解决什么 | 在 Three.js 里的位置 |
+|---|---|---|
+| **IBL**（基于图像的光照） | 用环境贴图提供反射和漫反射环境光 | `scene.environment` + `PMREMGenerator` |
+| **HDR 环境光照** | 保留超过 1.0 的亮度（窗、灯），否则反射没有亮点 | `RGBELoader` 加载 `.hdr` |
+| **Tone Mapping** | 把 HDR 的高动态范围压回屏幕能显示的范围 | `renderer.toneMapping = THREE.ACESFilmicToneMapping` |
+
+::: warning 一个常见坑
+roughness 和 mipmap 级别**不是**简单的一一对应，实际映射受 PMREM 生成方式影响。别在 Shader 里自己硬套 `level = roughness * N`。把环境图交给 `PMREMGenerator`，让 Three.js 算。
+:::
+
+**这条链走完，你得到的能力**
+
+不是"我会背 Cook-Torrance 公式"，而是：**看到一块金属不够真实，你能判断是缺高光形状（D）、缺遮挡（G）、缺边缘反射（F），还是根本没给环境反射（IBL）**——然后针对性地调，不是乱试参数。
 
 <a id="ch08-s4"></a>
 
