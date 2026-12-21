@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 664" role="img" aria-labelledby="figTitle figDesc" font-family="PingFang SC,Microsoft YaHei,Segoe UI,sans-serif">
+<title id="figTitle">万千效果如何自然联想：一张漏斗</title>
+<desc id="figDesc">万千想要的效果先经过"画面上什么在变"这一问，收敛到形状、明暗颜色、图案纹理、透明叠加四类视觉变化，每类只对应少数知识模块；任何新效果都是这几类的组合。</desc>
+<defs>
+  <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+  <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbeb"/><stop offset="1" stop-color="#fef3c7"/></linearGradient>
+  <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdfa"/><stop offset="1" stop-color="#ccfbf1"/></linearGradient>
+  <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1f2"/><stop offset="1" stop-color="#ffe4e6"/></linearGradient>
+  <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f3ff"/><stop offset="1" stop-color="#ede9fe"/></linearGradient>
+  <marker id="arrowV" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowS" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.07"/></filter>
+</defs>
+<rect x="0" y="0" width="1000" height="664" rx="22" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="42" y="54" font-size="25" font-weight="800" fill="#0f172a" text-anchor="start">万千效果如何自然联想：一张漏斗</text>
+<text x="42" y="82" font-size="14" font-weight="400" fill="#64748b" text-anchor="start">记的不是"效果→知识"的死映射，而是"效果→画面变化→知识"这条两段路，中间那层固定不变。</text>
+
+<!-- 第一层：万千效果 -->
+<g filter="url(#soft)">
+  <rect x="44" y="106" width="912" height="78" rx="14" fill="url(#gAmber)" stroke="#e2e8f0"/>
+  <rect x="44" y="106" width="6" height="78" rx="3" fill="#f59e0b"/>
+  <rect x="62" y="120" width="118" height="20" rx="10" fill="#f59e0b" opacity="0.12"/>
+  <text x="121" y="133.5" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">① 万千想要的效果</text>
+  <text x="62" y="170" font-size="13.5" font-weight="600" fill="#78350f" text-anchor="start">表面流光 · 水波起伏 · 全息投影 · 能量护盾 · 程序地形 · 设备告警 · 粒子星空 · 溶解消散 ……</text>
+</g>
+
+<!-- 收敛斜线 + 顶部箭头 -->
+<line x1="60" y1="184" x2="286" y2="244" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 5"/>
+<line x1="940" y1="184" x2="714" y2="244" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 5"/>
+<line x1="500" y1="184" x2="500" y2="212" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arrowV)"/>
+
+<!-- 第二层：漏斗问句 -->
+<g filter="url(#soft)">
+  <rect x="286" y="216" width="428" height="60" rx="30" fill="url(#gViolet)" stroke="#ddd6fe"/>
+  <text x="500" y="252" font-size="17" font-weight="750" fill="#5b21b6" text-anchor="middle">② 先问一句：画面上，到底什么在变？</text>
+</g>
+
+<!-- 散开箭头：竖干 + 横杆 + 四个向下箭头 -->
+<line x1="500" y1="276" x2="500" y2="298" stroke="#94a3b8" stroke-width="1.6"/>
+<line x1="149" y1="298" x2="851" y2="298" stroke="#94a3b8" stroke-width="1.6"/>
+<line x1="149" y1="298" x2="149" y2="318" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrowS)"/>
+<line x1="383" y1="298" x2="383" y2="318" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrowS)"/>
+<line x1="617" y1="298" x2="617" y2="318" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrowS)"/>
+<line x1="851" y1="298" x2="851" y2="318" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrowS)"/>
+
+<!-- 第三层：四类视觉变化 -->
+<!-- 卡片1 形状 -->
+<g filter="url(#soft)">
+  <rect x="44" y="320" width="210" height="214" rx="14" fill="url(#gBlue)" stroke="#e2e8f0"/>
+  <rect x="44" y="320" width="6" height="214" rx="3" fill="#2563eb"/>
+  <rect x="62" y="334" width="82" height="20" rx="10" fill="#2563eb" opacity="0.12"/>
+  <text x="103" y="347.5" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">形状 / 几何</text>
+  <text x="62" y="378" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">① 形状在变</text>
+  <text x="62" y="400" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">顶点位置 / 几何轮廓</text>
+  <line x1="62" y1="412" x2="236" y2="412" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="62" y="432" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start">→ 想到知识</text>
+  <text x="62" y="456" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 顶点着色器 / gl_Position</text>
+  <text x="62" y="480" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 坐标空间 · 矩阵 MVP</text>
+  <text x="62" y="504" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 噪声位移 · SDF</text>
+</g>
+<!-- 卡片2 明暗颜色 -->
+<g filter="url(#soft)">
+  <rect x="278" y="320" width="210" height="214" rx="14" fill="url(#gAmber)" stroke="#e2e8f0"/>
+  <rect x="278" y="320" width="6" height="214" rx="3" fill="#f59e0b"/>
+  <rect x="296" y="334" width="94" height="20" rx="10" fill="#f59e0b" opacity="0.12"/>
+  <text x="343" y="347.5" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">明暗 / 颜色</text>
+  <text x="296" y="378" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">② 明暗 / 颜色在变</text>
+  <text x="296" y="400" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">亮度 / 色彩 / 发光</text>
+  <line x1="296" y1="412" x2="470" y2="412" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="296" y="432" font-size="11.5" font-weight="700" fill="#b45309" text-anchor="start">→ 想到知识</text>
+  <text x="296" y="456" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 法线 · 点积 · 光照模型</text>
+  <text x="296" y="480" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· Lambert / Blinn-Phong</text>
+  <text x="296" y="504" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· Fresnel · 边缘光</text>
+</g>
+<!-- 卡片3 图案纹理 -->
+<g filter="url(#soft)">
+  <rect x="512" y="320" width="210" height="214" rx="14" fill="url(#gTeal)" stroke="#e2e8f0"/>
+  <rect x="512" y="320" width="6" height="214" rx="3" fill="#0d9488"/>
+  <rect x="530" y="334" width="94" height="20" rx="10" fill="#0d9488" opacity="0.12"/>
+  <text x="577" y="347.5" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">图案 / 纹理</text>
+  <text x="530" y="378" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">③ 图案 / 纹理在变</text>
+  <text x="530" y="400" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">表面花纹 / 流动</text>
+  <line x1="530" y1="412" x2="704" y2="412" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="432" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start">→ 想到知识</text>
+  <text x="530" y="456" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· UV · fract / smoothstep</text>
+  <text x="530" y="480" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 噪声 / FBM / 域扭曲</text>
+  <text x="530" y="504" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 纹理采样 · 时间驱动</text>
+</g>
+<!-- 卡片4 透明叠加 -->
+<g filter="url(#soft)">
+  <rect x="746" y="320" width="210" height="214" rx="14" fill="url(#gRose)" stroke="#e2e8f0"/>
+  <rect x="746" y="320" width="6" height="214" rx="3" fill="#e11d48"/>
+  <rect x="764" y="334" width="94" height="20" rx="10" fill="#e11d48" opacity="0.12"/>
+  <text x="811" y="347.5" font-size="11" font-weight="700" fill="#be123c" text-anchor="middle">透明 / 叠加</text>
+  <text x="764" y="378" font-size="15" font-weight="750" fill="#0f172a" text-anchor="start">④ 透明 / 叠加在变</text>
+  <text x="764" y="400" font-size="12" font-weight="400" fill="#64748b" text-anchor="start">镂空 / 混合 / 发光层</text>
+  <line x1="764" y1="412" x2="938" y2="412" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="764" y="432" font-size="11.5" font-weight="700" fill="#be123c" text-anchor="start">→ 想到知识</text>
+  <text x="764" y="456" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 混合 blending · alpha</text>
+  <text x="764" y="480" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· 深度测试 · 关闭写入</text>
+  <text x="764" y="504" font-size="12" font-weight="400" fill="#334155" text-anchor="start">· Fresnel · 扫描线</text>
+</g>
+
+<!-- ③ 组合律总结 -->
+<g filter="url(#soft)">
+  <rect x="44" y="558" width="912" height="58" rx="12" fill="url(#gTeal)" stroke="#e2e8f0"/>
+  <rect x="44" y="558" width="6" height="58" rx="3" fill="#0d9488"/>
+  <text x="62" y="584" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">③ 任意新效果 = 这几类变化的组合：先拆成格子，每格取对应知识，再组合实现</text>
+  <text x="62" y="604" font-size="12" font-weight="400" fill="#475569" text-anchor="start">例：能量护盾 = 形状起伏（顶点位移）+ 透明边缘（Fresnel）+ 图案（噪声流动）</text>
+</g>
+
+<text x="42" y="648" font-size="11" fill="#94a3b8" letter-spacing="0.08em">GLSL 从零到进阶 · 联想漏斗图解</text>
+</svg>
