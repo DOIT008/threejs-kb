@@ -24,7 +24,7 @@ template: manual
 - 知道 onBeforeCompile「小改内置着色器」比从零写 ShaderMaterial 省事
 
 ## 下一站
-- [GLSL 教程 07 · 在 Three.js 中写 ShaderMaterial](</14-GLSL教程/06 · Three.js Shader 工程>)——自定义着色器正主
+- [GLSL 教程 06 · Three.js Shader 工程](</14-GLSL教程/06 · Three.js Shader 工程>)——自定义着色器正主
 - [光照与阴影](</06-API速查手册/API 09 · 光照与阴影全参考>)——PBR 材质靠什么受光
 ## 选型速查查
 
@@ -247,7 +247,7 @@ const mat = new THREE.ShaderMaterial({
 ShaderMaterial 自动注入 `position`/`uv`/矩阵与精度限定符；RawShaderMaterial 什么都不加，`attribute`、`uniform`、`precision` 全自己写。日常项目优先 ShaderMaterial，要完全掌控或移植已有 GLSL 才用 RawShaderMaterial。
 :::
 
-完整可跑示例、逐行注释与选型细节见 [GLSL 教程 · 在 Three.js 中写 ShaderMaterial（第 7 章）](</14-GLSL教程/06 · Three.js Shader 工程#ch07-s2>)。
+完整可跑示例、逐行注释与选型细节见 [GLSL 教程 · Three.js Shader 工程（第 6 章）](</14-GLSL教程/06 · Three.js Shader 工程#ch07-s2>)。
 
 ## 八、PointsMaterial（点材质）
 

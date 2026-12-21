@@ -1,7 +1,7 @@
 ---
 type: guide
 title: GLSL 从零到进阶教程总览
-description: 面向 Three.js 用户的 GLSL 系统教程：12 章系统正文、6 个综合项目、39 幅矢量图解与 PDF 下载。
+description: 面向 Three.js 用户的 GLSL 系统教程：11 章系统正文、6 个综合项目与 46 幅矢量图解。
 level: 入门
 template: manual
 pageClass: glsl-page
@@ -69,8 +69,8 @@ knowledgeIds:
 :::
 
 ### 一个贯穿全书的约定：GLSL 有两个版本
-本教程以 Three.js `WebGLRenderer` 最常用的 <strong>GLSL ES 1.00</strong> 语法作为入门基础（也就是 `attribute`、`varying`、`gl_FragColor`、`texture2D` 这套）。现代 GLSL ES 3.00 的差异放到<strong>第 9 章</strong>专门讲，不混在前面制造混乱。注意 Three.js r187 只使用 WebGL 2，GLSL 1.00 只是传统语法风格，不代表 WebGL 1 环境。
-| 概念 | GLSL ES 1.00（本书主线） | GLSL ES 3.00（第 9 章） |
+本教程以 Three.js `WebGLRenderer` 最常用的 <strong>GLSL ES 1.00</strong> 语法作为入门基础（也就是 `attribute`、`varying`、`gl_FragColor`、`texture2D` 这套）。现代 GLSL ES 3.00 的差异放到<strong>第 8 章</strong>专门讲，不混在前面制造混乱。注意 Three.js r187 只使用 WebGL 2，GLSL 1.00 只是传统语法风格，不代表 WebGL 1 环境。
+| 概念 | GLSL ES 1.00（本书主线） | GLSL ES 3.00（第 8 章） |
 | --- | --- | --- |
 | 顶点输入 | `attribute` | `in` |
 | 顶点→片元传递 | `varying` | `out` / `in` |

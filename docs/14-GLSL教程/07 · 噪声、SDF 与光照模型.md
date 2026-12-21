@@ -158,7 +158,7 @@ SDF 用"到形状边界的距离"来描述图形，能轻松做圆角、融合�
 
 ### 1. 什么是 SDF：符号才是关键
 
-对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。符号告诉你点在形状内还是外——有了符号，形状融合、布尔运算才有了数学基础（第 6 章讲过圆形 SDF 的雏形）。
+对空间中每个点，SDF 返回它到某个形状边界的<strong>最短距离</strong>：形状内部为负、外部为正、边界上为 0。符号告诉你点在形状内还是外——有了符号，形状融合、布尔运算才有了数学基础（第 5 章讲过圆形 SDF 的雏形）。
 
 ```glsl
 float sdCircle(vec2 p, float r) {
@@ -221,7 +221,7 @@ float smin(float a, float b, float k) {
 ```glsl
 float d = sdCircle(vUv - 0.5, 0.25);
 
-float aa = fwidth(d); // 第 6 章讲过：导数函数，GLSL ES 1.00 需扩展
+float aa = fwidth(d); // 第 5 章讲过：导数函数，GLSL ES 1.00 需扩展
 
 float fill = 1.0 - smoothstep(-aa, aa, d); // 抗锯齿填充
 ```
@@ -315,7 +315,7 @@ float diffuse = dot(normal, lightDir);
 - 非均匀缩放下，法线需要通过 `normalMatrix` 变换，不能直接用 `modelViewMatrix`（第 3 章）。
 - 插值后的法线在片元着色器中通常还需要重新归一化（插值会破坏长度）。
 
-这能把第 3 章的 `normalMatrix`、第 5 章的 Varying 和第 7 章的 ShaderMaterial 串起来。
+这能把第 3 章的 `normalMatrix`、第 5 章的 Varying 和第 6 章的 Shader 工程串起来。
 
 ### 2. Lambert 漫反射
 
@@ -410,7 +410,7 @@ float F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0);
 
 ## 第 4 节 · 高级渲染效果（预览）
 
-把前面的技术组合起来，先认识一组可直接复用的特效思路（完整落地在第 10 章的六个综合项目里）：
+把前面的技术组合起来，先认识一组可直接复用的特效思路（完整落地在第 9 章的六个综合项目里）：
 
 | 特效 | 关键技术 |
 | --- | --- |
@@ -435,7 +435,7 @@ vec3 color = baseColor + band * glowColor;
 :::
 
 ::: tip 知识关联
-到这里你已经具备"看懂任何 Shader 特效代码"的能力，第 10 章的 6 个项目会完整落地这些特效。
+到这里你已经具备"看懂任何 Shader 特效代码"的能力，第 9 章的 6 个项目会完整落地这些特效。
 :::
 
 ## 动手试试 · 噪声与 SDF 交互演示

@@ -99,10 +99,10 @@ scene.add(sphere);
 - 球体表面扫过动态的<strong>扫描线</strong>；
 - 球体随时间产生<strong>波浪形变</strong>；
 - 球体内部类似<strong>能量流动</strong>的效果。
-这时就要<strong>自定义 Shader</strong>——而 GLSL 就是你用来编写这些 GPU 图形程序的语言。上面这些特效，在第 10 章的 6 个综合项目里，你会一个个亲手做出来。
+这时就要<strong>自定义 Shader</strong>——而 GLSL 就是你用来编写这些 GPU 图形程序的语言。上面这些特效，在第 9 章的 6 个综合项目里，你会一个个亲手做出来。
 
 ::: tip 重要补充：自定义 Shader ≠ 一切从零写
-Three.js 内置材质本身就有大量能力。对于需要保留 PBR、贴图和现有光照系统、只修改局部效果的场景，还可以使用 `onBeforeCompile` 修改内置材质的 Shader。实际项目中，既可以用 ShaderMaterial 完全控制着色器，也可以在内置材质基础上修改部分逻辑——具体选择取决于你需要控制的范围（详见第 7 章）。
+Three.js 内置材质本身就有大量能力。对于需要保留 PBR、贴图和现有光照系统、只修改局部效果的场景，还可以使用 `onBeforeCompile` 修改内置材质的 Shader。实际项目中，既可以用 ShaderMaterial 完全控制着色器，也可以在内置材质基础上修改部分逻辑——具体选择取决于你需要控制的范围（详见第 6 章）。
 :::
 
 ::: tip 动手练习
@@ -214,7 +214,7 @@ void main() {
 }
 ```
 
-本篇先只教 GLSL ES 1.00 风格，但代码旁已标注版本；第 9 章会系统讲 GLSL 3.00 与 `glslVersion` 配置。
+本篇先只教 GLSL ES 1.00 风格，但代码旁已标注版本；第 8 章会系统讲 GLSL 3.00 与 `glslVersion` 配置。
 
 ::: warning 常见错误
 <strong>漏掉分号</strong>：`gl_FragColor = vec4(1.0)` 后面忘了 `;`，编译报 "syntax error"。
