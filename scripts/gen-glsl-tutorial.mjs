@@ -292,6 +292,12 @@ const INLINE_FIGURE_INSERTS = [
     caption: '图 4-1　从裁剪空间到屏幕坐标：`gl_Position` 经透视除法得到 NDC，再由视口变换映射到窗口像素。',
   },
   {
+    anchor: '| 视口变换 | 屏幕空间 | GPU 硬件 | 映射到实际像素和深度 | `0 ~ 宽/高` |',
+    image: 'fig-full-transform-pipeline.jpg',
+    alt: '图 4-2　顶点完整坐标变换管线：Local → World → View → Clip → 透视除法 → NDC → 屏幕坐标；前四步在 Shader 里由矩阵完成，后三步由 GPU 硬件自动完成。',
+    caption: '图 4-2　顶点完整坐标变换管线：模型/世界/观察/裁剪四步在 Shader 里用矩阵计算，透视除法、NDC、视口映射由 GPU 自动完成；`gl_Position` 停在裁剪空间，后面不归你管。',
+  },
+  {
     anchor: 'Vertex Shader 在每个顶点上写 Varying 值，Fragment Shader 在每个片元上读它。<strong>关键在于：两个顶点之间的片元，读到的是这两个顶点值的插值（平滑过渡）</strong>。这正是渐变、纹理映射能工作的原因。',
     image: 'fig-varying-not-copy.jpg',
     alt: '图 5-1　为什么 Varying 不能直接复制顶点值：片元需要三角形内部的连续插值，而不是最近顶点的离散颜色。',
