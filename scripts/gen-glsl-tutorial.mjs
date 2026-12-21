@@ -238,7 +238,7 @@ const FIG_CAPTION_OVERRIDES = {
 // 讲解段落中的补充插图：按锚点文本插入，重新生成时保持与章节页一致
 const INLINE_FIGURE_INSERTS = [
   {
-    anchor: '理解矩阵的作用与列主序，掌握平移、缩放、旋转矩阵与齐次坐标，能复述 MVP 变换链。',
+    anchor: '理解矩阵的作用与列主序，掌握平移、缩放、旋转矩阵与齐次坐标，能复述 MVP 变换链；进一步掌握绕 X/Y/Z 轴旋转、任意轴旋转、绕任意点旋转与逆矩阵。',
     image: 'fig-vec-mat-types-table.jpg',
     alt: '图 3-9　GLSL vec 与 mat 类型对照表：vec2/vec3/vec4 的分量与常用场景，mat2/mat3/mat4 的维度与用途；w=1 表示空间点、w=0 表示方向向量，mat4 × vec4 是顶点着色器的核心运算。',
     caption: '图 3-9　vec 与 mat 类型速查：一张表看懂各类型的分量、常用场景与高频要点；进入矩阵前先用它把 vec 与 mat 的分工对照清楚。',

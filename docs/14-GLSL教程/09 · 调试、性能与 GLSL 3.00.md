@@ -131,7 +131,7 @@ addEventListener('keydown', (e) => {
 在这个调试 Shader 里故意制造两个错误：① Fragment Shader 里把 `vUv` 写进 `vDebugColor` 但 Vertex 里没赋值；② UV 视图里把 `vUv` 换成 `position`。观察控制台报什么错、画面变成什么样——把"错误现象"和"错误原因"对应起来。
 :::
 
-### 3. Shader 调试闭环：六步流程
+### 4. Shader 调试闭环：六步流程
 
 1. **检查浏览器控制台**：找到编译错误、链接错误和 WebGL 警告。
 2. **缩小问题范围**：暂时移除复杂逻辑，保留最小可运行 Shader。

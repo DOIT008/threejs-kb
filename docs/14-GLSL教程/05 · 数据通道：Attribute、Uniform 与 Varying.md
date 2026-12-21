@@ -293,6 +293,10 @@ void main() {
 
 ## 第 4 节 · ShaderMaterial 与 RawShaderMaterial
 
+::: tip 边界说明
+这一节回答的是"<strong>数据通道在 Three.js 材质里怎么落地</strong>"，属于工程衔接。两种材质的完整用法、动画实践和选型，在第 7 章《在 Three.js 中写 ShaderMaterial》系统展开。本节只讲与数据通道声明直接相关的差别，避免重复。
+:::
+
 数据通道的声明方式，取决于你用哪种材质。
 ::: info 学习目标
 理解 ShaderMaterial 自动注入与 RawShaderMaterial 全手动声明的差别，避免"以为 Three.js 帮我准备好了一切"的误解。
@@ -313,6 +317,10 @@ void main() {
 <a id="ch05-s5"></a>
 
 ## 第 5 节 · GLSL ES 1.00 与 3.00 的数据接口差异
+
+::: tip 边界说明
+这一节只讲<strong>数据接口关键字</strong>的版本差异，让你在读老代码和新代码时不至于懵。GLSL ES 3.00 的完整特性、如何在 Three.js 里启用、以及 GLSL 1.00 ≠ WebGL 1 的认知修正，在第 9 章《调试、性能与 GLSL 3.00》系统展开。
+:::
 
 前面几节的代码都是 GLSL ES 1.00 风格（`attribute` / `varying`）。如果用 GLSL ES 3.00，数据接口的关键字要换：
 
