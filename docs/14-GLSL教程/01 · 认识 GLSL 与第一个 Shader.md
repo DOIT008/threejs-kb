@@ -128,6 +128,10 @@ GLSL → Shader → WebGL → Three.js 是层层递进的关系：GLSL 是语言
 本篇代码基于 <strong>Three.js r187</strong>（WebGLRenderer 自 r163 起只使用 WebGL 2）。示例采用 <strong>GLSL ES 1.00 风格语法</strong>——Three.js 的 ShaderMaterial 默认处理传统 GLSL 风格源码；何时需要显式启用 GLSL 3.00，本篇末尾会交代。
 :::
 
+::: warning 先划清一条技术边界
+这套教程走的是 <strong>WebGL + GLSL</strong> 路线。Three.js r167 起另有 <strong>WebGPU + WGSL/TSL</strong> 路线，那是另一套渲染体系——两者概念相通，但代码不能混用。入门阶段先专心学好 WebGL/GLSL，本教程第 10 章会专门讲两者边界与迁移，不要现在就把两套语法搅在一起。
+:::
+
 ### 1. 第一个 Vertex Shader：决定顶点画在哪
 先看顶点着色器的最小例子——它把模型的每个顶点转换到裁剪空间：
 
@@ -233,6 +237,10 @@ void main() {
 2. <strong>注释会影响程序运行吗？</strong> 不会。注释只给人看，编译器会忽略它们。
 3. <strong>`gl_Position` 和 `gl_FragColor` 分别属于哪个阶段、输出什么？</strong> 前者是 Vertex Shader 的裁剪空间位置输出，后者是 GLSL ES 1.00 Fragment Shader 的颜色输出。
 :::
+
+::: tip 动手挑战（从视觉目标出发）
+不查答案，自己改出一个效果：<strong>让球体随呼吸一样周期性变亮变暗</strong>。提示——把时间当作一个会不断变化的输入传进 Shader，再用周期函数把它变成明暗。想一想：改亮度该动顶点着色器还是片元着色器？如果改成了"物体一鼓一瘪"，又是动了哪里？做完再对照实验 A~C，你会对"顶点管位置、片元管颜色"有更深的体感。
+:::
 ::: tip 知识关联
 `vec4` 是"向量"的一种，第 3 章《向量与矩阵》会系统讲向量；两类 Shader 的分工由第 4 章《渲染管线》详解。
 :::
@@ -240,7 +248,7 @@ void main() {
 ## 常见误区
 
 - 把 GLSL 当成 JavaScript 写：忘记强类型与显式转换。
-- 以为 Shader 是一个文件：它实际是一对运行在 GPU 上的小程序。
+- 以为 Shader 是一个文件：它实际是运行在 GPU 某个可编程阶段上的小程序；WebGL 里我们最常写的是顶点与片元这一对。
 - 只看片元着色器，忽略顶点着色器决定位置的事实。
 
 ## 读后自检
