@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-labelledby="figTitle figDesc" font-family="PingFang SC,Microsoft YaHei,Segoe UI,sans-serif">
+<title id="figTitle">透视校正插值：1/w 加权让远处顶点不抢戏</title>
+<desc id="figDesc">GPU 用顶点齐次坐标的倒数 1/w 做加权：近处顶点权重大、远处顶点权重小。斜视角下纹理与颜色保持正确，不会"近处密、远处疏"地扭曲。</desc>
+<defs>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+  <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f3ff"/><stop offset="1" stop-color="#ede9fe"/></linearGradient>
+  <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1f2"/><stop offset="1" stop-color="#ffe4e6"/></linearGradient>
+  <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fefce8"/><stop offset="1" stop-color="#fef9c3"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2 1.2L8.4 5L2 8.8" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.07"/></filter>
+</defs>
+<style>.mono{font-family:"JetBrains Mono",Consolas,"Courier New",monospace}</style>
+<rect x="0" y="0" width="1000" height="600" rx="22" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="42" y="54" font-size="25" font-weight="800" fill="#0f172a" text-anchor="start">透视校正插值：1/w 加权让远处顶点不抢戏</text>
+<text x="42" y="82" font-size="14" font-weight="400" fill="#64748b" text-anchor="start">片元读到的值 = Σλᵢ(aᵢ/wᵢ) ÷ Σλᵢ(1/wᵢ)。近处顶点权重大、远处顶点权重小——斜视角下纹理依然规整。</text>
+
+<!-- 左：透视场景示意 -->
+<rect x="44" y="112" width="470" height="400" rx="14" fill="url(#gSky)" stroke="#bfdbfe" filter="url(#soft)"/>
+<text x="64" y="142" font-size="15" font-weight="750" fill="#1e3a8a" text-anchor="start">斜视角下的平面：纹理为什么不变形</text>
+
+<!-- 地平线 -->
+<line x1="64" y1="392" x2="494" y2="392" stroke="#e2e8f0" stroke-width="2"/>
+<!-- 透视平面（梯形） -->
+<polygon points="120,150 430,150 470,388 80,388" fill="#ffffff" stroke="#94a3b8" stroke-width="2" opacity="0.95"/>
+<!-- 透视格子（远处密、近处疏是错的；校正后格子均匀） -->
+<g stroke="#93c5fd" stroke-width="1.4" opacity="0.85">
+  <line x1="120" y1="150" x2="80" y2="388"/>
+  <line x1="275" y1="150" x2="275" y2="388"/>
+  <line x1="430" y1="150" x2="470" y2="388"/>
+  <line x1="192" y1="269" x2="360" y2="269"/>
+  <line x1="148" y1="330" x2="404" y2="330"/>
+</g>
+<!-- 顶点标记 -->
+<circle cx="120" cy="150" r="7" fill="#dc2626"/>
+<circle cx="275" cy="150" r="7" fill="#dc2626"/>
+<circle cx="430" cy="150" r="7" fill="#dc2626"/>
+<circle cx="80" cy="388" r="7" fill="#dc2626"/>
+<text x="112" y="136" font-size="12" font-weight="700" fill="#dc2626" text-anchor="end">V₀ 近</text>
+<text x="286" y="136" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">V₁</text>
+<text x="442" y="136" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">V₂ 远</text>
+<text x="66" y="410" font-size="12" font-weight="700" fill="#dc2626" text-anchor="end">V₃</text>
+<!-- 视线汇聚点 -->
+<circle cx="275" cy="70" r="6" fill="#475569"/>
+<text x="285" y="66" font-size="12" font-weight="600" fill="#475569" text-anchor="start">相机</text>
+<line x1="275" y1="76" x2="120" y2="150" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4"/>
+<line x1="275" y1="76" x2="430" y2="150" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+<!-- 权重条：近处大、远处小 -->
+<g transform="translate(64,432)">
+  <text x="0" y="0" font-size="12" font-weight="600" fill="#475569" text-anchor="start">1/w 权重：</text>
+  <rect x="72" y="-12" width="120" height="16" rx="8" fill="#2563eb"/>
+  <text x="200" y="0" font-size="12" font-weight="700" fill="#1d4ed8" text-anchor="start">V₀ 大</text>
+  <rect x="272" y="-12" width="72" height="16" rx="8" fill="#93c5fd"/>
+  <text x="352" y="0" font-size="12" font-weight="700" fill="#3b82f6" text-anchor="start">V₁ 中</text>
+  <rect x="412" y="-12" width="36" height="16" rx="8" fill="#bfdbfe"/>
+  <text x="454" y="0" font-size="12" font-weight="700" fill="#60a5fa" text-anchor="start">V₂ 小</text>
+</g>
+
+<!-- 右：公式卡 -->
+<rect x="542" y="112" width="414" height="400" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#soft)"/>
+<rect x="542" y="112" width="414" height="6" rx="3" fill="#7c3aed"/>
+<text x="562" y="146" font-size="15.5" font-weight="750" fill="#0f172a" text-anchor="start">透视校正插值公式</text>
+
+<rect x="562" y="164" width="374" height="120" rx="10" fill="url(#gViolet)" stroke="#ddd6fe"/>
+<text x="582" y="194" font-size="15" font-weight="700" fill="#4c1d95" text-anchor="middle">a =</text>
+<text x="582" y="222" font-size="14.5" font-weight="700" fill="#4c1d95" text-anchor="middle">(λ₀·a₀/w₀ + λ₁·a₁/w₁ + λ₂·a₂/w₂)</text>
+<text x="582" y="246" font-size="14.5" font-weight="700" fill="#4c1d95" text-anchor="middle">────────────────────────</text>
+<text x="582" y="270" font-size="14.5" font-weight="700" fill="#4c1d95" text-anchor="middle">(λ₀·1/w₀ + λ₁·1/w₁ + λ₂·1/w₂)</text>
+
+<g font-size="12.5" fill="#475569">
+  <text x="562" y="306" font-weight="600" fill="#0f172a" text-anchor="start">三个输入各自是什么：</text>
+  <text x="576" y="330" text-anchor="start">· aᵢ —— 第 i 个顶点输出的值（颜色 / UV / 法线……）</text>
+  <text x="576" y="352" text-anchor="start">· wᵢ —— 该顶点 gl_Position.w（越大越远，透视除法第 04 章）</text>
+  <text x="576" y="374" text-anchor="start">· λᵢ —— 屏幕空间重心坐标，λ₀+λ₁+λ₂ = 1</text>
+</g>
+
+<rect x="562" y="396" width="374" height="100" rx="10" fill="url(#gRose)" stroke="#fecdd3"/>
+<text x="582" y="422" font-size="13" font-weight="700" fill="#881337" text-anchor="start">如果不做 1/w 加权呢？</text>
+<text x="582" y="444" font-size="12.5" font-weight="400" fill="#9f1239" text-anchor="start">直接在屏幕空间线性插值 → 远处顶点的影响被错误放大，</text>
+<text x="582" y="464" font-size="12.5" font-weight="400" fill="#9f1239" text-anchor="start">UV「近处密、远处疏」地扭曲——就像铁轨向远方汇聚。</text>
+<text x="582" y="484" font-size="12.5" font-weight="400" fill="#9f1239" text-anchor="start">GPU 拿 1/w 加权，就是为了抵消这个透视汇聚。</text>
+
+<text x="42" y="588" font-size="11" fill="#94a3b8" letter-spacing="0.08em">GLSL 从零到进阶 · 图解</text>
+</svg>

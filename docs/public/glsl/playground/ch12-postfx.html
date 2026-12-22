@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>后处理链 · 交互演示</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  #bar { display: flex; gap: 4px; padding: 8px; background: #161b22; border-bottom: 1px solid #30363d; flex-wrap: wrap; }
+  #bar button { padding: 6px 10px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #bar button.on { background: #1f6feb; border-color: #1f6feb; }
+  #main { display: flex; flex: 1; min-height: 0; }
+  #view { flex: 1; min-width: 0; }
+  #panel { width: 250px; padding: 12px; background: #161b22; border-left: 1px solid #30363d; overflow-y: auto; }
+  .ctl { margin-bottom: 10px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 12px; }
+  .ctl label span { color: #58a6ff; font-family: monospace; }
+  .ctl input[type=range] { width: 100%; }
+  .note { font-size: 12px; color: #8b949e; line-height: 1.6; margin-top: 8px; }
+  .note b { color: #e6edf3; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"></div>
+  <div id="main">
+    <div id="view"></div>
+    <div id="panel"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070d);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0.8, 5.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+// 场景：暗底 + 高亮自发光物体——阈值提取的活教材
+scene.add(new THREE.AmbientLight(0x223344, 0.4));
+const key = new THREE.DirectionalLight(0x8899ff, 0.5);
+key.position.set(2, 3, 4);
+scene.add(key);
+
+const matDark = new THREE.MeshStandardMaterial({ color: 0x1a2433, roughness: 0.7, metalness: 0.1 });
+const matGlow = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.4 });
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), matDark);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -1.1;
+scene.add(ground);
+
+const spheres = [
+  { p: [-1.6, 0.1, 0], c: 0x2244aa, e: 0.4 },
+  { p: [0, 0.4, -0.4], c: 0xffaa33, e: 2.6 },   // 亮到超过 1.0：辉光的来源
+  { p: [1.5, -0.1, 0.3], c: 0x33ff88, e: 1.8 },
+  { p: [-0.4, 0.9, 0.8], c: 0xff3366, e: 3.2 },
+];
+for (const s of spheres) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 24), matGlow(s.c, s.e));
+  m.position.set(...s.p);
+  scene.add(m);
+}
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.03, 12, 64), matGlow(0x66ccff, 2.0));
+ring.position.set(0.6, -0.4, -1.2);
+scene.add(ring);
+
+// —— 高斯模糊 Pass：正文写法（边累加边归一化，分母不写死）——
+const BlurShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    dir: { value: new THREE.Vector2(1, 0) },
+    texelSize: { value: new THREE.Vector2() },
+    radius: { value: 2.0 },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }`,
+  fragmentShader: `
+    precision highp float;
+    uniform sampler2D tDiffuse;
+    uniform vec2 dir;
+    uniform vec2 texelSize;
+    uniform float radius;
+    varying vec2 vUv;
+    void main() {
+      vec3 sum = vec3(0.0);
+      float weightSum = 0.0;
+      for (int i = -4; i <= 4; i++) {
+        float fi = float(i);
+        float weight = exp(-(fi * fi) / 8.0);   // 高斯权重：sigma^2 = 4
+        sum += texture2D(tDiffuse, vUv + dir * fi * texelSize * radius).rgb * weight;
+        weightSum += weight;                     // 权重和 ≈ 4.8980，不是 5.4366
+      }
+      gl_FragColor = vec4(sum / weightSum, 1.0); // 归一化：常量画面模糊后亮度不变
+    }`,
+};
+
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, camera);
+const blurH = new ShaderPass(BlurShader);
+blurH.uniforms.dir.value.set(1, 0);
+const blurV = new ShaderPass(BlurShader);
+blurV.uniforms.dir.value.set(0, 1);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.8, 0.5, 0.6);
+const outputPass = new OutputPass();
+composer.addPass(renderPass);
+composer.addPass(blurH);
+composer.addPass(blurV);
+composer.addPass(bloomPass);
+composer.addPass(outputPass);
+
+const state = { mode: 'bloom', radius: 2.0, threshold: 0.6, strength: 0.8 };
+
+function applyMode() {
+  blurH.enabled = state.mode === 'blur';
+  blurV.enabled = state.mode === 'blur';
+  bloomPass.enabled = state.mode === 'bloom';
+  // OutputPass 永远最后：色调映射 + sRGB 放最后，超过 1.0 的亮度才不会被提前压掉
+}
+
+// 模式按钮
+const modes = [
+  ['bloom', 'Bloom 辉光'],
+  ['blur', '高斯模糊'],
+  ['none', '对照：无后处理'],
+];
+for (const [id, label] of modes) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = () => { state.mode = id; applyMode(); [...bar.children].forEach(x => x.classList.toggle('on', x.textContent === label)); };
+  bar.appendChild(b);
+}
+bar.children[0].classList.add('on');
+applyMode();
+
+// 滑杆
+function addCtl(labelText, key, min, max, step, fmt, apply) {
+  const c = document.createElement('div');
+  c.className = 'ctl';
+  c.innerHTML = `<label>${labelText}<span>${fmt(state[key])}</span></label>`;
+  const r = document.createElement('input');
+  r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = state[key];
+  r.oninput = () => {
+    state[key] = +r.value;
+    c.querySelector('span').textContent = fmt(state[key]);
+    apply();
+  };
+  c.appendChild(r);
+  panel.appendChild(c);
+}
+addCtl('模糊半径（σ 展宽）', 'radius', 0, 6, 0.1, v => v.toFixed(1), v => {
+  blurH.uniforms.radius.value = v;
+  blurV.uniforms.radius.value = v;
+});
+addCtl('辉光阈值（提取亮部）', 'threshold', 0, 1.5, 0.05, v => v.toFixed(2), v => {
+  bloomPass.threshold = v;
+});
+addCtl('辉光强度', 'strength', 0, 2.5, 0.05, v => v.toFixed(2), v => {
+  bloomPass.strength = v;
+});
+
+const note = document.createElement('div');
+note.className = 'note';
+note.innerHTML = '<b>对照三种模式</b>：<br>· <b>Bloom</b>：自发光球（亮度超过 1.0 的部分）被提取、模糊后叠回原图——注意 HalfFloat 渲染目标保留的 HDR 亮度。<br>· <b>高斯模糊</b>：正文写法——9 点采样、σ²=4 的高斯权重、<b>分母按实际权重和归一化</b>（≈4.8980，写死 5.4366 会整体变暗）。<br>· <b>无后处理</b>：OutputPass 单独收尾。<br><br>把阈值拉到 1.5：没有任何像素"亮到超过阈值"，辉光消失——这就是阈值提取在做什么。';
+panel.appendChild(note);
+
+function resize() {
+  const w = el.clientWidth, h = el.clientHeight;
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  composer.render();
+});
+</script>
+</body>
+</html>

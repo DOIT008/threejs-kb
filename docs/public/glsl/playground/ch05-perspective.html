@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>透视校正插值 · 交互演示</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  #bar { display: flex; gap: 4px; padding: 8px; background: #161b22; border-bottom: 1px solid #30363d; flex-wrap: wrap; align-items: center; }
+  #bar button { padding: 6px 10px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #bar button.on { background: #1f6feb; border-color: #1f6feb; }
+  #main { display: flex; flex: 1; min-height: 0; }
+  #view { flex: 1; min-width: 0; }
+  #panel { width: 250px; padding: 12px; background: #161b22; border-left: 1px solid #30363d; overflow-y: auto; }
+  .ctl { margin-bottom: 10px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 12px; }
+  .ctl label span { color: #58a6ff; font-family: monospace; }
+  .ctl input[type=range] { width: 100%; }
+  .note { font-size: 12px; color: #8b949e; line-height: 1.6; margin-top: 8px; }
+  .note b { color: #e6edf3; }
+  .legend { font-size: 12px; margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"></div>
+  <div id="main">
+    <div id="view"></div>
+    <div id="panel"></div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const el = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1117);
+let camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 1.2, 4.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+const panel = document.getElementById('panel');
+const bar = document.getElementById('bar');
+
+// 顶点色：四个角四色，插值差异一眼可见
+const CORNERS = [
+  new THREE.Color('#ff5555'), new THREE.Color('#55ff88'),
+  new THREE.Color('#5588ff'), new THREE.Color('#ffdd55')
+];
+
+const VERT_SMOOTH = `
+  attribute vec3 aColor;
+  varying vec3 vColor;
+  varying vec2 vUv;
+  void main() {
+    vColor = aColor;
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+
+const VERT_FLAT = `
+  attribute vec3 aColor;
+  flat varying vec3 vColor;
+  flat varying vec2 vUv;
+  void main() {
+    vColor = aColor;
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+
+const FRAG_SMOOTH = `
+  precision highp float;
+  varying vec3 vColor;
+  varying vec2 vUv;
+  void main() {
+    // 程序化棋盘：用 vUv 画格子——透视校正下斜视角格子依然规整
+    float checker = step(0.5, fract(vUv.x * 6.0)) * step(0.5, fract(vUv.y * 6.0));
+    vec3 base = mix(vColor, vec3(0.08), checker * 0.55);
+    // 叠加明暗：模拟环境光，让透视差异更明显
+    float shade = 0.55 + 0.45 * clamp(vUv.y, 0.0, 1.0);
+    gl_FragColor = vec4(base * shade, 1.0);
+  }`;
+
+const FRAG_FLAT = `
+  precision highp float;
+  flat varying vec3 vColor;
+  flat varying vec2 vUv;
+  void main() {
+    float checker = step(0.5, fract(vUv.x * 6.0)) * step(0.5, fract(vUv.y * 6.0));
+    vec3 base = mix(vColor, vec3(0.08), checker * 0.55);
+    float shade = 0.55 + 0.45 * clamp(vUv.y, 0.0, 1.0);
+    gl_FragColor = vec4(base * shade, 1.0);
+  }`;
+
+function buildPlane(x, vertShader, fragShader) {
+  const geo = new THREE.PlaneGeometry(1.6, 1.6, 1, 1);
+  const colors = new Float32Array(4 * 3);
+  for (let i = 0; i < 4; i++) {
+    colors[i * 3] = CORNERS[i].r; colors[i * 3 + 1] = CORNERS[i].g; colors[i * 3 + 2] = CORNERS[i].b;
+  }
+  geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+  const m = new THREE.ShaderMaterial({ vertexShader: vertShader, fragmentShader: fragShader });
+  const mesh = new THREE.Mesh(geo, m);
+  mesh.position.x = x;
+  return mesh;
+}
+
+let smoothMesh = buildPlane(-1.15, VERT_SMOOTH, FRAG_SMOOTH);
+let flatMesh = buildPlane(1.15, VERT_FLAT, FRAG_FLAT);
+scene.add(smoothMesh, flatMesh);
+
+const labelL = makeLabel('smooth · 透视校正插值');
+const labelR = makeLabel('flat · provoking vertex');
+scene.add(labelL, labelR);
+
+function makeLabel(text) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(13,17,23,0.75)';
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.fillStyle = '#e6edf3';
+  ctx.font = '20px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 128, 40);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const s = new THREE.Sprite(m);
+  s.scale.set(1.9, 0.48, 1);
+  s.position.set(0, 1.25, 0);
+  return s;
+}
+
+// 滑杆：倾斜角——越大透视差异越明显
+let tilt = 0.55;
+const ctl = document.createElement('div');
+ctl.className = 'ctl';
+ctl.innerHTML = '<label>倾斜角（越大透视差异越明显）<span>0.55</span></label>';
+const r = document.createElement('input');
+r.type = 'range'; r.min = 0; r.max = 1.2; r.step = 0.01; r.value = tilt;
+r.oninput = () => {
+  tilt = +r.value;
+  ctl.querySelector('span').textContent = tilt.toFixed(2);
+};
+ctl.appendChild(r);
+panel.appendChild(ctl);
+
+const note = document.createElement('div');
+note.className = 'note';
+note.innerHTML = '<b>左：smooth（默认）</b>——四个角的色值在三角形内部做透视校正插值：GPU 用 1/w 加权，近处的顶点权重更大，纹理与颜色在斜视角下依然规整。棋盘格在倾斜时保持方形。<br><br><b>右：flat</b>——不插值，整块平面取图元最后一个顶点的颜色（WebGL 2 的 provoking vertex 默认约定）。<br><br>试着把倾斜角拉大、旋转视角：左边颜色与格子连续，右边一块纯色——这就是"插值限定符"一句话背后的全部差别。';
+panel.appendChild(note);
+
+function applyTilt() {
+  smoothMesh.rotation.set(-tilt, 0.35, 0);
+  flatMesh.rotation.set(-tilt, 0.35, 0);
+}
+applyTilt();
+
+function resize() {
+  const w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

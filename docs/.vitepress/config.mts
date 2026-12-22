@@ -312,6 +312,7 @@ export default defineConfig({
           { text: "09 · 六个综合项目", link: "/14-GLSL教程/09 · 六个综合项目" },
           { text: "10 · 着色器专题", link: "/14-GLSL教程/10 · 着色器专题" },
           { text: "11 · 练习与自测", link: "/14-GLSL教程/11 · 练习与自测" },
+          { text: "12 · 后处理、WebGPU 与进阶专题", link: "/14-GLSL教程/12 · 后处理、WebGPU 与进阶专题" },
         ]
       },
     ]

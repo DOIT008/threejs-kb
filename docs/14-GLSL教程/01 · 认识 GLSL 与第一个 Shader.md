@@ -129,7 +129,7 @@ GLSL → Shader → WebGL → Three.js 是层层递进的关系：GLSL 是语言
 :::
 
 ::: warning 先划清一条技术边界
-这套教程走的是 <strong>WebGL + GLSL</strong> 路线。Three.js r167 起另有 <strong>WebGPU + WGSL/TSL</strong> 路线，那是另一套渲染体系——两者概念相通，但代码不能混用。入门阶段先专心学好 WebGL/GLSL，本教程第 10 章会专门讲两者边界与迁移，不要现在就把两套语法搅在一起。
+这套教程走的是 <strong>WebGL + GLSL</strong> 路线。Three.js r167 起另有 <strong>WebGPU + WGSL/TSL</strong> 路线，那是另一套渲染体系——两者概念相通，但代码不能混用。入门阶段先专心学好 WebGL/GLSL，本教程第 12 章会专门讲两者边界与迁移，不要现在就把两套语法搅在一起。
 :::
 
 ### 1. 第一个 Vertex Shader：决定顶点画在哪

@@ -274,6 +274,226 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`,
   },
+  ibl: {
+    label: '进阶：IBL 三份数据流',
+    note: '程序化环境当光源：① 余弦加权采样求漫反射辐照度 ② 沿反射方向多点平均近似镜面预过滤（roughness 越大摊得越开）③ 运行时复用正文 integrateBRDF 逻辑算 BRDF LUT。三份数据按正文公式组合：prefiltered × (F0 × lut.x + lut.y)。鼠标 X 调粗糙度、Y 调金属度。演示用少量采样近似卷积，生产用 PMREM 离线预计算。',
+    frag: `precision highp float;
+uniform float uTime;
+uniform vec2 uResolution;
+uniform vec2 uMouse;
+varying vec2 vUv;
+
+// 程序化环境：方向 → 颜色（渐变天空 + 太阳 + 地面）
+vec3 env(vec3 d) {
+  vec3 dir = normalize(d);
+  float up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 sky = mix(vec3(0.05, 0.08, 0.16), vec3(0.36, 0.56, 0.88), pow(up, 0.7));
+  vec3 sunDir = normalize(vec3(0.55, 0.5, 0.67));
+  vec3 sun = vec3(1.0, 0.87, 0.62) * smoothstep(0.992, 0.997, dot(dir, sunDir)) * 2.5;
+  vec3 ground = vec3(0.08, 0.09, 0.08) * step(0.0, -dir.y) * 0.8;
+  return sky + sun + ground;
+}
+
+// 在 center 周围 spread 角宽度内取一个抖动方向（演示卷积近似用）
+vec3 jittered(vec3 center, float spread, float u1, float u2) {
+  float phi = 6.28318 * u1;
+  vec3 up = abs(center.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 t = normalize(cross(up, center));
+  vec3 b = cross(center, t);
+  float a = sqrt(u2) * spread;
+  return normalize(center + (t * cos(phi) + b * sin(phi)) * a);
+}
+
+// —— 与正文一致的 D / G / F ——
+float D_GGX(float NoH, float rough) {
+  float a = rough * rough;
+  float a2 = a * a;
+  float d = NoH * NoH * (a2 - 1.0) + 1.0;
+  return a2 / (3.14159265 * d * d);
+}
+float G_SchlickGGX(float x, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) / 8.0;
+  return x / (x * (1.0 - k) + k);
+}
+float G_Smith(float NoV, float NoL, float rough) {
+  return G_SchlickGGX(NoV, rough) * G_SchlickGGX(NoL, rough);
+}
+vec3 F_Schlick(float VoH, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
+}
+
+// 与正文一致的 BRDF 预积分（演示用 N=64，正文生成 LUT 用 N=256）
+vec2 integrateBRDF(float NoV, float rough) {
+  vec3 V = vec3(sqrt(1.0 - NoV * NoV), 0.0, NoV);
+  vec2 xy = vec2(0.0);
+  const int N = 64;
+  for (int i = 0; i < N; i++) {
+    float u1 = (float(i) + 0.5) / float(N);
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    float phi = 2.0 * 3.14159265 * u1;
+    float cosTheta = sqrt(1.0 - u2);
+    float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
+    vec3 L = vec3(sinTheta * cos(phi), sinTheta * sin(phi), cosTheta);
+    if (L.z <= 0.0) continue;
+    vec3 H = normalize(V + L);
+    float NoL = max(L.z, 0.0);
+    float NoH = max(H.z, 0.0);
+    float VoH = max(dot(V, H), 0.0);
+    float D = D_GGX(NoH, rough);
+    float G = G_Smith(NoV, NoL, rough);
+    vec3 F = F_Schlick(VoH, vec3(1.0));
+    vec3 Li = D * G * F / (4.0 * NoV * NoL + 0.001) * NoL;
+    xy.r += Li.r;
+    xy.g += (1.0 - Li.r);
+  }
+  xy /= float(N);
+  return xy;
+}
+
+void main() {
+  vec2 p = vUv * 2.0 - 1.0;
+  float r2 = dot(p, p);
+  if (r2 > 1.0) { gl_FragColor = vec4(0.02, 0.03, 0.05, 1.0); return; }
+  vec3 N = normalize(vec3(p, sqrt(1.0 - r2)));
+  vec3 V = vec3(0.0, 0.0, 1.0);
+
+  float rough = clamp(uMouse.x, 0.02, 1.0);   // 鼠标 X：粗糙度
+  float metallic = uMouse.y;                   // 鼠标 Y：金属度
+  float NoV = max(dot(N, V), 1e-4);
+
+  vec3 albedo = vec3(0.55);
+  vec3 F0 = mix(vec3(0.04), albedo, metallic);
+  vec3 kd = (1.0 - F_Schlick(max(dot(V, N), 0.0), F0)) * (1.0 - metallic);
+
+  // ① 漫反射辐照度：余弦加权半球采样求平均（演示 8 点）
+  vec3 irradiance = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float u1 = (float(i) + 0.5) / 8.0;
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    vec3 L = jittered(N, 1.0, u1, u2);
+    irradiance += env(L) * max(dot(L, N), 0.0);
+  }
+  irradiance /= 8.0;
+
+  // ② 镜面预过滤：沿反射方向多点平均，roughness 越大摊得越开（演示 16 点）
+  vec3 R = reflect(-V, N);
+  vec3 prefiltered = vec3(0.0);
+  for (int i = 0; i < 16; i++) {
+    float u1 = (float(i) + 0.5) / 16.0;
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    prefiltered += env(jittered(R, 0.02 + rough * 0.5, u1, u2));
+  }
+  prefiltered /= 16.0;
+
+  // ③ BRDF LUT：运行时按正文逻辑算
+  vec2 lut = integrateBRDF(NoV, rough);
+
+  vec3 diffuseIBL = irradiance * albedo * kd;
+  vec3 specularIBL = prefiltered * (F0 * lut.x + lut.y);
+  gl_FragColor = vec4(diffuseIBL + specularIBL, 1.0);
+}`,
+    task: '把金属度（鼠标 Y）从 0 拉到 1：漫反射项（kd 乘 albedo）熄灭，只剩环境反射；再把粗糙度（鼠标 X）拉大，看镜面反射从"清晰倒影"糊成"宽光斑"。',
+    hint: '金属度进 kd = (1-F)(1-metallic)：metallic=1 时 kd=0，漫反射项归零；F0 也随金属度从 0.04 换成 albedo。',
+    answer: `precision highp float;
+uniform float uTime;
+uniform vec2 uResolution;
+uniform vec2 uMouse;
+varying vec2 vUv;
+vec3 env(vec3 d) {
+  vec3 dir = normalize(d);
+  float up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 sky = mix(vec3(0.05, 0.08, 0.16), vec3(0.36, 0.56, 0.88), pow(up, 0.7));
+  vec3 sunDir = normalize(vec3(0.55, 0.5, 0.67));
+  vec3 sun = vec3(1.0, 0.87, 0.62) * smoothstep(0.992, 0.997, dot(dir, sunDir)) * 2.5;
+  vec3 ground = vec3(0.08, 0.09, 0.08) * step(0.0, -dir.y) * 0.8;
+  return sky + sun + ground;
+}
+vec3 jittered(vec3 center, float spread, float u1, float u2) {
+  float phi = 6.28318 * u1;
+  vec3 up = abs(center.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 t = normalize(cross(up, center));
+  vec3 b = cross(center, t);
+  float a = sqrt(u2) * spread;
+  return normalize(center + (t * cos(phi) + b * sin(phi)) * a);
+}
+float D_GGX(float NoH, float rough) {
+  float a = rough * rough;
+  float a2 = a * a;
+  float d = NoH * NoH * (a2 - 1.0) + 1.0;
+  return a2 / (3.14159265 * d * d);
+}
+float G_SchlickGGX(float x, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) / 8.0;
+  return x / (x * (1.0 - k) + k);
+}
+float G_Smith(float NoV, float NoL, float rough) {
+  return G_SchlickGGX(NoV, rough) * G_SchlickGGX(NoL, rough);
+}
+vec3 F_Schlick(float VoH, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(1.0 - VoH, 5.0);
+}
+vec2 integrateBRDF(float NoV, float rough) {
+  vec3 V = vec3(sqrt(1.0 - NoV * NoV), 0.0, NoV);
+  vec2 xy = vec2(0.0);
+  const int N = 64;
+  for (int i = 0; i < N; i++) {
+    float u1 = (float(i) + 0.5) / float(N);
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    float phi = 2.0 * 3.14159265 * u1;
+    float cosTheta = sqrt(1.0 - u2);
+    float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
+    vec3 L = vec3(sinTheta * cos(phi), sinTheta * sin(phi), cosTheta);
+    if (L.z <= 0.0) continue;
+    vec3 H = normalize(V + L);
+    float NoL = max(L.z, 0.0);
+    float NoH = max(H.z, 0.0);
+    float VoH = max(dot(V, H), 0.0);
+    float D = D_GGX(NoH, rough);
+    float G = G_Smith(NoV, NoL, rough);
+    vec3 F = F_Schlick(VoH, vec3(1.0));
+    vec3 Li = D * G * F / (4.0 * NoV * NoL + 0.001) * NoL;
+    xy.r += Li.r;
+    xy.g += (1.0 - Li.r);
+  }
+  xy /= float(N);
+  return xy;
+}
+void main() {
+  vec2 p = vUv * 2.0 - 1.0;
+  float r2 = dot(p, p);
+  if (r2 > 1.0) { gl_FragColor = vec4(0.02, 0.03, 0.05, 1.0); return; }
+  vec3 N = normalize(vec3(p, sqrt(1.0 - r2)));
+  vec3 V = vec3(0.0, 0.0, 1.0);
+  float rough = clamp(uMouse.x, 0.02, 1.0);
+  float metallic = 1.0;   // 参考答案：金属满档——kd 归零，只剩环境反射
+  float NoV = max(dot(N, V), 1e-4);
+  vec3 albedo = vec3(0.55);
+  vec3 F0 = mix(vec3(0.04), albedo, metallic);
+  vec3 kd = (1.0 - F_Schlick(max(dot(V, N), 0.0), F0)) * (1.0 - metallic);
+  vec3 irradiance = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float u1 = (float(i) + 0.5) / 8.0;
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    vec3 L = jittered(N, 1.0, u1, u2);
+    irradiance += env(L) * max(dot(L, N), 0.0);
+  }
+  irradiance /= 8.0;
+  vec3 R = reflect(-V, N);
+  vec3 prefiltered = vec3(0.0);
+  for (int i = 0; i < 16; i++) {
+    float u1 = (float(i) + 0.5) / 16.0;
+    float u2 = fract((float(i) + 0.5) * 0.618033988749895);
+    prefiltered += env(jittered(R, 0.02 + rough * 0.5, u1, u2));
+  }
+  prefiltered /= 16.0;
+  vec2 lut = integrateBRDF(NoV, rough);
+  vec3 diffuseIBL = irradiance * albedo * kd;
+  vec3 specularIBL = prefiltered * (F0 * lut.x + lut.y);
+  gl_FragColor = vec4(diffuseIBL + specularIBL, 1.0);
+}`,
+  },
 }
 
 const preset = computed(() => PRESETS[props.preset] || PRESETS.channels)
