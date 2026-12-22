@@ -598,3 +598,13 @@ html:root {
   .glsl-page-break { break-before: page; page-break-before: always; }
 }
 
+/* ---------- 全局重点强调：正文加粗统一带主题色 ----------
+   一条规则覆盖所有分区（GLSL 教程 / API 手册 / 案例……）：
+   Markdown 里的 **重点** 扫读时第一眼可辨，明暗主题与调色板自适应。
+   刻意只用品牌色而非警告色——真正的"高危关键句"仍由 ::: warning 容器兜底，
+   避免满屏彩色加粗稀释重点。 */
+.vp-doc strong {
+  color: var(--vp-c-brand-2, #3aa776);
+  font-weight: 700;
+}
+
