@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev docs --host 0.0.0.0 --port 5173",
-    "docs:build": "vitepress build docs && node scripts/build-search-index.mjs",
+    "docs:build": "vitepress build docs && node scripts/post-process-kb-term.mjs && node scripts/build-search-index.mjs",
     "docs:preview": "vitepress preview docs --host 0.0.0.0 --port 4173",
     "verify:version": "node scripts/verify-version.mjs",
     "verify:structure": "node scripts/validate-structure.mjs",

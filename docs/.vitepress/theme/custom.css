@@ -598,12 +598,11 @@ html:root {
   .glsl-page-break { break-before: page; page-break-before: always; }
 }
 
-/* ---------- 全局重点强调：正文加粗统一带主题色 ----------
-   一条规则覆盖所有分区（GLSL 教程 / API 手册 / 案例……）：
-   Markdown 里的 **重点** 扫读时第一眼可辨，明暗主题与调色板自适应。
-   刻意只用品牌色而非警告色——真正的"高危关键句"仍由 ::: warning 容器兜底，
-   避免满屏彩色加粗稀释重点。 */
-.vp-doc strong {
+/* ---------- 全局术语标识：短加粗（≤8 字的关键词/术语）带主题色 ----------
+   由 config.mts 的 rehype 插件给 ≤8 字的 <strong> 加 .kb-term 类。
+   术语级加粗上色——扫读时第一眼抓住关键词；长句强调保持纯粗，
+   避免满屏彩色稀释重点。明暗主题与调色板自适应。 */
+.vp-doc strong.kb-term {
   color: var(--vp-c-brand-2, #3aa776);
   font-weight: 700;
 }
