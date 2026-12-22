@@ -27,6 +27,30 @@ void main() {
 }`
 
 const PRESETS = {
+  minimal: {
+    label: '最小模板：Shader 的 Hello World',
+    note: '两行顶点、两行片元——Shader 的最小核。ShaderMaterial 自动注入 position/modelViewMatrix/projectionMatrix 的声明（注释里写明）；裸着色器 RawShaderMaterial 要自己写这三行。改 gl_FragColor 的四个数，看颜色变化。',
+    frag: `precision highp float;
+uniform float uTime;
+uniform vec2 uResolution;
+varying vec2 vUv;
+
+void main() {
+  // ShaderMaterial 自动注入 vUv（来自顶点着色器的 uv）；
+  // 裸着色器 RawShaderMaterial 要自己声明 attribute vec2 uv;
+  gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);  // 纯红：R=1 G=0 B=0 A=1
+}`,
+    task: '把 vec4(1.0, 0.0, 0.0, 1.0) 改成 vec4(0.0, 1.0, 0.0, 1.0)——绿色；再用注释里的公式 vec4(vUv.x, vUv.y, 0.0, 1.0) 做一个从左下到右上的渐变。',
+    hint: 'vec4 的四个参数是 R G B A——把 1.0 放到第二个位置就是绿色；vUv.x 是水平方向 0~1。',
+    answer: `precision highp float;
+uniform float uTime;
+uniform vec2 uResolution;
+varying vec2 vUv;
+
+void main() {
+  gl_FragColor = vec4(vUv.x, vUv.y, 0.0, 1.0);
+}`,
+  },
   channels: {
     label: '数据通道：三条线一起用',
     note: 'attribute 提供 uv，varying 把它送到片元，uniform（uTime）由 JS 每帧更新。三类数据各司其职。',

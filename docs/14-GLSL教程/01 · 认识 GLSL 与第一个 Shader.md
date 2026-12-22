@@ -150,6 +150,40 @@ void main() {
 
 暂时不需要理解矩阵乘法的细节，只需要知道：这段代码负责把模型顶点转换到裁剪空间。**注意 `gl_Position` 得到的是裁剪空间坐标，不是最终屏幕坐标**——透视除法和视口变换还在后续阶段发生（第 4 章详解）。
 
+::: tip 裸着色器对照：内置变量要自己声明
+上面的例子用的是 **ShaderMaterial**——Three.js 会自动注入 `position`、`modelViewMatrix`、`projectionMatrix` 三行的声明，所以代码里看不到它们。如果用 **RawShaderMaterial**（裸着色器），这三行必须自己写，否则编译报 `undeclared identifier`：
+
+```glsl
+// 裸顶点着色器（RawShaderMaterial）——内置变量全部自己声明
+attribute vec3 position;              // 每个顶点的局部空间坐标（ShaderMaterial 自动注入）
+uniform mat4 modelViewMatrix;         // 模型视图矩阵：把局部坐标变换到相机空间
+uniform mat4 projectionMatrix;        // 投影矩阵：把相机空间坐标变换到裁剪空间
+
+void main() {
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+```
+
+裸片元着色器同理，`precision` 声明也必须自己写（ShaderMaterial 会代劳）：
+
+```glsl
+// 裸片元着色器（RawShaderMaterial）
+precision mediump float;               // 精度声明：裸着色器必须自己写
+
+void main() {
+    gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);  // 红色
+}
+```
+
+**教学建议**：先用裸着色器把"Shader 到底是什么"看清楚（三行声明一目了然），再用 ShaderMaterial 享受自动注入的便利。第 6 章《Three.js Shader 工程》会讲两者的取舍。
+:::
+
+<ShaderPlayground preset="minimal" :height="380" />
+
+::: tip 交互演示说明
+上面的 Playground 就是最小模板的可运行版——ShaderMaterial 自动注入 `position`/`modelViewMatrix`/`projectionMatrix` 的声明（代码注释里写明），你只需要写 `gl_Position` 一行。改 `gl_FragColor` 的四个数（R G B A），看画面颜色变化——这就是"Shader 决定每个片元颜色"的最直接体验。
+:::
+
 ### 2. 第一个 Fragment Shader：决定像素什么颜色
 再看片元着色器的最小例子——它把每个片元涂成红色：
 
