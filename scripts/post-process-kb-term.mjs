@@ -8,7 +8,7 @@
  * 规则（与 custom.css 的 .vp-doc strong.kb-term 配套）：
  * - <strong>文本</strong> 且文本长度 1~8 字 → 加 class="kb-term"
  * - 长句强调、已有 class 的 <strong> 一律不动
- * - 只处理 vp-doc 容器内（页面正文），跳过 <head> 里的内联脚本字符串
+ * - 只处理 vp-doc 容器内（页面正文），跳过侧边栏/导航/页头
  *
  * 运行：node scripts/post-process-kb-term.mjs（docs:build 已自动调用）
  */
@@ -34,23 +34,31 @@ if (!files.length) {
   process.exit(1)
 }
 
-// 只改正文区：从 <div class="vp-doc"> 到 </div>（vp-doc 是 vitepress 正文容器）
-// 为稳妥起见，直接对整份 HTML 做替换，但要求 <strong> 无嵌套标签且不含 class，
-// 这样 <head> 里脚本字符串中偶然出现的 <strong> 也极少命中（脚本里不会有裸 HTML）。
 const re = /<strong>([^<]{1,8})<\/strong>/g
 
 let touched = 0
 for (const file of files) {
   const src = fs.readFileSync(file, 'utf8')
+  // 只处理 vp-doc 正文容器内的加粗——侧边栏/导航/页头不含 vp-doc 类
+  const docIdx = src.indexOf('class="vp-doc')
+  if (docIdx === -1) continue // 非文档页（如首页），跳过
+  // 回退到 <div 开始
+  const docStart = src.lastIndexOf('<div', docIdx)
+  const mainEnd = src.indexOf('</main>', docStart)
+  const contentEnd = mainEnd !== -1 ? mainEnd : src.length
+  const before = src.slice(0, docStart)
+  const content = src.slice(docStart, contentEnd)
+  const after = src.slice(contentEnd)
+
   let count = 0
-  const dst = src.replace(re, (m, text) => {
-    // 排除看起来像 HTML 实体/脚本内容的片段
+  const newContent = content.replace(re, (m, text) => {
     if (/[<>=]/.test(text)) return m
     count++
     return `<strong class="kb-term">${text}</strong>`
   })
+
   if (count) {
-    fs.writeFileSync(file, dst)
+    fs.writeFileSync(file, before + newContent + after)
     touched += count
   }
 }
